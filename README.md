@@ -50,6 +50,8 @@ No proprietary vendor DLL is required to build or sign using the independent pro
 
 Pull requests and pushes to `main` run the Windows build and upload an installer under **Actions → Build and release → Artifacts**. Private-repository downloads require GitHub sign-in.
 
+Both the downloaded artifact ZIP and the installer include the app version: `BetterMoldSign-<version>-win-x64.zip` and `BetterMoldSign-<version>-win-x64.msi`.
+
 For a release, update `Version.props`, commit the change, then push the matching tag:
 
 ```powershell

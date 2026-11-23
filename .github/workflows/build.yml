@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      artifact-name: ${{ steps.package.outputs.artifact-name }}
     runs-on: windows-2025
     timeout-minutes: 45
     defaults:
@@ -44,6 +46,7 @@ jobs:
         run: dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --pdf-preview-only
 
       - name: Build and verify the installer
+        id: package
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
@@ -53,6 +56,8 @@ jobs:
           } else {
             ./scripts/Build-Installer.ps1
           }
+          $version = ([xml](Get-Content Version.props -Raw)).Project.PropertyGroup.Version
+          "artifact-name=BetterMoldSign-$version-win-x64" >> $env:GITHUB_OUTPUT
 
       - name: Verify app updater accepts the installer
         run: |
@@ -63,7 +68,7 @@ jobs:
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: BetterMoldSign-win-x64
+          name: ${{ steps.package.outputs.artifact-name }}
           path: |
             artifacts/installer/BetterMoldSign-*-win-x64.msi
             artifacts/installer/SHA256SUMS.txt
@@ -80,7 +85,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: BetterMoldSign-win-x64
+          name: ${{ needs.build.outputs.artifact-name }}
           path: release
 
       - name: Publish GitHub Release
