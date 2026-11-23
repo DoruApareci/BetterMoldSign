@@ -1,0 +1,96 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore locked packages
+        run: dotnet restore BetterMoldSign.slnx --locked-mode -p:PinMiddlewarePath=
+
+      - name: Build Release
+        run: dotnet build BetterMoldSign.slnx -c Release --no-restore -m:1 -p:PinMiddlewarePath=
+
+      - name: Run core synthetic checks
+        run: dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --core-only
+
+      - name: Run PDF preview synthetic checks
+        run: dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --pdf-preview-only
+
+      - name: Build and verify the installer
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+              throw 'Expected a vMajor.Minor.Patch tag.'
+            }
+            ./scripts/Build-Installer.ps1 -Version $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+            ./scripts/Build-Installer.ps1
+          }
+
+      - name: Verify app updater accepts the installer
+        run: |
+          $version = ([xml](Get-Content Version.props -Raw)).Project.PropertyGroup.Version
+          $installer = (Resolve-Path "artifacts/installer/BetterMoldSign-$version-win-x64.msi").Path
+          $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+          dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --verify-update-package $installer $version $digest
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: BetterMoldSign-win-x64
+          path: |
+            artifacts/installer/BetterMoldSign-*-win-x64.msi
+            artifacts/installer/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BetterMoldSign-win-x64
+          path: release
+
+      - name: Publish GitHub Release
+        working-directory: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          msi="BetterMoldSign-${GITHUB_REF_NAME#v}-win-x64.msi"
+          actual_sum=$(sha256sum -- "$msi")
+          test "$actual_sum" = "$(cat SHA256SUMS.txt)"
+          gh release create "$GITHUB_REF_NAME" "$msi" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
