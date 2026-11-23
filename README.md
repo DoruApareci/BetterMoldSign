@@ -1,1 +1,72 @@
 # BetterMoldSign
+
+A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3. BetterMoldSign connects websites and documents to certificates held by Windows CSP/CNG providers, supported STISC ePass tokens, and configured PKCS#11 middleware. Signing keys stay in their providers. Each signature requires local approval; token PINs are never stored.
+
+## Current features
+
+- PDF signing and verification, page preview, stamp placement, and reusable appearance profiles.
+- Legacy local endpoints for MSign and MPass, with exact website permissions and separate local approval.
+- Windows certificate discovery and permissions, independent signing on the supported ePass token profile, and optional PKCS#11 providers.
+- Light, dark, and Windows themes; tray status with configurable colors; per-user startup at sign-in.
+- Installer updates announced on launch and installed only after approval.
+
+The WinUI app and signing server run as separate processes in the signed-in user's session. Configuration, certificate permissions, appearance profiles, and artwork share one SQLite database. The WPF controller remains available as a fallback.
+
+This is an actively developed implementation, not full MoldSign Desktop Suite parity. The document UI currently handles PDFs. Provider availability depends on installed middleware and hardware; certificate discovery alone does not prove key access, qualified status, or portal acceptance. PAdES timestamps are supported; automatic long-term validation enrichment is not implemented.
+
+## Build from source
+
+Use Windows x64, PowerShell 7.4 or newer, and .NET SDK **11.0.100** (pinned in `global.json`).
+
+```powershell
+dotnet restore BetterMoldSign.slnx --locked-mode
+dotnet build BetterMoldSign.slnx -c Release --no-restore -m:1
+dotnet run --project src/BetterMoldSign.WinUI -c Release --no-build --no-launch-profile
+```
+
+The server can also run separately with `dotnet run --project src/BetterMoldSign.Server --no-launch-profile`. It must run in an interactive user session, rather than as a session-0 Windows service, so consent and PIN dialogs remain available.
+
+The projects are split into `Core` (cryptography, providers and profiles), `Server` (loopback API and consent), `WinUI` (desktop app), `Updater` (installer handoff), and `Desktop` (WPF fallback). Automated regression checks live in `tests`; build output is excluded from source control.
+
+## Build the installer
+
+```powershell
+./scripts/Build-Installer.ps1
+```
+
+The script builds a self-contained x64 installer with app-local .NET and Windows App SDK runtimes, the separate server, and the updater. Output: `artifacts/installer/BetterMoldSign-<version>-win-x64.msi` and `SHA256SUMS.txt`. Version comes from `Version.props`.
+
+Installation is per-user and adds Start-menu and sign-in startup shortcuts. Settings and signing certificates are preserved during upgrades and uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installer is unsigned.
+
+No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds do not include it. Configured PKCS#11 providers can offer their own supported PIN maintenance.
+
+## GitHub builds and releases
+
+Pull requests and pushes to `main` run the Windows build and upload an installer under **Actions → Build and release → Artifacts**. Private-repository downloads require GitHub sign-in.
+
+For a release, update `Version.props`, commit the change, then push the matching tag:
+
+```powershell
+git tag v0.1.3
+git push origin v0.1.3
+```
+
+The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.
+
+## App updates
+
+The app checks this repository's latest stable GitHub Release once per launch. It prompts before downloading, verifies GitHub's SHA-256 digest and the installer's product/version/architecture, and applies the update through Windows Installer. The updater runs from a staging directory so installed files can be replaced. Pending signing or PIN operations block shutdown. The app reopens afterward and restores a previously running server without changing the saved startup preference. Windows is never restarted automatically.
+
+Automatic checks require **public Releases**: no GitHub token is embedded in the application. While the repository is private, startup checks remain quiet; **App configuration → Updates** can open Releases for an authenticated browser download. Development copies also use browser downloads rather than replacing themselves through MSI.
+
+## Configuration and trust
+
+The default profile is `%LOCALAPPDATA%\BetterMoldSign\profile.db`. Close the app and server before copying it between machines. Artwork and preferences transfer; signing keys, token PINs, Windows certificate trust, and usable machine-specific control credentials do not.
+
+Keep this database private: it also contains account-scoped control data. Transferring it does not grant Windows certificate trust or access to another machine's signing keys.
+
+The app prepares its own localhost TLS identity and requests approval before trusting that certificate. Default listeners use ports `18480` and `18443`; another signing server must release those ports before BetterMoldSign can use them. Signing and timestamp chains remain subject to Windows trust and relying-party validation.
+
+## Dependencies
+
+Third-party notices and licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `licenses/`. This repository contains replacement source code, not original application binaries, decompilation output, local keys, or investigation archives.

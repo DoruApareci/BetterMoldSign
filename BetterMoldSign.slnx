@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
+    <Project Path="src/BetterMoldSign.Server/BetterMoldSign.Server.csproj" />
+    <Project Path="src/BetterMoldSign.Desktop/BetterMoldSign.Desktop.csproj" />
+    <Project Path="src/BetterMoldSign.WinUI/BetterMoldSign.WinUI.csproj" />
+    <Project Path="src/BetterMoldSign.Updater/BetterMoldSign.Updater.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BetterMoldSign.SelfTest/BetterMoldSign.SelfTest.csproj" />
+  </Folder>
+</Solution>
