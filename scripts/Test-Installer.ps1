@@ -1,0 +1,100 @@
+#requires -Version 7.4
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)] [string] $Path,
+    [int] $ExpectedFileCount = 0,
+    [string] $ExpectedVersion,
+    [switch] $ExpectPinMiddleware
+)
+
+$ErrorActionPreference = 'Stop'
+$installer = New-Object -ComObject WindowsInstaller.Installer
+$msiPath = (Resolve-Path -LiteralPath $Path).ProviderPath
+$database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($msiPath, 0))
+
+function Read-MsiRows([string] $Query, [int] $Columns = 1) {
+    $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @($Query))
+    try {
+        $null = $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
+        while ($record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)) {
+            try {
+                $fields = for ($index = 1; $index -le $Columns; $index++) {
+                    $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, @($index))
+                }
+            } finally {
+                [void] [Runtime.InteropServices.Marshal]::FinalReleaseComObject($record)
+            }
+            ,@($fields)
+        }
+    } finally {
+        $null = $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
+        [void] [Runtime.InteropServices.Marshal]::FinalReleaseComObject($view)
+    }
+}
+
+$tables = @(Read-MsiRows 'SELECT `Name` FROM `_Tables`' | ForEach-Object { $_[0] })
+if ('ServiceInstall' -in $tables -or 'ServiceControl' -in $tables -or 'CustomAction' -in $tables) {
+    throw 'The package contains a Windows service operation or a custom action.'
+}
+if (Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ALLUSERS''') {
+    throw 'The package is carrying a machine-wide installation context.'
+}
+$restart = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''MSIRESTARTMANAGERCONTROL'''
+if ($restart -ne 'DisableShutdown') { throw 'Restart Manager shutdown is not disabled.' }
+$upgradeCode = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''UpgradeCode'''
+if ($upgradeCode -ne '{8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B}') { throw 'Unexpected upgrade code.' }
+$productVersion = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ProductVersion'''
+if ($ExpectedVersion -and $productVersion -ne $ExpectedVersion) { throw 'Unexpected product version.' }
+
+$shortcuts = @(Read-MsiRows 'SELECT `Directory_`, `Target`, `Arguments`, `WkDir` FROM `Shortcut`' 4)
+$start = @($shortcuts | Where-Object { $_[0] -eq 'ProgramMenuFolder' })
+$startup = @($shortcuts | Where-Object { $_[0] -eq 'StartupFolder' })
+if ($shortcuts.Count -ne 2 -or $start.Count -ne 1 -or $startup.Count -ne 1 -or
+    $start[0][1] -ne '[#WinUIExecutable]' -or $start[0][2] -or $start[0][3] -ne 'INSTALLFOLDER' -or
+    $startup[0][1] -ne '[#WinUIExecutable]' -or $startup[0][2] -ne '--background' -or $startup[0][3] -ne 'INSTALLFOLDER') {
+    throw 'Expected foreground Start menu and background per-user Startup shortcuts.'
+}
+
+$installParent = Read-MsiRows 'SELECT `Directory_Parent` FROM `Directory` WHERE `Directory` = ''INSTALLFOLDER'''
+if ($installParent -ne 'PerUserProgramFilesFolder') { throw 'Unexpected installation root.' }
+$registry = @(Read-MsiRows 'SELECT `Root`, `Key`, `Name`, `Value`, `Component_` FROM `Registry`' 5)
+if ($registry.Count -lt 3 -or ($registry | Where-Object { $_[0] -ne '1' -or $_[1] -notlike 'Software\BetterMoldSign\Installer*' })) {
+    throw 'Installer registry writes must be confined to HKCU BetterMoldSign installer markers.'
+}
+$registration = @($registry | Where-Object { $_[1] -eq 'Software\BetterMoldSign\Installer' -and $_[4] -eq 'InstallRegistration' })
+$registeredPath = @($registration | Where-Object { $_[2] -eq 'InstallDirectory' -and $_[3] -eq '[INSTALLFOLDER]' })
+$registeredVersion = @($registration | Where-Object { $_[2] -eq 'InstalledVersion' -and $_[3] -eq '[ProductVersion]' })
+if ($registration.Count -ne 2 -or $registeredPath.Count -ne 1 -or $registeredVersion.Count -ne 1) {
+    throw 'Expected HKCU registrations for the install directory and installed version.'
+}
+$directories = @(Read-MsiRows 'SELECT `Directory` FROM `Directory`' | ForEach-Object { $_[0] })
+$appDirectories = @($directories | Where-Object { $_ -eq 'INSTALLFOLDER' -or $_ -like 'D_*' } | Sort-Object)
+$removals = @(Read-MsiRows 'SELECT `FileName`, `InstallMode`, `DirProperty` FROM `RemoveFile`' 3)
+$cleanupDirectories = @($removals | ForEach-Object { $_[2] } | Sort-Object)
+if (($removals | Where-Object { $_[0] -or $_[1] -ne '2' }) -or
+    ($cleanupDirectories -join ',') -ne ($appDirectories -join ',')) {
+    throw 'Uninstall must clean up every app directory and leave the shared Programs directory intact.'
+}
+
+$files = @(Read-MsiRows 'SELECT `FileName` FROM `File`' | ForEach-Object { $_[0] })
+if (!$files.Count -or ($ExpectedFileCount -gt 0 -and $files.Count -ne $ExpectedFileCount) -or
+    ($files | Where-Object { $_ -match 'appsettings\.Development\.json$|\.(pdb|pfx|p12|pem|key|cer|crt|jks|jar|db|sqlite3?|log)$' })) {
+    throw 'Unexpected file list in the MSI cabinet.'
+}
+$pinModuleCount = @($files | Where-Object { $_ -match '(?:^|\|)eps2003csp11\.dll$' }).Count
+if ($pinModuleCount -ne [int][bool] $ExpectPinMiddleware) {
+    throw 'Unexpected PIN middleware count in the MSI cabinet.'
+}
+$cabinets = @(Read-MsiRows 'SELECT `Cabinet` FROM `Media`' | ForEach-Object { $_[0] })
+if (!$cabinets.Count -or ($cabinets | Where-Object { $_ -notlike '#*' })) { throw 'The package requires external cabinets.' }
+$actions = @(Read-MsiRows 'SELECT `Action`, `Sequence` FROM `InstallExecuteSequence`' 2)
+$initialize = ($actions | Where-Object { $_[0] -eq 'InstallInitialize' })[1]
+$removeExisting = ($actions | Where-Object { $_[0] -eq 'RemoveExistingProducts' })[1]
+$installFiles = ($actions | Where-Object { $_[0] -eq 'InstallFiles' })[1]
+if (![int]$removeExisting -or [int]$removeExisting -le [int]$initialize -or [int]$removeExisting -ge [int]$installFiles) {
+    throw 'Major upgrades must remove the previous build inside the installer transaction before copying files.'
+}
+
+Write-Host "MSI tables verified ($($files.Count) embedded files, per-user shortcuts, transactional upgrade)."
+[void] [Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
+[void] [Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="BetterMoldSign" Manufacturer="BetterMoldSign" Version="$(var.ProductVersion)"
+           UpgradeCode="8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B" Scope="perUser" InstallerVersion="500" Language="1033">
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of BetterMoldSign is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <Property Id="BMSWINDOWSBUILD" Secure="yes">
+      <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Bitness="always64"
+                      Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR (VersionNT64 AND BMSWINDOWSBUILD &gt;= 19041)"
+            Message="BetterMoldSign requires 64-bit Windows build 19041 or later." />
+
+    <StandardDirectory Id="PerUserProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="BetterMoldSign">
+        <Component Id="InstallRegistration" Guid="8D275FC4-5AFD-4BFF-A7B4-5E53D044AADC">
+          <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="InstallDirectory"
+                         Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+          <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="InstalledVersion"
+                         Type="string" Value="[ProductVersion]" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="D94EBC51-CF98-4B5F-856B-B93270B17488">
+        <Shortcut Id="LaunchBetterMoldSign" Name="BetterMoldSign" Target="[#WinUIExecutable]"
+                  WorkingDirectory="INSTALLFOLDER" Description="Open BetterMoldSign" />
+        <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="StartupFolder">
+      <Component Id="StartupShortcut" Guid="2C603963-0377-441C-9689-624E775880E0">
+        <Shortcut Id="StartBetterMoldSignAtSignIn" Name="BetterMoldSign" Target="[#WinUIExecutable]"
+                  Arguments="--background" WorkingDirectory="INSTALLFOLDER"
+                  Description="Start BetterMoldSign in the notification area at sign-in" />
+        <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="StartupShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="BetterMoldSign" Title="BetterMoldSign" Level="1">
+      <ComponentGroupRef Id="PublishedFiles" />
+      <ComponentRef Id="InstallRegistration" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="StartupShortcut" />
+    </Feature>
+  </Package>
+</Wix>
