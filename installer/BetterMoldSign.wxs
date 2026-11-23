@@ -4,7 +4,7 @@
            UpgradeCode="8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B" Scope="perUser" InstallerVersion="500" Language="1033">
     <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of BetterMoldSign is already installed." />
-    <MediaTemplate EmbedCab="yes" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
     <Property Id="BMSWINDOWSBUILD" Secure="yes">

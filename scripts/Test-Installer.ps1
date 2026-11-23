@@ -85,6 +85,10 @@ $pinModuleCount = @($files | Where-Object { $_ -match '(?:^|\|)eps2003csp11\.dll
 if ($pinModuleCount -ne [int][bool] $ExpectPinMiddleware) {
     throw 'Unexpected PIN middleware count in the MSI cabinet.'
 }
+$helperDirectories = @(Read-MsiRows 'SELECT `DefaultDir` FROM `Directory`' | Where-Object { $_[0] -match '(?:^|\|)pin-admin-x86$' })
+if ($helperDirectories.Count -ne [int][bool] $ExpectPinMiddleware) {
+    throw 'The x86 PIN helper must be packaged only with its required middleware.'
+}
 $cabinets = @(Read-MsiRows 'SELECT `Cabinet` FROM `Media`' | ForEach-Object { $_[0] })
 if (!$cabinets.Count -or ($cabinets | Where-Object { $_ -notlike '#*' })) { throw 'The package requires external cabinets.' }
 $actions = @(Read-MsiRows 'SELECT `Action`, `Sequence` FROM `InstallExecuteSequence`' 2)

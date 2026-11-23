@@ -38,7 +38,7 @@ The script builds a self-contained x64 installer with app-local .NET and Windows
 
 Installation is per-user and adds Start-menu and sign-in startup shortcuts. Settings and signing certificates are preserved during upgrades and uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installer is unsigned.
 
-No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds do not include it. Configured PKCS#11 providers can offer their own supported PIN maintenance.
+No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds omit both that DLL and its otherwise unused x86 PIN helper. Configured PKCS#11 providers can offer their own supported PIN maintenance.
 
 ## GitHub builds and releases
 

@@ -207,7 +207,9 @@ try {
     $updaterPublish = Join-Path $work 'updater'
     dotnet publish src/BetterMoldSign.WinUI @publishOptions -r win-x64 -o $desktopPublish
     dotnet publish src/BetterMoldSign.Server @publishOptions -r win-x64 -o $serverPublish
-    dotnet publish src/BetterMoldSign.Server @publishOptions -r win-x86 -o $helperPublish
+    if ($PinMiddlewarePath) {
+        dotnet publish src/BetterMoldSign.Server @publishOptions -r win-x86 -o $helperPublish
+    }
     dotnet publish src/BetterMoldSign.Updater @publishOptions -r win-x64 -o $updaterPublish
 
     $server = Join-Path $payload 'server'
@@ -215,23 +217,28 @@ try {
     $updater = Join-Path $payload 'update-host'
     Copy-Publish $desktopPublish $payload 'desktop'
     Copy-Publish $serverPublish $server 'server'
-    Copy-Publish $helperPublish $helper 'helper'
+    if ($PinMiddlewarePath) { Copy-Publish $helperPublish $helper 'helper' }
     Copy-Publish $updaterPublish $updater 'updater'
     $desktopFrameworks = @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')
     $serverFrameworks = $desktopFrameworks + 'Microsoft.AspNetCore.App'
     Assert-Runtime $payload 'BetterMoldSign.WinUI' 0x8664 $desktopFrameworks
     Assert-Runtime $server 'BetterMoldSign.Server' 0x8664 $serverFrameworks
-    Assert-Runtime $helper 'BetterMoldSign.Server' 0x014c $serverFrameworks
+    if ($PinMiddlewarePath) { Assert-Runtime $helper 'BetterMoldSign.Server' 0x014c $serverFrameworks }
     Assert-Runtime $updater 'BetterMoldSign.Updater' 0x8664 'Microsoft.NETCore.App' -ExactFrameworks
     foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
         'System.Windows.Forms.dll', 'e_sqlite3.dll', 'server/PresentationFramework.dll', 'server/Microsoft.AspNetCore.dll',
-        'server/THIRD_PARTY_NOTICES.md', 'server/pin-admin-x86/PresentationFramework.dll', 'server/pin-admin-x86/Microsoft.AspNetCore.dll') {
+        'server/THIRD_PARTY_NOTICES.md') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $required) -PathType Leaf)) {
             throw "Missing installer payload: $required"
         }
     }
     $stagedPinModule = Join-Path $helper "middleware/$pinModuleName"
     if ($PinMiddlewarePath) {
+        foreach ($required in 'PresentationFramework.dll', 'Microsoft.AspNetCore.dll') {
+            if (!(Test-Path -LiteralPath (Join-Path $helper $required) -PathType Leaf)) {
+                throw "Missing PIN helper payload: $required"
+            }
+        }
         if ((Get-FileHash -LiteralPath $stagedPinModule -Algorithm SHA256).Hash -ne $pinModuleHash) {
             throw 'The staged PIN helper contains an unexpected middleware binary.'
         }
