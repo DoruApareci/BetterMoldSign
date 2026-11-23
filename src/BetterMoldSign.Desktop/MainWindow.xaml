@@ -1,0 +1,279 @@
+<Window x:Class="BetterMoldSign.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BetterMoldSign.Desktop"
+        Title="BetterMoldSign" Width="1260" Height="820" MinWidth="1030" MinHeight="700"
+        Background="{DynamicResource ApplicationBackgroundBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Closing="MainWindow_Closing">
+    <Window.Resources>
+        <local:HexColorBrushConverter x:Key="HexBrush" />
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="19" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /><Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" /><Setter Property="Padding" Value="18" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="26">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid Margin="2,0,2,20">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="BETTERMOLDSIGN" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="Local signing workspace" FontSize="25" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,3,0,0" />
+                <TextBlock Text="{Binding Status}" FontWeight="SemiBold" Margin="0,7,12,0" TextWrapping="Wrap">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="App theme" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox SelectedValue="{Binding ThemePreference, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag" Width="150" Margin="0,0,14,0" AutomationProperties.Name="Application theme" ToolTip="System follows Windows. Save settings to persist this choice for future launches and server consent dialogs.">
+                    <ComboBoxItem Content="Follow Windows" Tag="System" />
+                    <ComboBoxItem Content="Light" Tag="Light" />
+                    <ComboBoxItem Content="Dark" Tag="Dark" />
+                </ComboBox>
+                <Button Content="Save settings" Command="{Binding SaveCommand}" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" />
+            </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}" BorderBrush="{DynamicResource SystemFillColorCriticalBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+            <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding Error}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Border.Style>
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+        </Border>
+        <TabControl Grid.Row="2" TabStripPlacement="Left" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                    <Setter Property="Width" Value="205" /><Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="15,12" /><Setter Property="Margin" Value="0,0,12,8" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" /><Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder" Background="{DynamicResource SubtleFillColorTransparentBrush}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" /></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource KeyboardFocusBorderColorBrush}" /></Trigger>
+                            <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /><Condition Property="IsSelected" Value="True" /></MultiTrigger.Conditions><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" /></MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value></Setter>
+                </Style>
+            </TabControl.ItemContainerStyle>
+            <TabItem Header="Server and certificates">
+                <Grid Margin="0,6,0,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Local signing server" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="A separate local server process keeps private keys inside their providers. Start uses saved settings." Margin="0,5,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Refresh certificates" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
+                            <Button Content="Start server" Command="{Binding StartCommand}" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,0" />
+                            <Button Content="Stop server" Command="{Binding StopCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,18,0,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.4*" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="HTTP endpoint" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding HttpEndpoint}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="Loopback only" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="HTTPS endpoint" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding HttpsEndpoint}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="A trusted localhost.cts.md certificate is required for browser integrations." FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,20,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Configuration" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding SettingsPath}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="Close hides this window to the system tray. Use Stop server or the tray menu to stop the server." FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="2" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="{Binding BrowserReadiness}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ProviderStatus}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding DiscoveryErrors}" Foreground="{DynamicResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid Margin="18,15,18,10" Grid.ColumnSpan="2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Signing certificates" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="Windows CSP/CNG and configured PKCS#11 providers" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,3,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding Certificates.Count, StringFormat={}{0} discovered}" HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding Certificates}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0" RowHeight="39" Background="{DynamicResource ControlFillColorDefaultBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Certificate" Binding="{Binding Name}" Width="2.2*" />
+                                    <DataGridTextColumn Header="Provider" Binding="{Binding Provider}" Width="1.1*" />
+                                    <DataGridTextColumn Header="Key status" Binding="{Binding KeyStatus}" Width="0.9*" />
+                                    <DataGridTextColumn Header="Trust" Binding="{Binding Trust}" Width="1.2*" />
+                                    <DataGridTextColumn Header="Device label" Binding="{Binding Device}" Width="1.2*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Grid.Row="2" Text="Trust status reports Windows chain evaluation; it does not indicate eIDAS qualified status or portal acceptance." Margin="18,10,18,14" FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Server settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,6,0,0">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="0.85*" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Connection and providers" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Changes are drafts until saved. Saving validates them, stops the old listener, then restarts with the new settings." Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,16" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource Card}" Margin="0,0,14,12">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="HTTP port" Style="{StaticResource FieldLabel}" /><TextBox Text="{Binding HttpPort, UpdateSourceTrigger=LostFocus}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,12">
+                                        <TextBlock Text="HTTPS port" Style="{StaticResource FieldLabel}" /><TextBox Text="{Binding HttpsPort, UpdateSourceTrigger=LostFocus}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,12">
+                                        <TextBlock Text="TLS certificate file (PFX)" Style="{StaticResource FieldLabel}" /><TextBox Text="{Binding TlsCertificatePath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock Text="The PFX password remains in the advanced JSON configuration; a development certificate can use an empty password." FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,0,0,12">
+                                        <TextBlock Text="RFC 3161 timestamp URL" Style="{StaticResource FieldLabel}" /><TextBox Text="{Binding TimestampUrl, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
+                                        <TextBlock Text="PKCS#11 module paths (one per line)" Style="{StaticResource FieldLabel}" />
+                                        <TextBox Text="{Binding Pkcs11ModulesText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="110" VerticalContentAlignment="Top" TextWrapping="NoWrap" />
+                                        <TextBlock Text="Prefer middleware-provided Windows CSP/KSP when available. Module bitness must match the app build." FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Compatibility and safety" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Fixed integration policy" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,16" />
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="MSign and MPass origins remain explicitly allowlisted." TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="SHA-1 is accepted only for legacy document signing from those origins." TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,12,0,0" />
+                                    <TextBlock Text="Each operation requires local approval. PINs are never stored or reused by the server." TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,12,0,0" />
+                                    <TextBlock Text="Certificate trust requires an explicit fingerprint review and local approval." TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,12,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Browser integration" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Prepare the localhost HTTPS certificate and compatibility settings, then review its fingerprint before approving Windows trust." Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,7,0,12" TextWrapping="Wrap" />
+                                <WrapPanel>
+                                    <Button Content="Prepare browser integration" Command="{Binding PreparePortalSetupCommand}" Margin="0,0,10,8" />
+                                    <Button Content="Review and trust certificate…" Click="TrustPortalCertificate_Click" IsEnabled="{Binding CanTrustPortalCertificate}" Margin="0,0,0,8" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding PortalSetupStatus}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding PortalCertificateFingerprint}" TextWrapping="Wrap" FontFamily="Consolas" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding PortalCompatibilityStatus}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="PDF appearance">
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="0.8*" /></Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,18,0">
+                        <StackPanel>
+                            <TextBlock Text="Signature appearance" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Set the default style. During each PDF request, the signer can select a page, drag the stamp, or turn it off." Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,16" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox Content="Show a visible PDF signature by default" IsChecked="{Binding AppearanceEnabled}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Default page (-1 means last page; otherwise use a 1-based page number)" Style="{StaticResource FieldLabel}" Margin="0,14,0,5" />
+                                    <TextBox Text="{Binding DefaultPageNumber, UpdateSourceTrigger=LostFocus}" Width="120" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Contents" Style="{StaticResource FieldLabel}" Margin="0,16,0,5" />
+                                    <WrapPanel>
+                                        <CheckBox Content="Signer name" IsChecked="{Binding ShowSignerName}" />
+                                        <CheckBox Content="Date" IsChecked="{Binding ShowSignedDate}" />
+                                        <CheckBox Content="Issuer" IsChecked="{Binding ShowIssuer}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Custom text" Style="{StaticResource FieldLabel}" Margin="0,8,0,5" />
+                                    <TextBox Text="{Binding CustomText, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" />
+                                    <TextBlock Text="Logo or handwritten signature image (PNG/JPEG, max 2 MB)" Style="{StaticResource FieldLabel}" Margin="0,16,0,5" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding LogoImagePath, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="Choose…" Click="ChooseLogo_Click" Margin="8,0,0,0" />
+                                    </Grid>
+                                    <TextBlock Text="Colors use #RRGGBB" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Background" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding BackgroundColor, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="4,0"><TextBlock Text="Border" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding BorderColor, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Text" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding TextColor, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="Font size (PDF points)" Style="{StaticResource FieldLabel}" Margin="0,16,0,5" />
+                                    <TextBox Text="{Binding FontSize, UpdateSourceTrigger=LostFocus}" Width="100" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Position and size (percent of page)" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Left" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding StampLeftPercent, UpdateSourceTrigger=LostFocus}" /></StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Top" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding StampTopPercent, UpdateSourceTrigger=LostFocus}" /></StackPanel>
+                                        <StackPanel Grid.Row="1" Margin="0,10,8,0"><TextBlock Text="Width" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding StampWidthPercent, UpdateSourceTrigger=LostFocus}" /></StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,10,0,0"><TextBlock Text="Height" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,4" /><TextBox Text="{Binding StampHeightPercent, UpdateSourceTrigger=LostFocus}" /></StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="The default preview uses an A4 page. Actual documents are previewed before signing, and the selected rectangle is scaled to that page." FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,16,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="Default layout preview" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Drag the stamp to adjust its position." Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,5,0,16" />
+                        <Border Style="{StaticResource Card}" Padding="12">
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="594">
+                                <Canvas Width="420" Height="594" Background="#FFFFFF">
+                                    <Border Width="420" Height="594" BorderBrush="#E1E6ED" BorderThickness="1" />
+                                    <Thumb Canvas.Left="{Binding StampLeft}" Canvas.Top="{Binding StampTop}" Width="{Binding StampWidth}" Height="{Binding StampHeight}"
+                                           DragDelta="DefaultStamp_DragDelta" Cursor="SizeAll" ToolTip="Drag to set the default position">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{Binding BackgroundColor, Converter={StaticResource HexBrush}}" BorderBrush="{Binding BorderColor, Converter={StaticResource HexBrush}}"
+                                                        BorderThickness="1.5" CornerRadius="4" Padding="7">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                        <Image Source="{Binding LogoImagePath}" Width="50" Height="50" Stretch="Uniform" Margin="0,0,7,0" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding AppearanceText}" Foreground="{Binding TextColor, Converter={StaticResource HexBrush}}"
+                                                                   FontSize="{Binding FontSize}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                    <TextBlock Canvas.Left="19" Canvas.Top="20" Text="A4 page • visual-only preview" FontSize="11" Foreground="#A3ADBB" />
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="A visible stamp is a graphic inside the PDF signature field. It does not replace or prove the cryptographic signature." Margin="0,14,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

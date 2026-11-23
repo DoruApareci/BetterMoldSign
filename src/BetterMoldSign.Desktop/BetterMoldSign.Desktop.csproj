@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <StartupObject>BetterMoldSign.Desktop.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="../BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
+    <ProjectReference Include="../BetterMoldSign.Server/BetterMoldSign.Server.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_BetterMoldSignServerBuildDirectory>$(MSBuildThisFileDirectory)..\BetterMoldSign.Server\bin\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)</_BetterMoldSignServerBuildDirectory>
+  </PropertyGroup>
+
+  <Target Name="CopyBetterMoldSignServer" AfterTargets="Build">
+    <ItemGroup>
+      <_BetterMoldSignServerFiles Include="$(_BetterMoldSignServerBuildDirectory)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BetterMoldSignServerFiles)" DestinationFiles="@(_BetterMoldSignServerFiles-&gt;'$(TargetDir)server\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyBetterMoldSignServerForPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_BetterMoldSignServerPublishFiles Include="$(_BetterMoldSignServerBuildDirectory)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BetterMoldSignServerPublishFiles)" DestinationFiles="@(_BetterMoldSignServerPublishFiles-&gt;'$(PublishDir)server\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
