@@ -23,6 +23,18 @@ internal static class UpdateChecks
 
         CheckMetadata(installer, digest);
 
+        using (var cancelled = new CancellationTokenSource())
+        using (var client = Client(false, [], api: true))
+        {
+            cancelled.Cancel();
+            try
+            {
+                new ReleaseClient(client).FindUpdateAsync(new Version(0, 1, 3), cancelled.Token).GetAwaiter().GetResult();
+                throw new InvalidOperationException("A cancelled update check completed.");
+            }
+            catch (OperationCanceledException) { }
+        }
+
         string directory = Path.Combine(Path.GetTempPath(), "BetterMoldSign-update-checks-" + Guid.NewGuid().ToString("N"));
         try
         {

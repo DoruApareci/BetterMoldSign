@@ -76,10 +76,16 @@ public sealed partial class MainWindow
             XamlRoot = root.XamlRoot, Title = "Downloading update", CloseButtonText = "Cancel",
             Content = new ProgressRing { IsActive = true, Width = 40, Height = 40 }
         };
-        progress.Closed += (_, _) => cancel.Cancel();
+        bool downloadFinished = false;
+        progress.Closed += (_, _) => { if (!downloadFinished) cancel.Cancel(); };
         var shown = progress.ShowAsync().AsTask();
         string installer;
-        try { installer = await releases.DownloadAsync(release, directory, cancel.Token); }
+        try
+        {
+            installer = await releases.DownloadAsync(release, directory, cancel.Token);
+            cancel.Token.ThrowIfCancellationRequested();
+            downloadFinished = true;
+        }
         finally { progress.Hide(); await shown; }
         try
         {
