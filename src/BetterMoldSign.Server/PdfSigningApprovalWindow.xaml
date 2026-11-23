@@ -1,0 +1,127 @@
+<Window x:Class="BetterMoldSign.Server.PdfSigningApprovalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BetterMoldSign.Server"
+        Title="Review PDF signature" Width="1040" Height="780" MinWidth="760" MinHeight="580"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResize" Background="{DynamicResource ApplicationBackgroundBrush}"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Window.Resources>
+        <local:HexColorBrushConverter x:Key="HexBrush" />
+        <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Review signature request" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Text="A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp." Margin="0,6,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"><Run Text="Requested by: " /><Run Text="{Binding Requester, Mode=OneWay}" /><Run Text="  •  " /><Run Text="{Binding DocumentLength, Mode=OneWay, StringFormat={}{0:N0}}" /><Run Text=" bytes" /></TextBlock>
+            </StackPanel>
+            <Border Grid.Column="1" Padding="12,7" Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="14" VerticalAlignment="Top">
+                <TextBlock Text="LOCAL APPROVAL REQUIRED" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+            </Border>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="4,0,4,10" Visibility="{Binding HasProfileChoices, Converter={StaticResource BoolVisibility}}">
+                    <Label Content="Signature _profile" Target="{Binding ElementName=AppearanceProfilePicker}" VerticalAlignment="Center" Padding="0,0,12,0" />
+                    <ComboBox x:Name="AppearanceProfilePicker" MinWidth="220" MaxWidth="420"
+                              ItemsSource="{Binding AppearanceProfiles}" DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedAppearanceProfile, Mode=TwoWay}"
+                              IsEnabled="{Binding CanSelectAppearanceProfile}"
+                              ToolTip="Change the appearance for this signature only. Your saved default stays unchanged." />
+                </StackPanel>
+                <Grid Grid.Row="2" Margin="4,10,4,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,16,0">
+                        <TextBlock x:Name="ZoomLabel" Text="—" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="Preview zoom" />
+                        <Button Content="Fit page" Click="FitPage_Click" Padding="12,6" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Previous" Command="{Binding PreviousPageCommand}" Padding="12,6" Margin="0,0,8,0" />
+                        <Button Content="Next" Command="{Binding NextPageCommand}" Padding="12,6" />
+                    </StackPanel>
+                </Grid>
+                <Border Grid.Row="1" Background="{DynamicResource ApplicationBackgroundBrush}" CornerRadius="6" ClipToBounds="True" Padding="8">
+                    <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
+                                  BorderThickness="0" Padding="0" CanContentScroll="False" SizeChanged="PreviewScroll_SizeChanged"
+                                  PreviewMouseDown="PreviewScroll_MouseDown" PreviewMouseMove="PreviewScroll_MouseMove"
+                                  PreviewMouseUp="PreviewScroll_MouseUp" LostMouseCapture="PreviewScroll_LostMouseCapture"
+                                  ToolTip="Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan."
+                                  IsManipulationEnabled="True" ManipulationStarting="PreviewScroll_ManipulationStarting" ManipulationDelta="PreviewScroll_ManipulationDelta">
+                            <Grid x:Name="PreviewPage" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid.LayoutTransform>
+                                    <ScaleTransform x:Name="PreviewScale" />
+                                </Grid.LayoutTransform>
+                                <Image Source="{Binding PageImage}" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}" Stretch="Fill" />
+                                <Canvas Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}" IsHitTestVisible="True">
+                                    <Thumb Canvas.Left="{Binding StampLeft}" Canvas.Top="{Binding StampTop}"
+                                           Width="{Binding StampWidth}" Height="{Binding StampHeight}"
+                                           IsEnabled="{Binding AppearanceEnabled}"
+                                           Visibility="{Binding AppearanceEnabled, Converter={StaticResource BoolVisibility}}"
+                                           DragStarted="Stamp_DragStarted" DragDelta="Stamp_DragDelta" Cursor="SizeAll" ToolTip="Drag to set signature position">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{Binding Appearance.BackgroundColor, Converter={StaticResource HexBrush}}"
+                                                          BorderBrush="{Binding Appearance.BorderColor, Converter={StaticResource HexBrush}}" BorderThickness="{Binding StampBorderThickness}" Padding="7">
+                                                      <DockPanel LastChildFill="True">
+                                                          <Image Source="{Binding LogoImagePath}" Width="{Binding LogoWidth}" Height="{Binding LogoHeight}" DockPanel.Dock="{Binding LogoDock}"
+                                                                 Stretch="Uniform" Margin="3" Visibility="{Binding HasLogo, Converter={StaticResource BoolVisibility}}" />
+                                                          <StackPanel VerticalAlignment="Center">
+                                                              <TextBlock Text="{Binding PreviewText}" Foreground="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}"
+                                                                         FontFamily="{Binding Appearance.FontFamily}" FontSize="{Binding StampFontSize}" TextWrapping="Wrap" />
+                                                              <Border BorderBrush="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}" BorderThickness="{Binding FooterBorderThickness}"
+                                                                      Padding="3,0" Margin="0,3,0,0" HorizontalAlignment="Left" Visibility="{Binding HasFooter, Converter={StaticResource BoolVisibility}}">
+                                                                  <TextBlock Text="{Binding Appearance.FooterText}" FontFamily="{Binding Appearance.FontFamily}" FontSize="{Binding StampFontSize}"
+                                                                             Foreground="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}" />
+                                                              </Border>
+                                                          </StackPanel>
+                                                      </DockPanel>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Canvas>
+                            </Grid>
+                    </ScrollViewer>
+                </Border>
+                <Grid Grid.Row="3" Margin="4,10,4,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <CheckBox Content="Show visible signature appearance" IsChecked="{Binding AppearanceEnabled}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="The stamp is visual. PDF signature validity is checked cryptographically." Margin="0,5,0,0" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" MaxWidth="300" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding CertificateName}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"><Run Text="Issuer: " /><Run Text="{Binding CertificateIssuer, Mode=OneWay}" /><Run Text="   Expires: " /><Run Text="{Binding CertificateExpiry, Mode=OneWay}" /></TextBlock>
+                <TextBlock FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}"><Run Text="Certificate SHA-256: " /><Run Text="{Binding CertificateId, Mode=OneWay}" /></TextBlock>
+                <TextBlock FontSize="10" Foreground="{DynamicResource TextFillColorSecondaryBrush}"><Run Text="Document SHA-256: " /><Run Text="{Binding DocumentHash, Mode=OneWay}" /></TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel x:Name="PinEntry" Visibility="Collapsed" Margin="0,0,0,8">
+                    <Label Content="_Token PIN" Target="{Binding ElementName=TokenPin}" Padding="0,0,0,4" />
+                    <PasswordBox x:Name="TokenPin" MaxLength="128" PasswordChanged="TokenPin_Changed" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" IsCancel="True" MinWidth="100" Padding="14,9" Margin="0,0,10,0" />
+                <Button Content="Approve and sign" Click="Approve_Click" IsEnabled="{Binding CanApprove}"
+                        MinWidth="145" Padding="14,9" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

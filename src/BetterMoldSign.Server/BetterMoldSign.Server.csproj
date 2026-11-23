@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>BetterMoldSign.Server.Program</StartupObject>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
+    <Content Include="../../THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../licenses/**/*" Link="licenses/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup>
+    <_LocalEpassPinModule>$(PinMiddlewarePath)</_LocalEpassPinModule>
+  </PropertyGroup>
+  <!-- Vendor middleware is optional and must be supplied explicitly by its distributor. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x86' and '$(_LocalEpassPinModule)' != ''">
+    <Content Include="$(_LocalEpassPinModule)" Link="middleware/eps2003csp11.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ValidateLocalPinMiddleware" BeforeTargets="BeforeBuild"
+          Condition="'$(RuntimeIdentifier)' == 'win-x86' and '$(_LocalEpassPinModule)' != ''">
+    <GetFileHash Files="$(_LocalEpassPinModule)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="_PinModuleHash" /></GetFileHash>
+    <Error Condition="'%(_PinModuleHash.FileHash)' != '989BA3E6ADF82CC839FB8E390BDDE4A7B8E9F2F1105B76497A75F63CCE466707'" Text="The local PIN middleware differs from the approved ePass module." />
+  </Target>
+
+  <Target Name="BuildPinAdministrationHelper" AfterTargets="Build"
+          Condition="'$(RuntimeIdentifier)' != 'win-x86' and '$(_PinAdminChild)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build"
+             Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x86;PlatformTarget=x86;_PinAdminChild=true" />
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x86;PlatformTarget=x86;_PinAdminChild=true">
+      <Output TaskParameter="TargetOutputs" ItemName="_PinAdminTarget" />
+    </MSBuild>
+    <PropertyGroup><_PinAdminOutput>@(_PinAdminTarget->'%(RootDir)%(Directory)')</_PinAdminOutput></PropertyGroup>
+    <ItemGroup><_PinAdminFiles Include="$(_PinAdminOutput)**\*" Exclude="$(_PinAdminOutput)publish\**\*;$(_PinAdminOutput)pin-admin-x86\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(_PinAdminFiles)" DestinationFiles="@(_PinAdminFiles->'$(TargetDir)pin-admin-x86\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="PublishPinAdministrationHelper" AfterTargets="Publish"
+          Condition="'$(RuntimeIdentifier)' != 'win-x86' and '$(_PinAdminChild)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x86;PlatformTarget=x86;_PinAdminChild=true">
+      <Output TaskParameter="TargetOutputs" ItemName="_PublishedPinAdminTarget" />
+    </MSBuild>
+    <PropertyGroup><_PublishedPinAdminOutput>@(_PublishedPinAdminTarget->'%(RootDir)%(Directory)')</_PublishedPinAdminOutput></PropertyGroup>
+    <Error Condition="!Exists('$(_PublishedPinAdminOutput)BetterMoldSign.Server.exe')" Text="Build the x86 PIN administration helper before publishing." />
+    <ItemGroup><_PinAdminPublishedFiles Include="$(_PublishedPinAdminOutput)**\*" Exclude="$(_PublishedPinAdminOutput)publish\**\*;$(_PublishedPinAdminOutput)pin-admin-x86\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(_PinAdminPublishedFiles)" DestinationFiles="@(_PinAdminPublishedFiles->'$(PublishDir)pin-admin-x86\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
