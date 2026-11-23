@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</PlatformTarget>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' != 'win-x86'">x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>BetterMoldSign.WinUI.Program</StartupObject>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <ProjectReference Include="../BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
+    <ProjectReference Include="../BetterMoldSign.Server/BetterMoldSign.Server.csproj" ReferenceOutputAssembly="false" AdditionalProperties="RuntimeIdentifier=$(RuntimeIdentifier)" />
+    <ProjectReference Include="../BetterMoldSign.Updater/BetterMoldSign.Updater.csproj" ReferenceOutputAssembly="false" />
+    <Compile Include="../BetterMoldSign.Desktop/PortalSetup.cs" Link="PortalSetup.cs" />
+  </ItemGroup>
+  <Target Name="ResolveSigningServerOutput">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\BetterMoldSign.Server\BetterMoldSign.Server.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework);RuntimeIdentifier=$(RuntimeIdentifier)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ServerTargetPath" />
+    </MSBuild>
+    <Error Condition="'@(_ServerTargetPath)' == ''" Text="Could not resolve the separate signing server output." />
+    <PropertyGroup><_ServerOutput>@(_ServerTargetPath-&gt;'%(RootDir)%(Directory)')</_ServerOutput></PropertyGroup>
+    <Error Condition="!Exists('$(_ServerOutput)\BetterMoldSign.Server.exe')" Text="Build the matching signing server before copying or publishing the UI." />
+  </Target>
+  <Target Name="CopySigningServer" AfterTargets="Build" DependsOnTargets="ResolveSigningServerOutput">
+    <ItemGroup><_ServerFiles Include="$(_ServerOutput)\**\*" Exclude="$(_ServerOutput)\publish\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(_ServerFiles)" DestinationFiles="@(_ServerFiles-&gt;'$(TargetDir)server\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopySigningServerForPublish" AfterTargets="Publish" DependsOnTargets="ResolveSigningServerOutput">
+    <ItemGroup><_ServerPublishedFiles Include="$(_ServerOutput)\**\*" Exclude="$(_ServerOutput)\publish\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(_ServerPublishedFiles)" DestinationFiles="@(_ServerPublishedFiles-&gt;'$(PublishDir)server\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyWinUIResourcesForPublish" AfterTargets="Publish">
+    <ItemGroup><_ApplicationXamlResources Include="$(TargetDir)App.xbf;$(TargetDir)$(AssemblyName).pri" /></ItemGroup>
+    <Copy SourceFiles="@(_ApplicationXamlResources)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyUpdateHost" AfterTargets="Build;Publish">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\BetterMoldSign.Updater\BetterMoldSign.Updater.csproj" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x64;TargetFramework=net11.0">
+      <Output TaskParameter="TargetOutputs" ItemName="_UpdaterTarget" />
+    </MSBuild>
+    <PropertyGroup><_UpdaterOutput>@(_UpdaterTarget-&gt;'%(RootDir)%(Directory)')</_UpdaterOutput></PropertyGroup>
+    <ItemGroup><_UpdaterFiles Include="$(_UpdaterOutput)**/*" Exclude="$(_UpdaterOutput)publish/**/*" /></ItemGroup>
+    <Copy SourceFiles="@(_UpdaterFiles)" DestinationFiles="@(_UpdaterFiles-&gt;'$(TargetDir)update-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(PublishDir)' != ''" SourceFiles="@(_UpdaterFiles)" DestinationFiles="@(_UpdaterFiles-&gt;'$(PublishDir)update-host/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
