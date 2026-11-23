@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../BetterMoldSign.Core/Updates/ReleaseClient.cs" Link="ReleaseClient.cs" />
+    <Compile Include="../BetterMoldSign.Core/Updates/UpdateInstallation.cs" Link="UpdateInstallation.cs" />
+  </ItemGroup>
+</Project>
