@@ -1,5 +1,7 @@
 # BetterMoldSign
 
+<img src="assets/branding/BetterMoldSign.png" width="96" alt="BetterMoldSign icon" />
+
 A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3. BetterMoldSign connects websites and documents to certificates held by Windows CSP/CNG providers, supported STISC ePass tokens, and configured PKCS#11 middleware. Signing keys stay in their providers. Each signature requires local approval; token PINs are never stored.
 
 ## Current features
@@ -27,6 +29,8 @@ dotnet run --project src/BetterMoldSign.WinUI -c Release --no-build --no-launch-
 The server can also run separately with `dotnet run --project src/BetterMoldSign.Server --no-launch-profile`. It must run in an interactive user session, rather than as a session-0 Windows service, so consent and PIN dialogs remain available.
 
 The projects are split into `Core` (cryptography, providers and profiles), `Server` (loopback API and consent), `WinUI` (desktop app), `Updater` (installer handoff), and `Desktop` (WPF fallback). Automated regression checks live in `tests`; build output is excluded from source control.
+
+App artwork lives in `assets/branding`. After editing the SVG, regenerate the PNG and multi-resolution Windows icon with `pwsh -STA -File scripts/Export-BrandAssets.ps1` on Windows. The tray status icon is separate.
 
 ## Build the installer
 

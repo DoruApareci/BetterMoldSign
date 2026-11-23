@@ -225,7 +225,7 @@ try {
     Assert-Runtime $server 'BetterMoldSign.Server' 0x8664 $serverFrameworks
     if ($PinMiddlewarePath) { Assert-Runtime $helper 'BetterMoldSign.Server' 0x014c $serverFrameworks }
     Assert-Runtime $updater 'BetterMoldSign.Updater' 0x8664 'Microsoft.NETCore.App' -ExactFrameworks
-    foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
+    foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Assets/BetterMoldSign.ico', 'Assets/BetterMoldSign.png', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
         'System.Windows.Forms.dll', 'e_sqlite3.dll', 'server/PresentationFramework.dll', 'server/Microsoft.AspNetCore.dll',
         'server/THIRD_PARTY_NOTICES.md') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $required) -PathType Leaf)) {

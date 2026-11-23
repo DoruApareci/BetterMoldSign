@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">BetterMoldSign — B and signature pen</title>
+  <path fill="#153B4C" d="M60 8H196C225 8 248 31 248 60V196C248 225 225 248 196 248H60C31 248 8 225 8 196V60C8 31 31 8 60 8Z"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M68 54H127C157 54 174 67 174 91C174 106 166 118 152 124C169 129 180 142 180 162C180 189 159 204 126 204H68ZM98 80V114H123C137 114 144 108 144 97C144 86 137 80 123 80ZM98 140V178H125C141 178 150 171 150 159C150 147 141 140 125 140Z"/>
+  <path fill="#63D6BC" stroke="#153B4C" stroke-width="10" stroke-linejoin="round" d="M146 213L156 180L201 135Q205 131 209 135L223 149Q227 153 223 157L178 202Z"/>
+  <path fill="#153B4C" d="M170 187A4 4 0 1 1 162 187A4 4 0 1 1 170 187Z"/>
+</svg>

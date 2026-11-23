@@ -6,6 +6,8 @@
                   DowngradeErrorMessage="A newer version of BetterMoldSign is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Property Id="ARPNOMODIFY" Value="1" />
+    <Icon Id="BetterMoldSign.ico" SourceFile="assets/branding/BetterMoldSign.ico" />
+    <Property Id="ARPPRODUCTICON" Value="BetterMoldSign.ico" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
     <Property Id="BMSWINDOWSBUILD" Secure="yes">
       <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Bitness="always64"
@@ -27,7 +29,7 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenuShortcut" Guid="D94EBC51-CF98-4B5F-856B-B93270B17488">
         <Shortcut Id="LaunchBetterMoldSign" Name="BetterMoldSign" Target="[#WinUIExecutable]"
-                  WorkingDirectory="INSTALLFOLDER" Description="Open BetterMoldSign" />
+                  WorkingDirectory="INSTALLFOLDER" Description="Open BetterMoldSign" Icon="BetterMoldSign.ico" IconIndex="0" />
         <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="StartMenuShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>
@@ -36,7 +38,7 @@
       <Component Id="StartupShortcut" Guid="2C603963-0377-441C-9689-624E775880E0">
         <Shortcut Id="StartBetterMoldSignAtSignIn" Name="BetterMoldSign" Target="[#WinUIExecutable]"
                   Arguments="--background" WorkingDirectory="INSTALLFOLDER"
-                  Description="Start BetterMoldSign in the notification area at sign-in" />
+                  Description="Start BetterMoldSign in the notification area at sign-in" Icon="BetterMoldSign.ico" IconIndex="0" />
         <RegistryValue Root="HKCU" Key="Software\BetterMoldSign\Installer" Name="StartupShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>

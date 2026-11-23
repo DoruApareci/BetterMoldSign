@@ -45,8 +45,17 @@ $upgradeCode = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = '
 if ($upgradeCode -ne '{8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B}') { throw 'Unexpected upgrade code.' }
 $productVersion = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ProductVersion'''
 if ($ExpectedVersion -and $productVersion -ne $ExpectedVersion) { throw 'Unexpected product version.' }
+$productIcon = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ARPPRODUCTICON'''
+$iconNames = @(Read-MsiRows 'SELECT `Name` FROM `Icon`' | ForEach-Object { $_[0] })
+if ($productIcon -ne 'BetterMoldSign.ico' -or 'BetterMoldSign.ico' -notin $iconNames) {
+    throw 'The Installed Apps entry must use the BetterMoldSign icon.'
+}
 
 $shortcuts = @(Read-MsiRows 'SELECT `Directory_`, `Target`, `Arguments`, `WkDir` FROM `Shortcut`' 4)
+$shortcutIcons = @(Read-MsiRows 'SELECT `Icon_`, `IconIndex` FROM `Shortcut`' 2)
+if ($shortcutIcons.Count -ne 2 -or ($shortcutIcons | Where-Object { $_[0] -ne 'BetterMoldSign.ico' -or $_[1] -ne '0' })) {
+    throw 'Both shortcuts must use the BetterMoldSign icon.'
+}
 $start = @($shortcuts | Where-Object { $_[0] -eq 'ProgramMenuFolder' })
 $startup = @($shortcuts | Where-Object { $_[0] -eq 'StartupFolder' })
 if ($shortcuts.Count -ne 2 -or $start.Count -ne 1 -or $startup.Count -ne 1 -or

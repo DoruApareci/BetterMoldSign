@@ -55,6 +55,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         Title = "BetterMoldSign";
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "BetterMoldSign.ico"));
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1320, 900));
         var body = new Grid { Padding = new Thickness(24), RowSpacing = 14 };
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -83,7 +84,11 @@ public sealed partial class MainWindow : Window
         Content = root;
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
-            var titleBar = new TitleBar { Title = Title };
+            var titleBar = new TitleBar
+            {
+                Title = Title,
+                IconSource = new ImageIconSource { ImageSource = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "BetterMoldSign.png"))) }
+            };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.Children.Add(titleBar);
