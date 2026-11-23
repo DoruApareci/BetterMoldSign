@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.cs" Link="WinUI/MainViewModel.cs" />
+    <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.Tray.cs" Link="WinUI/MainViewModel.Tray.cs" />
+    <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.Updates.cs" Link="WinUI/MainViewModel.Updates.cs" />
+    <Compile Include="../../src/BetterMoldSign.WinUI/TrayIcon.Image.cs" Link="WinUI/TrayIcon.Image.cs" />
+    <Compile Include="../../src/BetterMoldSign.WinUI/ObservableModel.cs" Link="WinUI/ObservableModel.cs" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.IO" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
+    <ProjectReference Include="../../src/BetterMoldSign.Server/BetterMoldSign.Server.csproj" />
+    <ProjectReference Include="../../src/BetterMoldSign.Desktop/BetterMoldSign.Desktop.csproj" />
+  </ItemGroup>
+</Project>
