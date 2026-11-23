@@ -93,7 +93,12 @@ public sealed class ProfileDatabase
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand(); command.Transaction = transaction;
         command.CommandText = "SELECT COUNT(*) FROM settings WHERE section='builtin-moldsign-style-v1'";
-        if (Convert.ToInt64(command.ExecuteScalar()) != 0) return;
+        if (Convert.ToInt64(command.ExecuteScalar()) != 0)
+        {
+            UpdateBuiltInDimensions(connection, transaction);
+            transaction.Commit();
+            return;
+        }
         command.CommandText = "SELECT COUNT(*) FROM signature_profiles WHERE id=$id OR name='MoldSign style' COLLATE NOCASE";
         command.Parameters.AddWithValue("$id", SignatureAppearancePresets.MoldSignStyleId);
         if (Convert.ToInt64(command.ExecuteScalar()) == 0)
@@ -104,7 +109,33 @@ public sealed class ProfileDatabase
             if (makeDefault) ActivateSignatureProfile(connection, transaction, SignatureAppearancePresets.MoldSignStyleId);
         }
         command.CommandText = "INSERT INTO settings(section,value) VALUES('builtin-moldsign-style-v1','1')";
-        command.ExecuteNonQuery(); transaction.Commit();
+        command.ExecuteNonQuery();
+        UpdateBuiltInDimensions(connection, transaction);
+        transaction.Commit();
+    }
+
+    private static void UpdateBuiltInDimensions(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        using var command = connection.CreateCommand(); command.Transaction = transaction;
+        command.CommandText = "SELECT COUNT(*) FROM settings WHERE section='builtin-moldsign-style-v2'";
+        if (Convert.ToInt64(command.ExecuteScalar()) != 0) return;
+        command.CommandText = "SELECT appearance FROM signature_profiles WHERE id=$id";
+        command.Parameters.AddWithValue("$id", SignatureAppearancePresets.MoldSignStyleId);
+        if (command.ExecuteScalar() is string json)
+        {
+            var appearance = JsonSerializer.Deserialize<PdfSignatureAppearanceOptions>(json, Json)!;
+            // Upgrade the old factory dimensions once, preserving user-edited sizes and all other fields/artwork.
+            if (appearance.WidthMillimetres is null && appearance.Width == 0.70 && appearance.Height == 0.16
+                && appearance.FontSize == 10 && appearance.LogoPosition == "Right")
+            {
+                appearance.Width = 0.28; appearance.Height = 0.07;
+                appearance.WidthMillimetres = 58.8; appearance.HeightMillimetres = 20.79;
+                command.CommandText = "UPDATE signature_profiles SET appearance=$appearance WHERE id=$id";
+                command.Parameters.AddWithValue("$appearance", SerializeAppearance(appearance)); command.ExecuteNonQuery();
+            }
+        }
+        command.CommandText = "INSERT INTO settings(section,value) VALUES('builtin-moldsign-style-v2','1')";
+        command.ExecuteNonQuery();
     }
 
     public IReadOnlyList<SignatureAppearanceProfile> GetSignatureProfiles()

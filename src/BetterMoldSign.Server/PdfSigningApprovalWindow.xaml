@@ -71,19 +71,23 @@
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Border Background="{Binding Appearance.BackgroundColor, Converter={StaticResource HexBrush}}"
-                                                          BorderBrush="{Binding Appearance.BorderColor, Converter={StaticResource HexBrush}}" BorderThickness="{Binding StampBorderThickness}" Padding="7">
+                                                          BorderBrush="{Binding Appearance.BorderColor, Converter={StaticResource HexBrush}}" BorderThickness="{Binding StampBorderThickness}" Padding="{Binding StampPadding}">
                                                       <DockPanel LastChildFill="True">
                                                           <Image Source="{Binding LogoImagePath}" Width="{Binding LogoWidth}" Height="{Binding LogoHeight}" DockPanel.Dock="{Binding LogoDock}"
                                                                  Stretch="Uniform" Margin="3" Visibility="{Binding HasLogo, Converter={StaticResource BoolVisibility}}" />
-                                                          <StackPanel VerticalAlignment="Center">
-                                                              <TextBlock Text="{Binding PreviewText}" Foreground="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}"
-                                                                         FontFamily="{Binding Appearance.FontFamily}" FontSize="{Binding StampFontSize}" TextWrapping="Wrap" />
-                                                              <Border BorderBrush="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}" BorderThickness="{Binding FooterBorderThickness}"
-                                                                      Padding="3,0" Margin="0,3,0,0" HorizontalAlignment="Left" Visibility="{Binding HasFooter, Converter={StaticResource BoolVisibility}}">
-                                                                  <TextBlock Text="{Binding Appearance.FooterText}" FontFamily="{Binding Appearance.FontFamily}" FontSize="{Binding StampFontSize}"
-                                                                             Foreground="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}" />
-                                                              </Border>
-                                                          </StackPanel>
+                                                          <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                                            <ItemsControl ItemsSource="{Binding PreviewLines}" Width="{Binding LetteringWidth}" FontFamily="{Binding Appearance.FontFamily}"
+                                                                          FontSize="{Binding StampFontSize}" Foreground="{Binding Appearance.TextColor, Converter={StaticResource HexBrush}}">
+                                                              <ItemsControl.ItemTemplate><DataTemplate>
+                                                                <Border HorizontalAlignment="Left" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                                                  <Border.Style><Style TargetType="Border"><Setter Property="BorderThickness" Value="0" />
+                                                                    <Style.Triggers><DataTrigger Binding="{Binding Boxed}" Value="True"><Setter Property="BorderThickness" Value="1" /><Setter Property="Padding" Value="2,1" /></DataTrigger></Style.Triggers>
+                                                                  </Style></Border.Style>
+                                                                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                                </Border>
+                                                              </DataTemplate></ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                          </Viewbox>
                                                       </DockPanel>
                                                 </Border>
                                             </ControlTemplate>

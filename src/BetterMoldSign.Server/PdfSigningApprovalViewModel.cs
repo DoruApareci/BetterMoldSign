@@ -18,6 +18,8 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     private bool disposed;
     private string error = "Loading PDF preview…";
     private string profileError = "";
+    private double pageWidthPoints = 210 * 72 / 25.4;
+    private double pageHeightPoints = 297 * 72 / 25.4;
 
     private SignatureAppearanceProfile selectedAppearanceProfile;
 
@@ -55,7 +57,8 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
             if (!CanSelectAppearanceProfile || value is null || !AppearanceProfiles.Contains(value)
                 || value == selectedAppearanceProfile && string.IsNullOrEmpty(Error)) return;
             var next = value.Appearance.Copy();
-            try { next.Validate(); }
+            (double Width, double Height) size;
+            try { next.Validate(); size = next.SizeOnPage(pageWidthPoints, pageHeightPoints); }
             catch (Exception failure) when (failure is ArgumentException or System.IO.IOException or UnauthorizedAccessException)
             {
                 profileError = "This signature profile could not be used. Check its appearance settings and image in App configuration.";
@@ -64,8 +67,8 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
             }
             // Changing style keeps the page and placement already reviewed for this request.
             next.PageNumber = PageIndex + 1;
-            next.X = Math.Min(Appearance.X, 1 - next.Width);
-            next.Y = Math.Min(Appearance.Y, 1 - next.Height);
+            next.X = Math.Min(Appearance.X, 1 - size.Width);
+            next.Y = Math.Min(Appearance.Y, 1 - size.Height);
             Appearance = next;
             selectedAppearanceProfile = value;
             Changed(); Changed(nameof(Appearance)); Changed(nameof(AppearanceEnabled));
@@ -92,14 +95,17 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public double PreviewHeight => PageImage?.PixelHeight ?? 0;
     public double StampLeft => Appearance.X * PreviewWidth;
     public double StampTop => Appearance.Y * PreviewHeight;
-    public double StampWidth => Appearance.Width * PreviewWidth;
-    public double StampHeight => Appearance.Height * PreviewHeight;
-    public double StampFontSize => Math.Clamp(Appearance.FontSize * PreviewWidth / 595d, 8, 24);
+    public double StampWidth => Appearance.SizeOnPage(pageWidthPoints, pageHeightPoints).Width * PreviewWidth;
+    public double StampHeight => Appearance.SizeOnPage(pageWidthPoints, pageHeightPoints).Height * PreviewHeight;
+    public double StampFontSize => Math.Max(0.1, Appearance.FontSize * PreviewWidth / pageWidthPoints);
+    public System.Windows.Thickness StampPadding => new(Math.Max(2, Appearance.FontSize * 0.25) * PreviewWidth / pageWidthPoints);
+    public double LetteringWidth => Math.Max(1, StampWidth - 2 * StampPadding.Left - (HasLogo && Appearance.LogoPosition is "Left" or "Right" ? LogoWidth + 6 : 0));
+    public IReadOnlyList<SignatureTextLine> PreviewLines => Appearance.FormatLines(CertificateName, CertificateIssuer, DateTimeOffset.Now);
     public string PreviewText => Appearance.FormatText(CertificateName, CertificateIssuer, DateTimeOffset.Now);
     public bool HasLogo => !string.IsNullOrWhiteSpace(LogoImagePath);
     public bool HasFooter => !string.IsNullOrWhiteSpace(Appearance.FooterText);
-    public double LogoWidth => Appearance.LogoPosition is "Left" or "Right" ? StampWidth * 0.28 : StampWidth;
-    public double LogoHeight => Appearance.LogoPosition is "Left" or "Right" ? StampHeight * 0.9 : StampHeight * 0.28;
+    public double LogoWidth => Math.Max(1, StampWidth - 2 * StampPadding.Left) * (Appearance.LogoPosition is "Left" or "Right" ? 0.28 : 1);
+    public double LogoHeight => Math.Max(1, StampHeight - 2 * StampPadding.Top - 6) * (Appearance.LogoPosition is "Left" or "Right" ? 1 : 0.28);
     public System.Windows.Controls.Dock LogoDock => Appearance.LogoPosition switch { "Right" => System.Windows.Controls.Dock.Right, "Top" => System.Windows.Controls.Dock.Top, "Bottom" => System.Windows.Controls.Dock.Bottom, _ => System.Windows.Controls.Dock.Left };
     public System.Windows.Thickness StampBorderThickness => new(Appearance.ShowBorder ? 1 : 0);
     public System.Windows.Thickness FooterBorderThickness => new(Appearance.FooterBox ? 1 : 0);
@@ -132,8 +138,9 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public void PlaceStamp(double x, double y)
     {
         if (rendering || disposed || PreviewWidth <= 0 || PreviewHeight <= 0) return;
-        Appearance.X = Math.Clamp(x / PreviewWidth, 0, 1 - Appearance.Width);
-        Appearance.Y = Math.Clamp(y / PreviewHeight, 0, 1 - Appearance.Height);
+        var size = Appearance.SizeOnPage(pageWidthPoints, pageHeightPoints);
+        Appearance.X = Math.Clamp(x / PreviewWidth, 0, 1 - size.Width);
+        Appearance.Y = Math.Clamp(y / PreviewHeight, 0, 1 - size.Height);
         RefreshStamp();
     }
 
@@ -158,6 +165,9 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
         {
             Error = "Rendering PDF page…";
             PageImage = null;
+            (pageWidthPoints, pageHeightPoints) = preview!.PageSizeInPoints(PageIndex);
+            var geometry = Appearance.ForPage(pageWidthPoints, pageHeightPoints);
+            Appearance.X = geometry.X; Appearance.Y = geometry.Y;
             BitmapSource image = await preview!.RenderPageAsync(PageIndex);
             if (disposed) return;
             PageImage = image;
@@ -171,6 +181,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     {
         Changed(nameof(StampLeft)); Changed(nameof(StampTop)); Changed(nameof(StampWidth)); Changed(nameof(StampHeight));
         Changed(nameof(StampFontSize)); Changed(nameof(PreviewText)); Changed(nameof(LogoWidth)); Changed(nameof(LogoHeight));
+        Changed(nameof(PreviewLines)); Changed(nameof(StampPadding)); Changed(nameof(LetteringWidth));
     }
 
     private void RefreshNavigation()

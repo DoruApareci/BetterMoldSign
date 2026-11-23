@@ -18,6 +18,11 @@ internal sealed class PdfPreviewDocument : IDisposable
     }
 
     public int PageCount => checked((int)(document?.PageCount ?? 0));
+    public (double Width, double Height) PageSizeInPoints(int index)
+    {
+        using var page = document!.GetPage(checked((uint)index));
+        return (page.Size.Width * 72 / 96, page.Size.Height * 72 / 96);
+    }
 
     public static async Task<PdfPreviewDocument> OpenAsync(byte[] pdfBytes)
     {

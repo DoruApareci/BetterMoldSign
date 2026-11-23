@@ -40,6 +40,7 @@ MpassCertificateChecks.Run();
 SettingsChecks.Run();
 ProfileDatabaseChecks.Run();
 AppearancePresetChecks.Run();
+SignatureProfileFieldsChecks.Run();
 UpdateChecks.Run();
 await UpdateShutdownChecks.Run();
 CertificateAdministrationChecks.Run();

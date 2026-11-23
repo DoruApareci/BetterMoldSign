@@ -102,7 +102,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool ShowSignerName { get => Appearance.ShowSignerName; set { Appearance.ShowSignerName = value; Changed(); RefreshStampPreview(); } }
     public bool ShowSignedDate { get => Appearance.ShowSignedDate; set { Appearance.ShowSignedDate = value; Changed(); RefreshStampPreview(); } }
     public bool ShowIssuer { get => Appearance.ShowIssuer; set { Appearance.ShowIssuer = value; Changed(); RefreshStampPreview(); } }
-    public string CustomText { get => Appearance.CustomText; set { Appearance.CustomText = value; Changed(); RefreshStampPreview(); } }
+    public string CustomText
+    {
+        get => Appearance.CustomText;
+        set
+        {
+            Appearance.CustomText = value;
+            if (Appearance.TextFields is { } rows)
+            {
+                var row = rows.FirstOrDefault(item => item.Key.Length == 0 && !item.Boxed);
+                if (row is null) rows.Add(new() { Position = Enumerable.Range(1, 32).First(index => rows.All(item => item.Position != index)), Value = value });
+                else row.Value = value;
+            }
+            Changed(); RefreshStampPreview();
+        }
+    }
     public string BackgroundColor { get => Appearance.BackgroundColor; set { Appearance.BackgroundColor = value; Changed(); RefreshStampPreview(); } }
     public string BorderColor { get => Appearance.BorderColor; set { Appearance.BorderColor = value; Changed(); RefreshStampPreview(); } }
     public string TextColor { get => Appearance.TextColor; set { Appearance.TextColor = value; Changed(); RefreshStampPreview(); } }
@@ -111,13 +125,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string DefaultPageNumber { get => Appearance.PageNumber.ToString(System.Globalization.CultureInfo.InvariantCulture); set { if (int.TryParse(value, out int page) && page >= -1 && page != 0) Appearance.PageNumber = page; Changed(); } }
     public double StampLeftPercent { get => Appearance.X * 100; set { Appearance.X = Clamp(value / 100, 0, 1 - Appearance.Width); Changed(); RefreshStampPreview(); } }
     public double StampTopPercent { get => Appearance.Y * 100; set { Appearance.Y = Clamp(value / 100, 0, 1 - Appearance.Height); Changed(); RefreshStampPreview(); } }
-    public double StampWidthPercent { get => Appearance.Width * 100; set { Appearance.Width = Clamp(value / 100, 0.1, 1 - Appearance.X); Changed(); RefreshStampPreview(); } }
-    public double StampHeightPercent { get => Appearance.Height * 100; set { Appearance.Height = Clamp(value / 100, 0.05, 1 - Appearance.Y); Changed(); RefreshStampPreview(); } }
+    public double StampWidthPercent { get => Appearance.Width * 100; set { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Width = Clamp(value / 100, 0.1, 1 - Appearance.X); Changed(); RefreshStampPreview(); } }
+    public double StampHeightPercent { get => Appearance.Height * 100; set { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Height = Clamp(value / 100, 0.05, 1 - Appearance.Y); Changed(); RefreshStampPreview(); } }
     public double StampLeft => Appearance.X * 420;
     public double StampTop => Appearance.Y * 594;
     public double StampWidth => Appearance.Width * 420;
     public double StampHeight => Appearance.Height * 594;
-    public string AppearanceText => $"{(Appearance.ShowSignerName ? "Digitally signed by Sample User\n" : "")}{(Appearance.ShowSignedDate ? $"Date: {DateTimeOffset.Now:yyyy.MM.dd HH:mm:ss zzz}\n" : "")}{(Appearance.ShowIssuer ? "Issuer: Example Issuer\n" : "")}{Appearance.CustomText}".Trim();
+    public string AppearanceText => Appearance.FormatText("Sample User", "Example Issuer", DateTimeOffset.Now);
 
     public void MoveStamp(double deltaX, double deltaY)
     {

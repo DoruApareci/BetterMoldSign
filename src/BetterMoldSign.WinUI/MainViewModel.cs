@@ -88,7 +88,7 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
             foreach (string property in AppearanceProperties) Changed(property);
         }
     }
-    private static readonly string[] AppearanceProperties = [nameof(StampEnabled), nameof(ShowSignerName), nameof(ShowDate), nameof(ShowIssuer), nameof(CustomText), nameof(LogoPath), nameof(ImagePosition), nameof(SignatureFontFamily), nameof(ShowStampBorder), nameof(ReasonText), nameof(LocationText), nameof(FooterText), nameof(FooterBox), nameof(TextColor), nameof(BackgroundColor), nameof(BorderColor), nameof(FontSize), nameof(LeftPercent), nameof(TopPercent), nameof(WidthPercent), nameof(HeightPercent), nameof(DefaultPage)];
+    private static readonly string[] AppearanceProperties = [nameof(StampEnabled), nameof(ShowSignerName), nameof(ShowDate), nameof(ShowIssuer), nameof(CustomText), nameof(LogoPath), nameof(ImagePosition), nameof(SignatureFontFamily), nameof(ShowStampBorder), nameof(ReasonText), nameof(LocationText), nameof(FooterText), nameof(FooterBox), nameof(TextColor), nameof(BackgroundColor), nameof(BorderColor), nameof(FontSize), nameof(LeftPercent), nameof(TopPercent), nameof(WidthPercent), nameof(HeightPercent), nameof(DefaultPage), nameof(WidthMillimetres), nameof(HeightMillimetres), nameof(TextFields), nameof(HasSignatureImage), nameof(SignatureImageName)];
     public string AppearanceProfileName { get => appearanceProfileName; set { appearanceProfileName = value; Changed(); } }
     public bool StartServerOnAppLaunch { get => ServerDraft.StartServerOnAppLaunch; set { ServerDraft.StartServerOnAppLaunch = value; Changed(); } }
     public bool HasSignedDocument => signedDocument is not null;
@@ -116,9 +116,9 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     public bool ShowDate { get => Appearance.ShowSignedDate; set { Appearance.ShowSignedDate = value; AppearanceChanged(); } }
     public bool ShowIssuer { get => Appearance.ShowIssuer; set { Appearance.ShowIssuer = value; AppearanceChanged(); } }
     public string CustomText { get => Appearance.CustomText; set { Appearance.CustomText = value; AppearanceChanged(); } }
-    public string LogoPath { get => Appearance.LogoImagePath ?? ""; set { Appearance.LogoImagePath = string.IsNullOrWhiteSpace(value) ? null : value; AppearanceChanged(); } }
+    public string LogoPath { get => Appearance.LogoImagePath ?? ""; set { Appearance.LogoImagePath = string.IsNullOrWhiteSpace(value) ? null : value; Changed(nameof(SignatureImageName)); Changed(nameof(HasSignatureImage)); AppearanceChanged(); } }
     public string ImagePosition { get => Appearance.LogoPosition; set { Appearance.LogoPosition = value; AppearanceChanged(); } }
-    public string SignatureFontFamily { get => Appearance.FontFamily; set { Appearance.FontFamily = value; AppearanceChanged(); } }
+    public string SignatureFontFamily { get => Appearance.FontFamily; set { if (!string.IsNullOrWhiteSpace(value)) Appearance.FontFamily = value; AppearanceChanged(); } }
     public bool ShowStampBorder { get => Appearance.ShowBorder; set { Appearance.ShowBorder = value; AppearanceChanged(); } }
     public string ReasonText { get => Appearance.Reason; set { Appearance.Reason = value; AppearanceChanged(); } }
     public string LocationText { get => Appearance.Location; set { Appearance.Location = value; AppearanceChanged(); } }
@@ -128,10 +128,10 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     public string BackgroundColor { get => Appearance.BackgroundColor; set { Appearance.BackgroundColor = value; AppearanceChanged(); } }
     public string BorderColor { get => Appearance.BorderColor; set { Appearance.BorderColor = value; AppearanceChanged(); } }
     public double FontSize { get => Appearance.FontSize; set { if (double.IsFinite(value)) Appearance.FontSize = Math.Clamp(value, 5, 22); AppearanceChanged(); } }
-    public double LeftPercent { get => Appearance.X * 100; set { if (double.IsFinite(value)) Appearance.X = Math.Clamp(value / 100, 0, 1 - Appearance.Width); AppearanceChanged(); } }
-    public double TopPercent { get => Appearance.Y * 100; set { if (double.IsFinite(value)) Appearance.Y = Math.Clamp(value / 100, 0, 1 - Appearance.Height); AppearanceChanged(); } }
-    public double WidthPercent { get => Appearance.Width * 100; set { if (double.IsFinite(value)) Appearance.Width = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.X)); AppearanceChanged(); } }
-    public double HeightPercent { get => Appearance.Height * 100; set { if (double.IsFinite(value)) Appearance.Height = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.Y)); AppearanceChanged(); } }
+    public double LeftPercent { get => Appearance.X * 100; set { if (double.IsFinite(value)) Appearance.X = Math.Clamp(value / 100, 0, 1 - StampSize.Width); AppearanceChanged(); } }
+    public double TopPercent { get => Appearance.Y * 100; set { if (double.IsFinite(value)) Appearance.Y = Math.Clamp(value / 100, 0, 1 - StampSize.Height); AppearanceChanged(); } }
+    public double WidthPercent { get => Appearance.Width * 100; set { if (double.IsFinite(value)) { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Width = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.X)); } AppearanceChanged(); } }
+    public double HeightPercent { get => Appearance.Height * 100; set { if (double.IsFinite(value)) { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Height = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.Y)); } AppearanceChanged(); } }
     public double DefaultPage { get => Appearance.PageNumber; set { if (double.IsFinite(value) && (value == -1 || value >= 1)) Appearance.PageNumber = checked((int)value); AppearanceChanged(); } }
     public string DocumentName => selectedDocument is null ? "Built-in Lorem Ipsum preview" : Path.GetFileName(selectedPath);
     public string Verification { get => verification; private set { verification = value; Changed(); } }
@@ -377,7 +377,7 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     });
 
     public byte[] PreviewBytes() => selectedDocument ?? DocumentTemplate.CreateLoremPdf();
-    public void MoveStamp(double dx, double dy) { Appearance.X = Math.Clamp(Appearance.X + dx, 0, 1 - Appearance.Width); Appearance.Y = Math.Clamp(Appearance.Y + dy, 0, 1 - Appearance.Height); Changed(nameof(LeftPercent)); Changed(nameof(TopPercent)); AppearanceChanged(); }
+    public void MoveStamp(double dx, double dy) { Appearance.X = Math.Clamp(Appearance.X + dx, 0, 1 - StampSize.Width); Appearance.Y = Math.Clamp(Appearance.Y + dy, 0, 1 - StampSize.Height); Changed(nameof(LeftPercent)); Changed(nameof(TopPercent)); AppearanceChanged(); }
     public void TrustReviewedCertificate(string fingerprint) { PortalSetup.Trust(applied, fingerprint); Changed(nameof(TrustNotice)); }
 
     private void AppearanceChanged([CallerMemberName] string? property = null) { Changed(property); Changed(nameof(StampText)); Changed(nameof(Appearance)); }

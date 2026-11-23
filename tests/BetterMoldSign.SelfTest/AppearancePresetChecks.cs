@@ -13,6 +13,7 @@ internal static class AppearancePresetChecks
         var preset = database.GetSignatureProfiles().Single(value => value.Id == SignatureAppearancePresets.MoldSignStyleId);
         Check(database.GetSignatureProfiles().Single(value => value.IsActive).Id == original, "Existing default was replaced.");
         Check(preset.Appearance.LogoPosition == "Right" && preset.Appearance.FontFamily == "Times New Roman"
+            && preset.Appearance.FontSize == 10 && preset.Appearance.WidthMillimetres == 58.8 && preset.Appearance.HeightMillimetres == 20.79
             && !preset.Appearance.ShowBorder && preset.Appearance.FooterBox && File.Exists(preset.Appearance.LogoImagePath), "Built-in preset or artwork is missing.");
         preset.Appearance.Validate(); database.EnsureBuiltInSignatureProfiles(true);
         Check(database.GetSignatureProfiles().Count == 2 && database.GetSignatureProfiles().Single(value => value.IsActive).Id == original,

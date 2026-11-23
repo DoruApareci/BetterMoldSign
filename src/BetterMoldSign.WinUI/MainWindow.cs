@@ -27,11 +27,9 @@ public sealed partial class MainWindow : Window
     private readonly Canvas pageCanvas = new() { Width = 600, Background = Brush("#FFFFFF") };
     private readonly Image documentImage = new() { Width = 600, Stretch = Stretch.Fill };
     private readonly Border stamp = new() { BorderThickness = new Thickness(1), Padding = new Thickness(7), CanDrag = false };
-    private readonly TextBlock stampText = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     private readonly Image stampLogo = new() { Stretch = Stretch.Uniform, MaxWidth = 100, MaxHeight = 90, Margin = new Thickness(0, 0, 8, 0) };
     private readonly StackPanel stampLettering = new() { VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock stampFooter = new() { TextWrapping = TextWrapping.NoWrap };
-    private readonly Border stampFooterBox = new() { HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(3, 0, 3, 0), Margin = new Thickness(0, 3, 0, 0) };
+    private readonly Viewbox stampLetteringHost = new() { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
     private string? displayedLogoPosition;
     private readonly TextBlock pageLabel = new();
     private readonly ScrollViewer preview = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, ZoomMode = ZoomMode.Enabled, MinZoomFactor = 0.5f, MaxZoomFactor = 5f, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
@@ -46,6 +44,7 @@ public sealed partial class MainWindow : Window
     private bool exiting;
     private int previewGeneration;
     private string currentModule = "documents";
+    private string? parentRoute;
     private string? displayedLogo;
     private string documentMode = "choose";
     private string certificateSearch = "";
@@ -82,6 +81,15 @@ public sealed partial class MainWindow : Window
         };
         root.Children.Add(navigation);
         Content = root;
+        root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, args) =>
+        {
+            if (args.GetCurrentPoint(root).Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.XButton1Released
+                && parentRoute is { } parent)
+            {
+                Navigate(parent);
+                args.Handled = true;
+            }
+        }), handledEventsToo: true);
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
             var titleBar = new TitleBar
@@ -102,8 +110,8 @@ public sealed partial class MainWindow : Window
             root.ActualThemeChanged += (_, _) => ApplyTitleBarTheme();
         }
         var stampContent = new Grid();
-        stampFooterBox.Child = stampFooter; stampLettering.Children.Add(stampText); stampLettering.Children.Add(stampFooterBox);
-        stampContent.Children.Add(stampLogo); stampContent.Children.Add(stampLettering); stamp.Child = stampContent;
+        stampLetteringHost.Child = stampLettering;
+        stampContent.Children.Add(stampLogo); stampContent.Children.Add(stampLetteringHost); stamp.Child = stampContent;
         pageCanvas.Children.Add(documentImage); pageCanvas.Children.Add(stamp); preview.Content = pageCanvas;
         preview.SizeChanged += (_, _) => { if (pdf is not null) DispatcherQueue.TryEnqueue(FitPreview); };
         ConfigurePreviewPanning();
@@ -141,6 +149,7 @@ public sealed partial class MainWindow : Window
     private void Navigate(string module)
     {
         currentModule = module;
+        parentRoute = null;
         if (preview.Parent is Panel parent) parent.Children.Remove(preview);
         if (pageLabel.Parent is Panel labelParent) labelParent.Children.Remove(pageLabel);
         page.Content = currentModule switch { "server" => ServerPage(), "app" => AppConfigurationPage(), "theme" => ThemePage(), "tray" => TrayPage(), "signature-home" => SignatureHomePage(), "profiles" => ProfileListPage(), "signature" => SignaturePage(), "certificates" => CertificatePage(), _ => DocumentPage() };
@@ -408,6 +417,7 @@ public sealed partial class MainWindow : Window
     {
         if (pdf is null) return;
         var rendered = await pdf.RenderAsync(pageIndex); pageWidth = rendered.Width; pageHeight = rendered.Height;
+        viewModel.SetPreviewPageSize(pageWidth, pageHeight);
         documentImage.Source = rendered.Image; FitPreview();
         pageLabel.Text = $"Page {pageIndex + 1} of {pdf.PageCount}"; UpdateStamp();
     }
@@ -441,21 +451,19 @@ public sealed partial class MainWindow : Window
             stamp.Visibility = Visibility.Collapsed;
             return;
         }
-        var appearance = viewModel.Appearance;
+        Core.PdfSignatureAppearanceOptions appearance;
+        try { appearance = viewModel.Appearance.ForPage(pageWidth, pageHeight); }
+        catch (ArgumentException failure) { stamp.Visibility = Visibility.Collapsed; error.Message = failure.Message; error.IsOpen = true; return; }
         int targetPage = appearance.PageNumber < 0 ? (pdf?.PageCount ?? 1) - 1 : Math.Clamp(appearance.PageNumber - 1, 0, (pdf?.PageCount ?? 1) - 1);
         stamp.Visibility = currentModule == "signature" && appearance.Enabled && pageIndex == targetPage ? Visibility.Visible : Visibility.Collapsed;
         stamp.Width = appearance.Width * pageCanvas.Width; stamp.Height = appearance.Height * pageCanvas.Height;
         Canvas.SetLeft(stamp, appearance.X * pageCanvas.Width); Canvas.SetTop(stamp, appearance.Y * pageCanvas.Height);
         stamp.Background = Brush(appearance.BackgroundColor); stamp.BorderBrush = Brush(appearance.BorderColor);
         stamp.BorderThickness = new Thickness(appearance.ShowBorder ? 1 : 0);
-        stampText.Text = viewModel.StampText; stampText.Foreground = Brush(appearance.TextColor); stampText.FontSize = appearance.FontSize * pageCanvas.Width / pageWidth;
-        stampText.FontFamily = new FontFamily(appearance.FontFamily);
-        stampFooter.Text = appearance.FooterText; stampFooter.FontFamily = stampText.FontFamily; stampFooter.FontSize = stampText.FontSize;
-        stampFooter.Foreground = stampText.Foreground; stampFooterBox.BorderBrush = stampText.Foreground;
-        stampFooterBox.BorderThickness = new Thickness(appearance.FooterBox ? 1 : 0);
-        stampFooterBox.Visibility = string.IsNullOrWhiteSpace(appearance.FooterText) ? Visibility.Collapsed : Visibility.Visible;
+        double scale = pageCanvas.Width / pageWidth;
+        double padding = Math.Max(2, appearance.FontSize * 0.25) * scale;
+        stamp.Padding = new Thickness(padding);
         UpdateStampImagePosition(appearance.LogoPosition);
-        stamp.Padding = new Thickness(4 * pageCanvas.Width / pageWidth);
         if (displayedLogo != appearance.LogoImagePath)
         {
             displayedLogo = appearance.LogoImagePath;
@@ -463,6 +471,16 @@ public sealed partial class MainWindow : Window
                 ? new BitmapImage(imageUri) { DecodePixelWidth = 240 } : null;
         }
         stampLogo.Visibility = stampLogo.Source is null ? Visibility.Collapsed : Visibility.Visible;
+        bool sideImage = stampLogo.Source is not null && appearance.LogoPosition is "Left" or "Right";
+        stampLettering.Width = Math.Max(1, stamp.Width - 2 * padding - (sideImage ? stampLogo.MaxWidth + 6 : 0));
+        stampLettering.Children.Clear();
+        foreach (var line in viewModel.StampLines)
+        {
+            var text = new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap, Foreground = Brush(appearance.TextColor),
+                FontFamily = new FontFamily(appearance.FontFamily), FontSize = Math.Max(0.1, appearance.FontSize * scale) };
+            stampLettering.Children.Add(new Border { Child = text, BorderBrush = text.Foreground, BorderThickness = new Thickness(line.Boxed ? scale * 0.6 : 0),
+                Padding = new Thickness(line.Boxed ? scale * 2 : 0, line.Boxed ? scale : 0, line.Boxed ? scale * 2 : 0, line.Boxed ? scale : 0), HorizontalAlignment = HorizontalAlignment.Left });
+        }
     }
     private void StampPressed(object sender, PointerRoutedEventArgs e) { if (IsPanGesture(e, preview)) return; drag = e.GetCurrentPoint(pageCanvas).Position; stamp.CapturePointer(e.Pointer); e.Handled = true; }
     private void StampMoved(object sender, PointerRoutedEventArgs e) { if (drag is not { } old) return; var next = e.GetCurrentPoint(pageCanvas).Position; viewModel.MoveStamp((next.X - old.X) / pageCanvas.Width, (next.Y - old.Y) / pageCanvas.Height); drag = next; }

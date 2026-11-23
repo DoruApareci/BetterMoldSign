@@ -9,6 +9,7 @@ public sealed partial class MainWindow
 {
     private UIElement Breadcrumbs(params (string Label, string Route)[] steps)
     {
+        parentRoute = steps.Length > 1 ? steps[^2].Route : null;
         var bar = new BreadcrumbBar { ItemsSource = steps.Select(step => step.Label).ToArray(), FontSize = 23 };
         bar.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><TextBlock Text='{Binding}' FontSize='24' FontWeight='SemiBold' TextTrimming='CharacterEllipsis' /></DataTemplate>");
         bar.ItemClicked += (_, args) => { if (args.Index >= 0 && args.Index < steps.Length - 1) Navigate(steps[args.Index].Route); };
@@ -97,29 +98,40 @@ public sealed partial class MainWindow
         controls.Children.Add(InlineToggle("Signer name", nameof(viewModel.ShowSignerName), "Include the name from the selected signing certificate."));
         controls.Children.Add(InlineToggle("Date and time", nameof(viewModel.ShowDate), "Include signing time in the graphical stamp."));
         controls.Children.Add(InlineToggle("Certificate issuer", nameof(viewModel.ShowIssuer), "Include the certificate authority's name in the stamp."));
-        controls.Children.Add(Edit("Custom text", nameof(viewModel.CustomText)));
-        controls.Children.Add(Button("Choose PNG/JPEG…", ChooseLogoAsync)); controls.Children.Add(Edit("Signature image", nameof(viewModel.LogoPath)));
+        var imageActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        imageActions.Children.Add(Button("Choose PNG/JPEG…", ChooseLogoAsync));
+        var removeImage = IconButton(Symbol.Delete, "Remove profile image", () => { viewModel.LogoPath = ""; return Task.CompletedTask; });
+        Bind(removeImage, Control.IsEnabledProperty, nameof(viewModel.HasSignatureImage), BindingMode.OneWay); imageActions.Children.Add(removeImage);
+        controls.Children.Add(imageActions);
+        var imageName = Text(""); Bind(imageName, TextBlock.TextProperty, nameof(viewModel.SignatureImageName), BindingMode.OneWay); controls.Children.Add(imageName);
+        ToolTipService.SetToolTip(imageName, "Images are stored inside this profile's database when you save. Removing or replacing an image updates that profile only.");
         var imagePosition = new ComboBox { Header = "Image position", ItemsSource = new[] { "Left", "Right", "Top", "Bottom" }, HorizontalAlignment = HorizontalAlignment.Stretch };
         Bind(imagePosition, ComboBox.SelectedItemProperty, nameof(viewModel.ImagePosition)); controls.Children.Add(imagePosition);
         var lettering = Stack();
-        lettering.Children.Add(Edit("Reason", nameof(viewModel.ReasonText))); lettering.Children.Add(Edit("Location", nameof(viewModel.LocationText)));
-        lettering.Children.Add(Edit("Footer text", nameof(viewModel.FooterText)));
-        lettering.Children.Add(InlineToggle("Box footer", nameof(viewModel.FooterBox), "Draw a thin rectangle around the footer text."));
+        lettering.Children.Add(SignatureTextFieldsEditor());
         lettering.Children.Add(InlineToggle("Stamp border", nameof(viewModel.ShowStampBorder), "Draw the outer border around the complete graphical signature."));
-        var font = new ComboBox { Header = "Font", ItemsSource = new[] { "Arial", "Times New Roman" }, HorizontalAlignment = HorizontalAlignment.Stretch };
-        Bind(font, ComboBox.SelectedItemProperty, nameof(viewModel.SignatureFontFamily)); lettering.Children.Add(font);
+        var font = new ComboBox { Header = "Font", ItemsSource = new[] { viewModel.SignatureFontFamily }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        font.SelectedItem = viewModel.SignatureFontFamily;
+        font.SelectionChanged += (_, _) =>
+        {
+            if (font.SelectedItem is string family && family != viewModel.SignatureFontFamily && !viewModel.TrySetSignatureFont(family))
+                font.SelectedItem = viewModel.SignatureFontFamily;
+        };
+        lettering.Children.Add(font);
+        _ = LoadSignatureFontsAsync(font);
         controls.Children.Add(new Expander { Header = "Text and border", Content = lettering, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
         var dimensions = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
         dimensions.ColumnDefinitions.Add(new ColumnDefinition()); dimensions.ColumnDefinitions.Add(new ColumnDefinition());
-        var fields = new[] { Number("Font size (pt)", nameof(viewModel.FontSize), 5, 22), Number("Page (-1 = last)", nameof(viewModel.DefaultPage), -1, 100000),
-            Number("Left (%)", nameof(viewModel.LeftPercent), 0, 100), Number("Top (%)", nameof(viewModel.TopPercent), 0, 100),
-            Number("Width (%)", nameof(viewModel.WidthPercent), 2, 100), Number("Height (%)", nameof(viewModel.HeightPercent), 2, 100) };
+        var fields = new[] { Number("Maximum font size (pt)", nameof(viewModel.FontSize), 5, 22), Number("Page (-1 = last)", nameof(viewModel.DefaultPage), -1, 100000),
+            Number("Left (% of page width)", nameof(viewModel.LeftPercent), 0, 100), Number("Top (% of page height)", nameof(viewModel.TopPercent), 0, 100),
+            Number("Width (mm)", nameof(viewModel.WidthMillimetres), 1, 2000), Number("Height (mm)", nameof(viewModel.HeightMillimetres), 1, 2000) };
         for (int i = 0; i < fields.Length; i++)
         {
             if (i % 2 == 0) dimensions.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             Grid.SetRow(fields[i], i / 2); Grid.SetColumn(fields[i], i % 2); dimensions.Children.Add(fields[i]);
         }
         controls.Children.Add(new Expander { Header = "Size and position", Content = dimensions, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
+        ToolTipService.SetToolTip(dimensions, "Width and height are physical millimetres. Left and top are distances from the page edges as percentages. Text shrinks only when needed to fit the stamp. Legacy percentage-sized profiles keep their existing behavior until you edit their size.");
         controls.Children.Add(ColorEditor("Text", nameof(viewModel.TextColor))); controls.Children.Add(ColorEditor("Background", nameof(viewModel.BackgroundColor))); controls.Children.Add(ColorEditor("Border", nameof(viewModel.BorderColor)));
         work.Children.Add(Scroll(controls)); AddPreview(work); Grid.SetRow(work, 2); layout.Children.Add(work); return layout;
     }

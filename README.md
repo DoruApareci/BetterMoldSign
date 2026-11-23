@@ -6,13 +6,15 @@ A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3
 
 ## Current features
 
-- PDF signing and verification, page preview, stamp placement, and reusable appearance profiles.
+- PDF signing and verification, page preview, stamp placement, and reusable appearance profiles with ordered text rows, installed PDF-compatible fonts, and millimetre sizing.
 - Legacy local endpoints for MSign and MPass, with exact website permissions and separate local approval.
 - Windows certificate discovery and permissions, independent signing on the supported ePass token profile, and optional PKCS#11 providers.
 - Light, dark, and Windows themes; tray status with configurable colors; per-user startup at sign-in.
 - Installer updates announced on launch and installed only after approval.
 
 The WinUI app and signing server run as separate processes in the signed-in user's session. Configuration, certificate permissions, appearance profiles, and artwork share one SQLite database. The WPF controller remains available as a fallback.
+
+The MoldSign-style preset uses a 58.8 × 20.79 mm stamp: 28% of A4 width and 7% of A4 height. Its maximum font size is 10 pt; text shrinks when needed to fit. Profile text rows have an order, optional key, value, and optional border. Imported images are stored in the profile's database record; saving a replacement or removal updates that record. The mouse Back button follows the parent shown in settings breadcrumbs.
 
 This is an actively developed implementation, not full MoldSign Desktop Suite parity. The document UI currently handles PDFs. Provider availability depends on installed middleware and hardware; certificate discovery alone does not prove key access, qualified status, or portal acceptance. PAdES timestamps are supported; automatic long-term validation enrichment is not implemented.
 
@@ -51,8 +53,8 @@ Pull requests and pushes to `main` run the Windows build and upload an installer
 For a release, update `Version.props`, commit the change, then push the matching tag:
 
 ```powershell
-git tag v0.1.3
-git push origin v0.1.3
+git tag v0.1.4
+git push origin v0.1.4
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.

@@ -27,7 +27,7 @@ internal sealed class PdfPreview(InMemoryRandomAccessStream source, PdfDocument 
         await page.RenderToStreamAsync(output, new PdfPageRenderOptions { BitmapEncoderId = BitmapEncoder.PngEncoderId, DestinationWidth = checked((uint)Math.Max(1, page.Size.Width * scale)), DestinationHeight = checked((uint)Math.Max(1, page.Size.Height * scale)) });
         output.Seek(0);
         var image = new BitmapImage(); await image.SetSourceAsync(output);
-        return (image, page.Size.Width, page.Size.Height);
+        return (image, page.Size.Width * 72 / 96, page.Size.Height * 72 / 96);
     }
     public void Dispose() => source.Dispose();
 }

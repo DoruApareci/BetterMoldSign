@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.cs" Link="WinUI/MainViewModel.cs" />
     <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.Tray.cs" Link="WinUI/MainViewModel.Tray.cs" />
+    <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.Appearance.cs" Link="WinUI/MainViewModel.Appearance.cs" />
     <Compile Include="../../src/BetterMoldSign.WinUI/MainViewModel.Updates.cs" Link="WinUI/MainViewModel.Updates.cs" />
     <Compile Include="../../src/BetterMoldSign.WinUI/TrayIcon.Image.cs" Link="WinUI/TrayIcon.Image.cs" />
     <Compile Include="../../src/BetterMoldSign.WinUI/ObservableModel.cs" Link="WinUI/ObservableModel.cs" />

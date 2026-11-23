@@ -16,25 +16,25 @@ public sealed partial class MainWindow
     private void UpdateStampImagePosition(string position)
     {
         bool side = position is "Left" or "Right";
-        stampLogo.MaxWidth = side ? stamp.Width * 0.28 : stamp.Width;
-        stampLogo.MaxHeight = side ? stamp.Height * 0.9 : stamp.Height * 0.28;
+        stampLogo.MaxWidth = Math.Max(1, stamp.Width - stamp.Padding.Left - stamp.Padding.Right) * (side ? 0.28 : 1);
+        stampLogo.MaxHeight = Math.Max(1, stamp.Height - stamp.Padding.Top - stamp.Padding.Bottom - 6) * (side ? 1 : 0.28);
         if (displayedLogoPosition == position) return;
         displayedLogoPosition = position;
         var grid = (Grid)stamp.Child;
         grid.ColumnDefinitions.Clear(); grid.RowDefinitions.Clear();
-        Grid.SetColumn(stampLogo, 0); Grid.SetColumn(stampLettering, 0); Grid.SetRow(stampLogo, 0); Grid.SetRow(stampLettering, 0);
+        Grid.SetColumn(stampLogo, 0); Grid.SetColumn(stampLetteringHost, 0); Grid.SetRow(stampLogo, 0); Grid.SetRow(stampLetteringHost, 0);
         bool first = position is "Left" or "Top";
         if (side)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = first ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = first ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-            Grid.SetColumn(stampLogo, first ? 0 : 1); Grid.SetColumn(stampLettering, first ? 1 : 0);
+            Grid.SetColumn(stampLogo, first ? 0 : 1); Grid.SetColumn(stampLetteringHost, first ? 1 : 0);
         }
         else
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = first ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
             grid.RowDefinitions.Add(new RowDefinition { Height = first ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-            Grid.SetRow(stampLogo, first ? 0 : 1); Grid.SetRow(stampLettering, first ? 1 : 0);
+            Grid.SetRow(stampLogo, first ? 0 : 1); Grid.SetRow(stampLetteringHost, first ? 1 : 0);
         }
         stampLogo.Margin = position switch { "Right" => new Thickness(6, 0, 0, 0), "Top" => new Thickness(0, 0, 0, 4), "Bottom" => new Thickness(0, 4, 0, 0), _ => new Thickness(0, 0, 6, 0) };
     }

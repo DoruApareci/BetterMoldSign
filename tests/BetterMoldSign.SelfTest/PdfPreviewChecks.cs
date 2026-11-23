@@ -167,6 +167,9 @@ internal static class PdfPreviewChecks
         string path = Path.Combine(Directory.GetCurrentDirectory(), "artifacts", "approval-profiles-" + Guid.NewGuid().ToString("N"), "profile.db");
         var database = new ProfileDatabase(path);
         database.EnsureBuiltInSignatureProfiles();
+        var custom = SignatureAppearancePresets.MoldSignStyle();
+        custom.TextFields = [new() { Position = 2, Key = "Purpose", Value = "Preview check" }, new() { Position = 1, Value = "Ordered footer", Boxed = true }];
+        string customId = database.SaveSignatureProfile(null, "Custom row check", custom);
         var profiles = database.GetSignatureProfiles();
         var unavailable = new PdfSignatureAppearanceOptions { LogoImagePath = Path.Combine(Path.GetDirectoryName(path)!, "missing.png") };
         var choices = profiles.Append(new SignatureAppearanceProfile("unavailable", "Unavailable image", unavailable, false)).ToArray();
@@ -181,8 +184,12 @@ internal static class PdfPreviewChecks
         await model.LoadAsync();
         Check(model.CanSelectAppearanceProfile, "Saved profiles are unavailable after rendering.");
         model.PlaceStamp(model.PreviewWidth * 0.95, model.PreviewHeight * 0.95);
-        double left = Math.Min(model.Appearance.X, 1 - style.Appearance.Width);
-        double top = Math.Min(model.Appearance.Y, 1 - style.Appearance.Height);
+        using var sourceStream = new MemoryStream(pdfBytes);
+        using var sourcePdf = PdfSharp.Pdf.IO.PdfReader.Open(sourceStream, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        var sourcePage = sourcePdf.Pages[model.PageIndex];
+        var physical = style.Appearance.SizeOnPage(sourcePage.Width.Point, sourcePage.Height.Point);
+        double left = Math.Min(model.Appearance.X, 1 - physical.Width);
+        double top = Math.Min(model.Appearance.Y, 1 - physical.Height);
         int page = model.PageIndex;
         var changes = new HashSet<string?>();
         model.PropertyChanged += (_, change) => changes.Add(change.PropertyName);
@@ -199,6 +206,13 @@ internal static class PdfPreviewChecks
             "Profile selection bypassed the PIN requirement or failed to notify the preview.");
         model.PinReady = true;
         Check(model.CanApprove, "A valid selected profile could not be approved after local PIN readiness.");
+        Check(Math.Abs(model.StampWidth / model.PreviewWidth * sourcePage.Width.Point * 25.4 / 72 - 58.8) < 0.01
+            && Math.Abs(model.StampHeight / model.PreviewHeight * sourcePage.Height.Point * 25.4 / 72 - 20.79) < 0.01,
+            "Approval preview does not preserve physical millimetre dimensions.");
+        model.SelectedAppearanceProfile = model.AppearanceProfiles.Single(value => value.Id == customId);
+        Check(model.PreviewLines[2] == new SignatureTextLine("Ordered footer", true)
+            && model.PreviewLines[3].Text == "Purpose: Preview check", "Approval preview did not use the selected profile's custom rows.");
+        model.SelectedAppearanceProfile = style;
         Check(style.Appearance.X == profiles.Single(value => value.Id == style.Id).Appearance.X
             && System.Text.Json.JsonSerializer.Serialize(database.LoadSettings().PdfSignatureAppearance) == saved,
             "Request placement mutated a saved profile or the global default.");

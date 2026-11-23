@@ -47,6 +47,9 @@ public static class PdfSigning
             var page = pdf.Pages[pageIndex];
             signaturePage = pageIndex;
             signatureRotation = ((page.Rotate % 360) + 360) % 360;
+            var visible = VisiblePageBounds(page);
+            appearance = appearance.ForPage(signatureRotation is 90 or 270 ? visible.Height : visible.Width,
+                signatureRotation is 90 or 270 ? visible.Width : visible.Height);
             signatureRectangle = ToPdfRectangle(page, appearance);
         }
         var signatureOptions = new DigitalSignatureOptions
@@ -91,9 +94,8 @@ public static class PdfSigning
             gfx.DrawRectangle(new XSolidBrush(background), rect);
             if (options.ShowBorder) gfx.DrawRectangle(new XPen(border, 0.8), rect);
 
-            double padding = Math.Max(3, options.FontSize * 0.65);
-            var font = new XFont(options.FontFamily, options.FontSize, XFontStyleEx.Regular);
-            string contentText = options.FormatText(certificate.GetNameInfo(X509NameType.SimpleName, false), certificate.GetNameInfo(X509NameType.SimpleName, true), DateTimeOffset.Now);
+            double padding = Math.Max(2, options.FontSize * 0.25);
+            var lines = options.FormatLines(certificate.GetNameInfo(X509NameType.SimpleName, false), certificate.GetNameInfo(X509NameType.SimpleName, true), DateTimeOffset.Now);
             var content = new XRect(rect.X + padding, rect.Y + padding, Math.Max(1, rect.Width - 2 * padding), Math.Max(1, rect.Height - 2 * padding));
             if (!string.IsNullOrWhiteSpace(options.LogoImagePath))
             {
@@ -112,17 +114,30 @@ public static class PdfSigning
                 else content.Height = Math.Max(1, content.Height - box.Height - padding);
             }
             var ink = new XSolidBrush(text);
-            if (!string.IsNullOrWhiteSpace(options.FooterText))
+            double fontSize = options.FontSize;
+            XFont font = new(options.FontFamily, fontSize, XFontStyleEx.Regular);
+            for (int attempt = 0; attempt < 20 && lines.Count > 0; attempt++)
             {
-                double footerHeight = Math.Min(content.Height * 0.24, options.FontSize * 1.6);
-                double footerTop = Math.Min(content.Bottom - footerHeight,
-                    content.Y + MeasureTextHeight(gfx, contentText, font, content.Width) + padding * 0.4);
-                var footer = new XRect(content.X, footerTop, Math.Min(content.Width, gfx.MeasureString(options.FooterText, font).Width + padding * 2), footerHeight);
-                if (options.FooterBox) gfx.DrawRectangle(new XPen(text, 0.6), footer);
-                gfx.DrawString(options.FooterText, font, ink, footer, XStringFormats.Center);
-                content.Height = Math.Max(1, footerTop - content.Y - padding * 0.4);
+                double totalHeight = lines.Sum(line => MeasureTextHeight(gfx, line.Text, font, Math.Max(1, content.Width - (line.Boxed ? 4 : 0))) + (line.Boxed ? 2 : 0));
+                double widestWord = lines.SelectMany(line => line.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+                    .Select(word => gfx.MeasureString(word, font).Width).DefaultIfEmpty(1).Max();
+                double factor = Math.Min(content.Height / Math.Max(1, totalHeight), Math.Max(1, content.Width - 4) / Math.Max(1, widestWord));
+                if (factor >= 1 || fontSize <= 1) break;
+                fontSize = Math.Max(1, fontSize * Math.Min(0.95, factor));
+                font = new XFont(options.FontFamily, fontSize, XFontStyleEx.Regular);
             }
-            new XTextFormatter(gfx).DrawString(contentText, font, ink, content, XStringFormats.TopLeft);
+            double top = content.Y;
+            foreach (var line in lines)
+            {
+                double inset = line.Boxed ? 2 : 0;
+                double height = MeasureTextHeight(gfx, line.Text, font, Math.Max(1, content.Width - 2 * inset)) + (line.Boxed ? 2 : 0);
+                double width = line.Boxed ? Math.Min(content.Width, gfx.MeasureString(line.Text, font).Width + 2 * inset) : content.Width;
+                var row = new XRect(content.X, top, width, height);
+                if (line.Boxed) gfx.DrawRectangle(new XPen(text, 0.6), row);
+                new XTextFormatter(gfx).DrawString(line.Text, font, ink,
+                    new XRect(row.X + inset, row.Y + (line.Boxed ? 1 : 0), Math.Max(1, row.Width - 2 * inset), height), XStringFormats.TopLeft);
+                top += height;
+            }
         }
 
         private static double MeasureTextHeight(XGraphics gfx, string text, XFont font, double width)
@@ -157,13 +172,19 @@ public static class PdfSigning
             case 0: break;
             default: throw new NotSupportedException("PDF page rotation must be a multiple of 90 degrees to place a visible signature.");
         }
+        var visible = VisiblePageBounds(page);
+        return new XRect(visible.X + visible.Width * x, visible.Y + visible.Height * y, visible.Width * width, visible.Height * height);
+    }
+
+    private static XRect VisiblePageBounds(PdfPage page)
+    {
         var media = page.MediaBox;
         var crop = page.EffectiveCropBoxReadOnly;
         double left = Math.Max(media.X1, crop.X1), bottom = Math.Max(media.Y1, crop.Y1);
         double right = Math.Min(media.X2, crop.X2), top = Math.Min(media.Y2, crop.Y2);
         if (!double.IsFinite(left) || !double.IsFinite(bottom) || !double.IsFinite(right) || !double.IsFinite(top) || right <= left || top <= bottom)
             throw new ArgumentException("The PDF page has no valid visible crop area.");
-        return new XRect(left + (right - left) * x, bottom + (top - bottom) * y, (right - left) * width, (top - bottom) * height);
+        return new XRect(left, bottom, right - left, top - bottom);
     }
 
     private static XColor ParseColor(string value)
