@@ -131,17 +131,18 @@ internal static class PdfPreviewChecks
             var page = (FrameworkElement)window.FindName("PreviewPage");
             var scale = (ScaleTransform)window.FindName("PreviewScale");
             var pin = (PasswordBox)window.FindName("TokenPin");
+            var approve = (Button)window.FindName("ApproveButton");
             var picker = (ComboBox)window.FindName("AppearanceProfilePicker");
             Check(picker.IsEnabled && picker.Items.Count == 2, "The placement window did not bind its saved profile choices.");
             picker.SelectedIndex = 1;
             Check(model.Appearance.CustomText == alternate.CustomText && !model.CanApprove,
                 "The profile picker failed to apply an appearance or bypassed the required PIN.");
             picker.SelectedIndex = 0;
-            Check(!model.CanApprove, "A PIN is required before PDF approval.");
+            Check(!model.CanApprove && approve.IsDefault && !approve.IsEnabled, "Enter must target approval but remain blocked without a PIN.");
             pin.Password = "synthetic";
-            Check(model.CanApprove, "A rendered PDF with a locally entered PIN can be approved.");
+            Check(model.CanApprove && approve.IsEnabled, "Enter approval becomes available after a local PIN and completed rendering.");
             pin.Clear();
-            Check(!model.CanApprove, "Clearing the PIN disables approval while leaving preview navigation available.");
+            Check(!model.CanApprove && !approve.IsEnabled, "Clearing the PIN disables Enter approval while leaving preview navigation available.");
             double fit = scale.ScaleX;
             Check(fit > 0 && model.PreviewWidth * fit <= scroll.ActualWidth + 1 && model.PreviewHeight * fit <= scroll.ActualHeight + 1,
                 "The whole portrait page does not fit the finite preview viewport.");
@@ -277,6 +278,8 @@ internal static class PdfPreviewChecks
             {
                 // WPF defers a window's Fluent dictionary until its native source exists.
                 _ = new WindowInteropHelper(window).EnsureHandle();
+                Check(!((Button)window.FindName("ApproveButton")).IsDefault,
+                    "A dialog without a local PIN must not gain automatic Enter approval.");
 #pragma warning disable WPF0001 // Test the same built-in theme API used by signing windows.
                 Check(window.ThemeMode.ToString() == theme, "The signing window ignored its configured theme.");
 #pragma warning restore WPF0001

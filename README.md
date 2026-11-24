@@ -52,11 +52,11 @@ Pull requests and pushes to `main` run the Windows build and upload an installer
 
 Both the downloaded artifact ZIP and the installer include the app version: `BetterMoldSign-<version>-win-x64.zip` and `BetterMoldSign-<version>-win-x64.msi`.
 
-For a release, update `Version.props`, commit the change, then push the matching tag:
+For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.4
-git push origin v0.1.4
+git tag v0.1.5
+git push origin v0.1.5
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.

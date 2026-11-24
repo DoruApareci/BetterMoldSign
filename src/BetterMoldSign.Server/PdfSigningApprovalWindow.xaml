@@ -122,7 +122,7 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel" IsCancel="True" MinWidth="100" Padding="14,9" Margin="0,0,10,0" />
-                <Button Content="Approve and sign" Click="Approve_Click" IsEnabled="{Binding CanApprove}"
+                <Button x:Name="ApproveButton" Content="Approve and sign" Click="Approve_Click" IsEnabled="{Binding CanApprove}"
                         MinWidth="145" Padding="14,9" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold" />
                 </StackPanel>
             </StackPanel>

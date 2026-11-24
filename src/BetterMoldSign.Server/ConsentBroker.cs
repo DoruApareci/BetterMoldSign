@@ -109,8 +109,8 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
             panel.Children.Add(password);
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
-        var approve = new Button { Content = "Approve and sign", MinWidth = 130 };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, IsDefault = !requiresPin, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+        var approve = new Button { Content = "Approve and sign", IsDefault = requiresPin, MinWidth = 130 };
         if (requiresPin)
         {
             approve.IsEnabled = false;

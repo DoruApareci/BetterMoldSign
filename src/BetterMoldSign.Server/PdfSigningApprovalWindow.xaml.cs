@@ -27,6 +27,7 @@ public partial class PdfSigningApprovalWindow : Window
         viewModel = new PdfSigningApprovalViewModel(requester, certificate, pdfBytes, defaults, profiles);
         PinEntry.Visibility = requiresPin ? Visibility.Visible : Visibility.Collapsed;
         viewModel.PinReady = !requiresPin;
+        ApproveButton.IsDefault = requiresPin;
         viewModel.PropertyChanged += (_, change) =>
         {
             if (change.PropertyName == nameof(viewModel.PageImage)) RefreshPreviewZoom();
