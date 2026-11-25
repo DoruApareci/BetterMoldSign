@@ -29,13 +29,21 @@
         <Border Grid.Row="1" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal" Margin="4,0,4,10" Visibility="{Binding HasProfileChoices, Converter={StaticResource BoolVisibility}}">
+                <StackPanel Margin="4,0,4,10">
+                  <StackPanel Margin="0,0,0,8" Visibility="{Binding HasCertificateChoices, Converter={StaticResource BoolVisibility}}">
+                    <Label Content="Signing _certificate" Target="{Binding ElementName=CertificatePicker}" Padding="0,0,0,4" />
+                    <ComboBox x:Name="CertificatePicker" ItemsSource="{Binding Certificates}" DisplayMemberPath="DisplayName"
+                              SelectedItem="{Binding SelectedCertificate, Mode=TwoWay}" IsEnabled="{Binding CanSelectCertificate}"
+                              HorizontalAlignment="Stretch" ToolTip="Choose the certificate that signs this document. Changing it clears any entered PIN." />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Visibility="{Binding HasProfileChoices, Converter={StaticResource BoolVisibility}}">
                     <Label Content="Signature _profile" Target="{Binding ElementName=AppearanceProfilePicker}" VerticalAlignment="Center" Padding="0,0,12,0" />
                     <ComboBox x:Name="AppearanceProfilePicker" MinWidth="220" MaxWidth="420"
                               ItemsSource="{Binding AppearanceProfiles}" DisplayMemberPath="Name"
                               SelectedItem="{Binding SelectedAppearanceProfile, Mode=TwoWay}"
                               IsEnabled="{Binding CanSelectAppearanceProfile}"
                               ToolTip="Change the appearance for this signature only. Your saved default stays unchanged." />
+                  </StackPanel>
                 </StackPanel>
                 <Grid Grid.Row="2" Margin="4,10,4,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

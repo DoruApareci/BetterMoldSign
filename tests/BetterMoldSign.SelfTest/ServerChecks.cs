@@ -89,6 +89,9 @@ internal static class ServerChecks
                 Data = Convert.ToBase64String(data), Algorithm = "SHA-256", SignatureType = "Embedded",
                 SignFormat = format, ContentType = "Binary", Certificate = catalog.Model
             };
+            await Expect(HttpMethod.Post, "/sign/data", 400, Json(Document("PAdES-T") with { SelectCertificateInReview = true }));
+            await Expect(HttpMethod.Post, "/sign/data", 400, Json(Document("PAdES-T") with { SelectCertificateInReview = true }), bearer: ApiKey);
+            await Expect(HttpMethod.Post, "/sign/data", 400, Json(Document() with { SelectCertificateInReview = true }), origin: null, bearer: ApiKey);
 
             using (var ec = ECDsa.Create(ECCurve.NamedCurves.nistP256))
             using (var ecCertificate = new CertificateRequest("CN=Synthetic EC,SERIALNUMBER=0000000000001", ec, HashAlgorithmName.SHA256)

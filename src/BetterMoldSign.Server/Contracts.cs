@@ -11,6 +11,7 @@ public sealed record SignDataInput
     public string? SignatureReference { get; init; }
     public string? SignatureType { get; init; }
     public CertificateModel? Certificate { get; init; }
+    public bool SelectCertificateInReview { get; init; }
     public PdfSignatureAppearanceOptions? PdfAppearance { get; init; }
     public string? HttpCallBackURL { get; init; }
     public string? HttpCallBackID { get; init; }

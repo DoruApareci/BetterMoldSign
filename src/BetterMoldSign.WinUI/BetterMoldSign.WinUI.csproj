@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName Condition="'$(PreviewApp)' == 'true'">BetterMoldSign.Preview</AssemblyName>
     <ApplicationIcon>../../assets/branding/BetterMoldSign.ico</ApplicationIcon>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
@@ -14,6 +15,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>BetterMoldSign.WinUI.Program</StartupObject>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <DefineConstants Condition="'$(PreviewApp)' == 'true'">$(DefineConstants);UI_PREVIEW</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="../../assets/branding/BetterMoldSign.ico" Link="Assets/BetterMoldSign.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

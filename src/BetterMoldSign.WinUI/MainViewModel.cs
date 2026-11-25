@@ -108,7 +108,17 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     public string ProviderStatus { get; private set; } = "Refresh to discover installed certificates.";
     public string DatabasePath => databasePath;
     public string Endpoint => applied.HttpPort != 0 ? $"http://127.0.0.1:{applied.HttpPort}" : $"https://localhost.cts.md:{applied.HttpsPort}";
-    public string ThemePreference { get => theme; set { if (value is not ("System" or "Light" or "Dark")) return; theme = value; Changed(); } }
+    public string ThemePreference
+    {
+        get => theme;
+        set
+        {
+            if (value is not ("System" or "Light" or "Dark") || value == theme) return;
+            try { profile.SaveApplicationTheme(value); theme = value; }
+            catch (Exception failure) { Error = "The theme could not be saved: " + failure.Message; }
+            Changed();
+        }
+    }
     public double HttpPort { get => ServerDraft.HttpPort; set { if (double.IsFinite(value)) ServerDraft.HttpPort = checked((int)value); Changed(); } }
     public double HttpsPort { get => ServerDraft.HttpsPort; set { if (double.IsFinite(value)) ServerDraft.HttpsPort = checked((int)value); Changed(); } }
     public string TlsCertificatePath { get => ServerDraft.TlsCertificatePath ?? ""; set { ServerDraft.TlsCertificatePath = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); Changed(); } }
@@ -325,17 +335,17 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         if (report.Errors.Count > 0) Verification += Environment.NewLine + string.Join(Environment.NewLine, report.Errors);
     });
 
-    public Task SignAsync() => RunAsync(SignDocumentCoreAsync);
-    private async Task SignDocumentCoreAsync()
+    public Task SignAsync() => RunAsync(() => SignDocumentCoreAsync());
+    private async Task SignDocumentCoreAsync(bool selectCertificateInReview = false)
     {
         if (HasUnsavedSignedDocument) throw new InvalidOperationException("Save or discard the pending signed result first.");
         signedDocument = null; signedDocumentSaved = false; Changed(nameof(HasSignedDocument));
         byte[] data = selectedDocument ?? throw new InvalidOperationException("Open a PDF first.");
-        CertificateItem certificate = SelectedCertificate ?? throw new InvalidOperationException("Select an enabled signing certificate.");
+        CertificateItem? certificate = selectCertificateInReview ? null : SelectedCertificate ?? throw new InvalidOperationException("Select an enabled signing certificate.");
         if (!running) throw new InvalidOperationException("Enable the local server first.");
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(BaseAddress(), "/sign/data"))
         {
-            Content = new StringContent(JsonSerializer.Serialize(new { algorithm = "SHA-256", certificate = certificate.Certificate, signatureType = "Embedded", contentType = "Binary", signFormat = "PAdES-T", pdfAppearance = Appearance.Copy(), data = Convert.ToBase64String(data) }, Json), Encoding.UTF8, "application/json")
+            Content = new StringContent(JsonSerializer.Serialize(new { algorithm = "SHA-256", certificate = certificate?.Certificate, selectCertificateInReview, signatureType = "Embedded", contentType = "Binary", signFormat = "PAdES-T", pdfAppearance = selectCertificateInReview ? null : Appearance.Copy(), data = Convert.ToBase64String(data) }, Json), Encoding.UTF8, "application/json")
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", applied.NativeApiKey);
         using var posted = await client.SendAsync(request);

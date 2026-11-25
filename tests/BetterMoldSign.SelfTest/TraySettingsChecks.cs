@@ -39,7 +39,7 @@ internal static class TraySettingsChecks
             Check(model.Error.Length == 0 && model.SavedTrayColors == expected, "Successful save immediately updates the tray palette.");
             Check(model.IsRunning && model.HasLiveToken && handler.Requests == requestsBeforeSave, "Color save does not touch the running host.");
             var saved = profile.LoadSettings();
-            Check(saved.HttpPort == 19480 && saved.ApplicationTheme == "System" && saved.PdfSignatureAppearance.CustomText != "Unsaved stamp", "Color save leaves other pages' drafts alone.");
+            Check(saved.HttpPort == 19480 && saved.ApplicationTheme == "Dark" && saved.PdfSignatureAppearance.CustomText != "Unsaved stamp", "Color save preserves the immediately saved theme and leaves other pages' drafts alone.");
             profile.SaveApplicationTheme("Light");
             profile.SaveServerSettings(saved);
             using var reopened = new MainViewModel(path, new FakeHost());

@@ -30,33 +30,18 @@ public sealed partial class MainWindow
             return layout;
         }
 
-        var options = Stack();
-        options.Children.Add(DocumentDropTarget(empty: false));
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        actions.Children.Add(Button("Sign documents", () => { documentMode = "sign"; RebuildDocumentPage(); return Task.CompletedTask; }));
-        actions.Children.Add(Button("Verify documents", async () => { documentMode = "verify"; RebuildDocumentPage(); await viewModel.VerifyDocumentsAsync(); }));
-        var count = Text($"{viewModel.Documents.Count} document(s) · drag to change signing order");
-        options.Children.Add(actions); options.Children.Add(count);
-        if (documentMode == "sign")
-        {
-            var pickers = new Grid { ColumnSpacing = 12 };
-            pickers.ColumnDefinitions.Add(new ColumnDefinition()); pickers.ColumnDefinitions.Add(new ColumnDefinition());
-            var certificates = new ComboBox { Header = "Signing certificate", ItemsSource = viewModel.SigningCertificates,
-                DisplayMemberPath = nameof(CertificateItem.DisplayName), HorizontalAlignment = HorizontalAlignment.Stretch };
-            Bind(certificates, ComboBox.SelectedItemProperty, nameof(viewModel.SelectedCertificate));
-            Bind(certificates, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
-            pickers.Children.Add(certificates);
-            var profiles = ProfilePicker(); Grid.SetColumn(profiles, 1); pickers.Children.Add(profiles);
-            options.Children.Add(pickers);
-            if (viewModel.SigningCertificates.Count == 0)
-                options.Children.Add(Text("Enable a signing certificate in App configuration → Certificates."));
-            var sign = Button("Review and sign in order", async () => await viewModel.SignDocumentsAsync(ChooseSignedDestinationAsync));
-            sign.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
-            options.Children.Add(sign);
-        }
-        var progress = BoundText(nameof(viewModel.DocumentProgress)); options.Children.Add(progress);
-        Grid.SetRow(options, 1); layout.Children.Add(options);
-
+        actions.Children.Add(Button("Sign documents", async () => await viewModel.SignDocumentsAsync(ChooseSignedDestinationAsync)));
+        actions.Children.Add(Button("Verify documents", viewModel.VerifyDocumentsAsync));
+        Grid.SetRow(actions, 1); layout.Children.Add(actions);
+        var dropContent = new Grid { RowSpacing = 12 };
+        dropContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        dropContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        dropContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var dropHeader = DocumentDropTarget(empty: false);
+        dropContent.Children.Add(dropHeader);
+        var count = Text($"{viewModel.Documents.Count} document(s) · Drag files to change the signing order.");
+        Grid.SetRow(count, 1); dropContent.Children.Add(count);
         var list = new ListView
         {
             ItemsSource = viewModel.Documents, SelectionMode = ListViewSelectionMode.None,
@@ -68,19 +53,28 @@ public sealed partial class MainWindow
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         ScrollViewer.SetVerticalScrollBarVisibility(list, ScrollBarVisibility.Auto);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, "Documents in signing order");
-        list.ContainerContentChanging += (_, args) =>
+        // Keep the data item on the container; replace only the template's visual content.
+        list.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><ContentControl HorizontalContentAlignment='Stretch' /></DataTemplate>");
+        void PrepareRow(ListViewBase sender, ContainerContentChangingEventArgs args)
         {
-            if (args.InRecycleQueue) { args.ItemContainer.Content = null; return; }
-            if (args.Item is not DocumentQueueItem item) return;
-            args.ItemContainer.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            args.ItemContainer.Content = DocumentCard(item);
-            args.Handled = true;
-        };
+            if (args.ItemContainer.ContentTemplateRoot is not ContentControl host)
+            {
+                if (!args.InRecycleQueue && args.Phase == 0) args.RegisterUpdateCallback(1, PrepareRow);
+                return;
+            }
+            host.Content = args.InRecycleQueue ? null : args.Item is DocumentQueueItem item ? DocumentCard(item) : null;
+            if (!args.InRecycleQueue && args.Item is DocumentQueueItem document)
+                args.ItemContainer.SetBinding(Microsoft.UI.Xaml.Automation.AutomationProperties.NameProperty,
+                    new Binding { Source = document, Path = new PropertyPath(nameof(document.Name)), Mode = BindingMode.OneWay });
+        }
+        list.ContainerContentChanging += PrepareRow;
         ConfigureDocumentDrop(list);
-        Grid.SetRow(list, 2); layout.Children.Add(list);
+        Grid.SetRow(list, 2); dropContent.Children.Add(list);
+        var dropArea = Card(dropContent); dropArea.AllowDrop = true; ConfigureDocumentDrop(dropArea);
+        Grid.SetRow(dropArea, 2); layout.Children.Add(dropArea);
         System.Collections.Specialized.NotifyCollectionChangedEventHandler changed = (_, _) =>
         {
-            count.Text = $"{viewModel.Documents.Count} document(s) · drag to change signing order";
+            count.Text = $"{viewModel.Documents.Count} document(s) · Drag files to change the signing order.";
             if (viewModel.Documents.Count == 0 && currentModule == "documents") RebuildDocumentPage();
         };
         list.Loaded += (_, _) => viewModel.Documents.CollectionChanged += changed;
@@ -99,6 +93,7 @@ public sealed partial class MainWindow
         choose.HorizontalAlignment = empty ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         choose.VerticalAlignment = VerticalAlignment.Center; content.Children.Add(choose);
         var drop = Card(content); drop.Padding = new Thickness(empty ? 32 : 16); drop.AllowDrop = true;
+        if (!empty) { drop.Padding = new Thickness(0); drop.BorderThickness = new Thickness(0); }
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(drop, "Drop PDF documents here");
         ConfigureDocumentDrop(drop); return drop;
     }
@@ -156,11 +151,6 @@ public sealed partial class MainWindow
             if (await ChooseSignedDestinationAsync(item) is { } destination) await viewModel.SavePendingDocumentAsync(item, destination);
         });
         actions.Children.Add(save);
-        var order = IconButton(Symbol.More, "Document order", () => Task.CompletedTask);
-        var menu = new MenuFlyout();
-        var earlier = new MenuFlyoutItem { Text = "Move earlier" }; earlier.Click += (_, _) => viewModel.MoveDocument(item, -1);
-        var later = new MenuFlyoutItem { Text = "Move later" }; later.Click += (_, _) => viewModel.MoveDocument(item, 1);
-        menu.Items.Add(earlier); menu.Items.Add(later); order.Flyout = menu; actions.Children.Add(order);
         actions.Children.Add(IconButton(Symbol.Delete, "Remove document from list", () => RemoveDocumentAsync(item)));
         Grid.SetColumn(actions, 2); header.Children.Add(actions); body.Children.Add(header);
         var results = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
@@ -168,17 +158,15 @@ public sealed partial class MainWindow
         void Refresh()
         {
             save.Visibility = item.State == DocumentWorkState.AwaitingSave ? Visibility.Visible : Visibility.Collapsed;
-            earlier.IsEnabled = viewModel.CanAct && item.Position > 1;
-            later.IsEnabled = viewModel.CanAct && item.Position < viewModel.Documents.Count;
             results.Content = item.Report is null ? null : VerificationResult(item.Report, item.VerificationSummary);
         }
         PropertyChangedEventHandler changed = (_, args) =>
         {
-            if (args.PropertyName is nameof(DocumentQueueItem.Report) or nameof(DocumentQueueItem.State) or nameof(DocumentQueueItem.Position) or nameof(MainViewModel.IsBusy)) Refresh();
+            if (args.PropertyName is nameof(DocumentQueueItem.Report) or nameof(DocumentQueueItem.State)) Refresh();
         };
         var card = Card(body); card.Padding = new Thickness(18); card.Margin = new Thickness(0, 0, 0, 10);
-        card.Loaded += (_, _) => { item.PropertyChanged += changed; viewModel.PropertyChanged += changed; Refresh(); };
-        card.Unloaded += (_, _) => { item.PropertyChanged -= changed; viewModel.PropertyChanged -= changed; };
+        card.Loaded += (_, _) => { item.PropertyChanged += changed; Refresh(); };
+        card.Unloaded += (_, _) => item.PropertyChanged -= changed;
         Refresh(); return card;
     }
 

@@ -88,7 +88,7 @@ public sealed partial class MainViewModel
             try
             {
                 await LoadDocumentCoreAsync(item.OriginalPath);
-                await SignDocumentCoreAsync();
+                await SignDocumentCoreAsync(selectCertificateInReview: true);
                 pendingDocument = item;
                 item.Update(DocumentWorkState.AwaitingSave, "Signed — choose a destination");
                 string? target = await chooseDestination(item);

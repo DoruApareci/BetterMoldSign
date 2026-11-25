@@ -60,6 +60,7 @@ DocumentVerificationChecks.Run();
 Pkcs11Checks.Run();
 Console.WriteLine("PKCS#11 discovery checks passed.");
 CombinedConsentChecks.Run();
+NativePdfSelectionChecks.Run();
 await ServerChecks.Run();
 await WinUiWorkflowChecks.Run();
 await CertificateAutosaveChecks.Run();

@@ -22,9 +22,10 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     private double pageHeightPoints = 297 * 72 / 25.4;
 
     private SignatureAppearanceProfile selectedAppearanceProfile;
+    private PdfSigningCertificateChoice? selectedCertificate;
 
     public PdfSigningApprovalViewModel(string requester, X509Certificate2 certificate, byte[] pdfBytes, PdfSignatureAppearanceOptions defaults,
-        IReadOnlyList<SignatureAppearanceProfile>? profiles = null)
+        IReadOnlyList<SignatureAppearanceProfile>? profiles = null, IReadOnlyList<PdfSigningCertificateChoice>? certificates = null)
     {
         this.pdfBytes = pdfBytes;
         Appearance = defaults.Copy();
@@ -39,15 +40,33 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
         CertificateIssuer = certificate.GetNameInfo(X509NameType.SimpleName, true);
         CertificateExpiry = certificate.NotAfter.ToString("yyyy-MM-dd");
         CertificateId = certificate.GetCertHashString(HashAlgorithmName.SHA256);
+        Certificates = certificates ?? [];
+        selectedCertificate = Certificates.FirstOrDefault(value => value.Sha256 == CertificateId);
         DocumentHash = Convert.ToHexString(SHA256.HashData(pdfBytes));
         PreviousPageCommand = new AsyncUiCommand(() => MovePageAsync(-1), () => !rendering && !disposed && PageIndex > 0 && preview is not null);
         NextPageCommand = new AsyncUiCommand(() => MovePageAsync(1), () => !rendering && !disposed && PageIndex + 1 < PageCount && preview is not null);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    public IReadOnlyList<PdfSigningCertificateChoice> Certificates { get; }
+    public bool HasCertificateChoices => Certificates.Count > 0;
+    public bool CanSelectCertificate => HasCertificateChoices && !rendering && !disposed;
+    public PdfSigningCertificateChoice? SelectedCertificate
+    {
+        get => selectedCertificate;
+        set
+        {
+            if (!CanSelectCertificate || value is null || !Certificates.Contains(value) || value == selectedCertificate) return;
+            selectedCertificate = value;
+            CertificateName = value.Name; CertificateIssuer = value.Issuer; CertificateExpiry = value.Expiry; CertificateId = value.Sha256;
+            pinReady = !value.RequiresPin;
+            Changed(); Changed(nameof(CertificateName)); Changed(nameof(CertificateIssuer)); Changed(nameof(CertificateExpiry)); Changed(nameof(CertificateId));
+            Changed(nameof(CanApprove)); RefreshStamp();
+        }
+    }
     public PdfSignatureAppearanceOptions Appearance { get; private set; }
     public IReadOnlyList<SignatureAppearanceProfile> AppearanceProfiles { get; }
-    public bool HasProfileChoices => AppearanceProfiles.Count > 1;
+    public bool HasProfileChoices => AppearanceProfiles.Any(value => value.Id.Length > 0);
     public bool CanSelectAppearanceProfile => HasProfileChoices && !rendering && !disposed && PageImage is not null;
     public SignatureAppearanceProfile SelectedAppearanceProfile
     {
@@ -80,10 +99,10 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
         }
     }
     public string Requester { get; }
-    public string CertificateName { get; }
-    public string CertificateIssuer { get; }
-    public string CertificateExpiry { get; }
-    public string CertificateId { get; }
+    public string CertificateName { get; private set; }
+    public string CertificateIssuer { get; private set; }
+    public string CertificateExpiry { get; private set; }
+    public string CertificateId { get; private set; }
     public string DocumentHash { get; }
     public int DocumentLength => pdfBytes.Length;
     public string LogoImagePath => Appearance.LogoImagePath ?? "";
@@ -112,7 +131,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public string Error { get => string.IsNullOrEmpty(profileError) ? error : profileError; private set { error = value; Changed(); Changed(nameof(CanApprove)); } }
     private bool pinReady = true;
     public bool PinReady { get => pinReady; set { pinReady = value; Changed(nameof(CanApprove)); } }
-    public bool CanApprove => PinReady && !rendering && !disposed && PageImage is not null && string.IsNullOrEmpty(Error);
+    public bool CanApprove => PinReady && (!HasCertificateChoices || SelectedCertificate is not null) && !rendering && !disposed && PageImage is not null && string.IsNullOrEmpty(Error);
     public bool AppearanceEnabled { get => Appearance.Enabled; set { Appearance.Enabled = value; Changed(); } }
     public AsyncUiCommand PreviousPageCommand { get; }
     public AsyncUiCommand NextPageCommand { get; }
@@ -195,6 +214,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
         if (disposed && !rendering) { preview?.Dispose(); preview = null; }
         Changed(nameof(CanApprove));
         Changed(nameof(CanSelectAppearanceProfile));
+        Changed(nameof(CanSelectCertificate));
         RefreshNavigation();
     }
 

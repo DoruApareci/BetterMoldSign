@@ -89,16 +89,18 @@ internal static class ServerEndpoints
         ISigningConsent consent, SigningSessions sessions, ServerOptions options, IHttpClientFactory clients, CancellationToken token)
     {
         var input = await LegacyWire.Read<SignDataInput>(request, token);
-        if (input.Certificate is null || input.Data is null || input.Algorithm is null || input.SignFormat is null) throw new ArgumentException("Missing signing fields.");
+        if ((!input.SelectCertificateInReview && input.Certificate is null) || input.Data is null || input.Algorithm is null || input.SignFormat is null) throw new ArgumentException("Missing signing fields.");
         if (input.Data.Length > ((ServerOptions.MaximumDocumentBytes + 2) / 3) * 4) throw new BadHttpRequestException("Document too large.", 413);
         byte[] data = Convert.FromBase64String(input.Data);
         if (data.Length == 0 || data.Length > ServerOptions.MaximumDocumentBytes) throw new BadHttpRequestException("Invalid document size.", 413);
         bool allowSha1 = options.AllowLegacySha1 && ServerOptions.LegacyPortalOrigins.Contains(request.Headers.Origin.ToString(), StringComparer.Ordinal);
         var algorithm = SignatureAlgorithms.ParseHash(input.Algorithm, allowSha1);
         bool pdf = input.SignFormat.Equals("PAdES", StringComparison.OrdinalIgnoreCase) || input.SignFormat.Equals("PAdES-T", StringComparison.OrdinalIgnoreCase);
+        if (input.SelectCertificateInReview && (!pdf || request.Headers.ContainsKey("Origin") || !IsNativeController(request, options)))
+            throw new ArgumentException("Certificate selection is available only to the native PDF client.");
         if (!pdf)
         {
-            using var selected = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(input.Certificate.CertificateBase64 ?? throw new ArgumentException("Certificate required.")));
+            using var selected = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(input.Certificate!.CertificateBase64 ?? throw new ArgumentException("Certificate required.")));
             var capabilities = CertificateSigningCapabilities.Inspect(selected);
             if (!capabilities.SupportsXades) throw new NotSupportedException("XAdES signing requires an RSA certificate. ECDSA remains available for PDF signing.");
             if (IsMpass(request) && !capabilities.HasMpassIdentity)
@@ -117,15 +119,21 @@ internal static class ServerEndpoints
             throw new ArgumentException("Per-document appearance requires the native PDF client.");
         var appearanceDefaults = pdf ? CurrentAppearance(request, options) : null;
         if (input.PdfAppearance is not null) { input.PdfAppearance.Validate(); appearanceDefaults = input.PdfAppearance.Copy(); }
-        string id = sessions.Submit(owner, type, () => SignWithApproval(catalog, consent, input.Certificate, owner, data,
-            pdf ? "PDF document signing" : "XAdES document signing", appearanceDefaults, (identity, appearance) =>
+        string id = sessions.Submit(owner, type, () =>
+        {
+            byte[] Sign(SigningIdentity identity, PdfSignatureAppearanceOptions? appearance)
             {
                 Func<byte[], byte[]>? timestamp = timestamped
                     ? new Rfc3161TimestampClient(clients.CreateClient("timestamp"), new Uri(options.TimestampUrl!)).GetTimestamp : null;
                 if (pdf) return PdfSigning.Sign(data, identity.Certificate, identity.RsaKey, "PAdES-T", timestamp, appearance);
                 return XadesSigning.Sign(data, identity.Certificate, input.Algorithm, input.SignatureType ?? "Detached", input.SignFormat,
                     input.SignatureReference, input.ContentType, identity.RsaKey, timestamp);
-            }));
+            }
+            return input.SelectCertificateInReview
+                ? SignWithPdfSelection(catalog, consent, owner, data, appearanceDefaults!, Sign)
+                : SignWithApproval(catalog, consent, input.Certificate!, owner, data,
+                    pdf ? "PDF document signing" : "XAdES document signing", appearanceDefaults, Sign);
+        });
         request.HttpContext.Response.Headers["sessionId"] = id;
         return Results.Created($"{request.Scheme}://{request.Host}/sign/data/PKCS11/{id}/{type}", (object?)null);
     }
@@ -174,6 +182,38 @@ internal static class ServerEndpoints
         if (approval.Appearance?.Enabled == true) approval.Appearance.Validate();
         using var identity = catalog.Open(selection, approval.TakePin);
         EnsureSameCertificate(certificate, identity);
+        return sign(identity, approval.Appearance);
+    }
+
+    internal static byte[] SignWithPdfSelection(ICertificateCatalog catalog, ISigningConsent consent, string owner, byte[] data,
+        PdfSignatureAppearanceOptions defaults, Func<SigningIdentity, PdfSignatureAppearanceOptions?, byte[]> sign)
+    {
+        var choices = new List<PdfSigningCertificateChoice>();
+        foreach (var candidate in catalog.Enumerate(true, false))
+        {
+            if (!candidate.PrivateKeyPresent && !WindowsCertificates.IsDirectTokenProvider(candidate.ProviderId)) continue;
+            try
+            {
+                using var certificate = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(candidate.CertificateBase64!));
+                WindowsCertificates.EnsureSigningUsage(certificate);
+                using var rsa = certificate.GetRSAPublicKey(); using var ec = certificate.GetECDsaPublicKey();
+                if (rsa is null && (WindowsCertificates.IsDirectTokenProvider(candidate.ProviderId) || ec is null)) continue;
+                choices.Add(new(candidate, catalog.RequiresSigningPin(candidate)));
+            }
+            catch (Exception error) when (error is CryptographicException or ArgumentException or FormatException or NotSupportedException) { }
+        }
+        if (choices.Count == 0) throw new NotSupportedException("No enabled signing certificate is available. Connect your token or enable a certificate in App configuration.");
+        var offered = choices.OrderByDescending(value => WindowsCertificates.IsDirectTokenProvider(value.Certificate.ProviderId)).ToArray();
+        using var approval = consent.ApprovePdfSelection(owner, offered, data, defaults);
+        var selected = offered.SingleOrDefault(value => value.Certificate == approval.Certificate)
+            ?? throw new CryptographicException("The approved certificate was not offered for this document.");
+        if (approval.Appearance is null) throw new OperationCanceledException("PDF approval is missing.");
+        approval.Appearance.Validate();
+        if (catalog.RequiresSigningPin(selected.Certificate) != selected.RequiresPin)
+            throw new CryptographicException("The certificate's authentication requirements changed. Review a new request.");
+        using var approved = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(selected.Certificate.CertificateBase64!));
+        using var identity = catalog.Open(selected.Certificate, approval.TakePin);
+        EnsureSameCertificate(approved, identity);
         return sign(identity, approval.Appearance);
     }
 

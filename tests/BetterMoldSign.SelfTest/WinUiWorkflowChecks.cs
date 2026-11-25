@@ -36,6 +36,10 @@ internal static class WinUiWorkflowChecks
         using var viewModel = new MainViewModel(Path.Combine(directory, "profile.db"), handler);
         await viewModel.InitializeAsync();
         Check(viewModel.IsRunning && viewModel.SigningCertificates.Count == 1, "controller attaches to authenticated host");
+        viewModel.ThemePreference = "Light";
+        Check(database.LoadSettings().ApplicationTheme == "Light", "selected theme must persist before the signing server reads it");
+        viewModel.ThemePreference = "Dark";
+        Check(database.LoadSettings().ApplicationTheme == "Dark", "theme switches must persist without a separate Save action");
         await viewModel.ChangeTokenPinWithMiddlewareAsync(item);
         Check(viewModel.Error.Length == 0 && handler.PinChangeRequests == 1, "native PIN action sends public identity without paths or PINs");
         Check(viewModel.AppearanceProfiles.Count >= 1, "legacy appearance migrated to default profile");

@@ -51,6 +51,7 @@ internal static class PdfPreviewChecks
         CheckWindowThemes(certificate, bytes.ToArray());
         await CheckFitAndZoom(certificate, bytes.ToArray());
         await CheckProfileSelection(certificate, bytes.ToArray());
+        await CheckCertificateSelection(certificate, bytes.ToArray());
         using var viewModel = new PdfSigningApprovalViewModel("Synthetic test", certificate, bytes.ToArray(),
             new PdfSignatureAppearanceOptions { PageNumber = 1 });
         await viewModel.LoadAsync();
@@ -297,6 +298,36 @@ internal static class PdfPreviewChecks
         }
         if (!SystemParameters.HighContrast)
             Check(lightBackground != darkBackground, "Light and dark signing windows used the same background.");
+    }
+
+    private static async Task CheckCertificateSelection(X509Certificate2 certificate, byte[] pdfBytes)
+    {
+        using var key = RSA.Create(2048);
+        using var other = new CertificateRequest("CN=Second preview signer", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+            .CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddHours(1));
+        var windows = new PdfSigningCertificateChoice(WindowsCertificates.Describe(certificate, "MSCSP", "first", true, false), false);
+        var token = new PdfSigningCertificateChoice(WindowsCertificates.Describe(other, "PCSC:EPASS2003:synthetic", "second", false, false), true);
+        var window = new PdfSigningApprovalWindow("Synthetic choice check", certificate, pdfBytes, new PdfSignatureAppearanceOptions(), "Light", certificates: [windows, token]);
+        var model = (PdfSigningApprovalViewModel)window.DataContext;
+        try
+        {
+            await model.LoadAsync();
+            Check(model.CanApprove && model.SelectedCertificate == windows, "Initial offered certificate did not initialize review.");
+            var pin = (PasswordBox)window.FindName("TokenPin");
+            model.SelectedCertificate = token;
+            Check(!model.CanApprove && model.CertificateName == token.Name && model.CertificateId == token.Sha256
+                && ((FrameworkElement)window.FindName("PinEntry")).Visibility == Visibility.Visible
+                && ((Button)window.FindName("ApproveButton")).IsDefault, "Token selection did not update identity/PIN/Enter state.");
+            pin.Password = "synthetic-test-only";
+            Check(model.CanApprove && model.PreviewText.Contains(token.Name, StringComparison.Ordinal), "Selected signer did not update approval and stamp preview.");
+            model.SelectedCertificate = windows;
+            using var cleared = pin.SecurePassword;
+            Check(cleared.Length == 0 && model.CanApprove && ((FrameworkElement)window.FindName("PinEntry")).Visibility == Visibility.Collapsed
+                && !((Button)window.FindName("ApproveButton")).IsDefault, "Certificate switch retained PIN or automatic approval.");
+            model.SelectedCertificate = new PdfSigningCertificateChoice(token.Certificate, true);
+            Check(model.SelectedCertificate == windows, "Review accepted a certificate outside the offered list.");
+        }
+        finally { window.Close(); }
     }
 
     private static void AddPage(PdfDocument document, int width, int height, XBrush color)

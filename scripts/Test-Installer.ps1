@@ -45,6 +45,11 @@ $upgradeCode = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = '
 if ($upgradeCode -ne '{8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B}') { throw 'Unexpected upgrade code.' }
 $productVersion = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ProductVersion'''
 if ($ExpectedVersion -and $productVersion -ne $ExpectedVersion) { throw 'Unexpected product version.' }
+$upgradeRows = @(Read-MsiRows 'SELECT `UpgradeCode`, `VersionMax`, `Attributes`, `ActionProperty` FROM `Upgrade`' 4)
+$replaced = @($upgradeRows | Where-Object { $_[0] -eq $upgradeCode[0] -and $_[3] -eq 'WIX_UPGRADE_DETECTED' })
+if ($replaced.Count -ne 1 -or $replaced[0][1] -ne $productVersion[0] -or ([int]$replaced[0][2] -band 2) -ne 0 -or ([int]$replaced[0][2] -band 512) -eq 0) {
+    throw 'The installer must detect and replace older/same-version products in its upgrade family.'
+}
 $productIcon = Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ARPPRODUCTICON'''
 $iconNames = @(Read-MsiRows 'SELECT `Name` FROM `Icon`' | ForEach-Object { $_[0] })
 if ($productIcon -ne 'BetterMoldSign.ico' -or 'BetterMoldSign.ico' -notin $iconNames) {

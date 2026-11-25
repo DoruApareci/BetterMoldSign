@@ -11,6 +11,8 @@ namespace BetterMoldSign.Server;
 
 public interface ISigningConsent
 {
+    SigningApproval ApprovePdfSelection(string requester, IReadOnlyList<PdfSigningCertificateChoice> certificates, byte[] data,
+        PdfSignatureAppearanceOptions defaults) => throw new NotSupportedException("Certificate selection requires the updated local signing window.");
     bool Confirm(string requester, X509Certificate2 certificate, byte[] data, string operation) => throw new NotSupportedException("Local signing approval is unavailable.");
     PdfSigningConsentResult ConfirmPdf(string requester, X509Certificate2 certificate, byte[] data, PdfSignatureAppearanceOptions defaults) =>
         new(Confirm(requester, certificate, data, "PDF document signing"), defaults.Copy());
@@ -38,6 +40,7 @@ public sealed class SigningApproval(byte[]? pin, PdfSignatureAppearanceOptions? 
     private byte[]? secret = pin;
     private int consumed;
     public PdfSignatureAppearanceOptions? Appearance { get; } = appearance;
+    public CertificateModel? Certificate { get; init; }
 
     internal byte[] TakePin(string tokenLabel)
     {
@@ -125,6 +128,22 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
             return new SigningApproval(requiresPin ? ReadPin(password) : null, null);
         }
         finally { password.Clear(); }
+    });
+
+    public SigningApproval ApprovePdfSelection(string requester, IReadOnlyList<PdfSigningCertificateChoice> certificates,
+        byte[] data, PdfSignatureAppearanceOptions defaults) => dispatcher.Invoke(() =>
+    {
+        var initial = certificates.First();
+        using var certificate = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(initial.Certificate.CertificateBase64!));
+        var window = new PdfSigningApprovalWindow("Local application", certificate, data, defaults, ApplicationTheme,
+            initial.RequiresPin, profile?.GetSignatureProfiles(), certificates) { Topmost = true };
+        try
+        {
+            if (window.ShowDialog() != true) throw new OperationCanceledException();
+            var selected = window.SelectedCertificate ?? throw new OperationCanceledException("Select a signing certificate.");
+            return new SigningApproval(selected.RequiresPin ? ReadPin(window.TokenPin) : null, window.Appearance.Copy()) { Certificate = selected.Certificate };
+        }
+        finally { window.TokenPin.Clear(); }
     });
 
     private static byte[] ReadPin(PasswordBox password)

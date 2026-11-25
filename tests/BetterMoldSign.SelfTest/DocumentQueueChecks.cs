@@ -131,6 +131,10 @@ internal static class DocumentQueueChecks
             if (path == "/sign/data")
             {
                 using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+                Check(json.RootElement.GetProperty("selectCertificateInReview").GetBoolean()
+                    && json.RootElement.GetProperty("certificate").ValueKind == JsonValueKind.Null
+                    && json.RootElement.GetProperty("pdfAppearance").ValueKind == JsonValueKind.Null,
+                    "main document queue selected a certificate or appearance before local review");
                 Inputs.Add(Convert.FromBase64String(json.RootElement.GetProperty("data").GetString()!));
                 if (Inputs.Count == CancelAt) throw new OperationCanceledException("Synthetic local approval cancellation");
                 return new HttpResponseMessage(HttpStatusCode.Created) { Headers = { Location = new Uri("/sign/data/PKCS11/queue/PAdES", UriKind.Relative) } };

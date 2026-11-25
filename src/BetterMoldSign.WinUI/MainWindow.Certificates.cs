@@ -112,14 +112,19 @@ public sealed partial class MainWindow
         var independent = peers.FirstOrDefault(peer => peer.IsIndependentToken);
         if (token is not null || independent is not null)
         {
-            bool hasBridge = File.Exists(Path.Combine(AppContext.BaseDirectory, "server", "pin-admin-x86", "middleware", "eps2003csp11.dll"));
-            var changePin = CertificateMenuAction("Change token PIN…", Symbol.Permissions, async () =>
+            string helper = Path.Combine(AppContext.BaseDirectory, "server", "pin-admin-x86");
+            bool hasBridge = File.Exists(Path.Combine(helper, "BetterMoldSign.Server.exe")) && File.Exists(Path.Combine(helper, "middleware", "eps2003csp11.dll"));
+            bool available = token is not null || hasBridge;
+            var changePin = CertificateMenuAction(available ? "Change token PIN…" : "Token PIN maintenance…", Symbol.Permissions, async () =>
             {
-                if (token is not null) await viewModel.ChangeTokenPinAsync(token);
+                if (!available)
+                    await new ContentDialog { XamlRoot = root.XamlRoot, Title = "PIN maintenance is unavailable in this build",
+                        Content = Text("Your USB token is available for signing. Changing its PIN currently requires the optional ePass PIN maintenance component, which is not included in the GitHub installer. Use a build that includes PIN maintenance, or your token provider's PIN tool. No PIN change was attempted."),
+                        CloseButtonText = "Close", RequestedTheme = root.ActualTheme }.ShowAsync();
+                else if (token is not null) await viewModel.ChangeTokenPinAsync(token);
                 else await viewModel.ChangeTokenPinWithMiddlewareAsync(independent!);
             });
-            changePin.IsEnabled = token is not null || hasBridge;
-            ToolTipService.SetToolTip(changePin, changePin.IsEnabled ? "Change the token's user PIN in the local secure dialog."
+            ToolTipService.SetToolTip(changePin, available ? "Change the token's user PIN in the local secure dialog."
                 : "PIN maintenance is unavailable in this build. Independent signing remains available; PIN maintenance needs the optional vendor component.");
             menu.Items.Add(changePin);
         }

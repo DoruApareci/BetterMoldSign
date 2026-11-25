@@ -20,17 +20,25 @@ public partial class PdfSigningApprovalWindow : Window
 
     public PdfSigningApprovalWindow(string requester, System.Security.Cryptography.X509Certificates.X509Certificate2 certificate,
         byte[] pdfBytes, PdfSignatureAppearanceOptions defaults, string applicationTheme = "System", bool requiresPin = false,
-        IReadOnlyList<SignatureAppearanceProfile>? profiles = null)
+        IReadOnlyList<SignatureAppearanceProfile>? profiles = null, IReadOnlyList<PdfSigningCertificateChoice>? certificates = null)
     {
         InitializeComponent();
         SigningWindowTheme.Apply(this, applicationTheme);
-        viewModel = new PdfSigningApprovalViewModel(requester, certificate, pdfBytes, defaults, profiles);
+        viewModel = new PdfSigningApprovalViewModel(requester, certificate, pdfBytes, defaults, profiles, certificates);
         PinEntry.Visibility = requiresPin ? Visibility.Visible : Visibility.Collapsed;
         viewModel.PinReady = !requiresPin;
         ApproveButton.IsDefault = requiresPin;
         viewModel.PropertyChanged += (_, change) =>
         {
             if (change.PropertyName == nameof(viewModel.PageImage)) RefreshPreviewZoom();
+            if (change.PropertyName == nameof(viewModel.SelectedCertificate))
+            {
+                TokenPin.Clear();
+                bool needsPin = viewModel.SelectedCertificate?.RequiresPin == true;
+                PinEntry.Visibility = needsPin ? Visibility.Visible : Visibility.Collapsed;
+                viewModel.PinReady = !needsPin;
+                ApproveButton.IsDefault = needsPin;
+            }
         };
         DataContext = viewModel;
         Loaded += async (_, _) => await viewModel.LoadAsync();
@@ -38,6 +46,7 @@ public partial class PdfSigningApprovalWindow : Window
     }
 
     public PdfSignatureAppearanceOptions Appearance => viewModel.Appearance;
+    public PdfSigningCertificateChoice? SelectedCertificate => viewModel.SelectedCertificate;
 
     protected override void OnSourceInitialized(EventArgs e)
     {

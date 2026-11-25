@@ -19,7 +19,9 @@ The MoldSign-style preset uses a 58.8 × 20.79 mm stamp: 28% of A4 width and 7% 
 
 This is an actively developed implementation, not full MoldSign Desktop Suite parity. The document UI currently handles PDFs. Provider availability depends on installed middleware and hardware; certificate discovery alone does not prove key access, qualified status, or portal acceptance. PAdES timestamps are supported; automatic long-term validation enrichment is not implemented.
 
-PDF queues accept up to 100 documents, each at most 10 MiB. Add files at any time while idle; drag them or use their order menu to change the signing order. Each signature opens its own local review, followed by a save dialog. Canceling stops the queue; canceling the save dialog keeps the signed result available to save without signing again. Original files are preserved. Verification reports cryptographic integrity and later document changes, not certificate trust or revocation; displayed signing times are the document's reported values.
+PDF queues accept up to 100 documents, each at most 10 MiB. The file list stays inside the drop area. Add files at any time while idle; drag them to change the signing order. Each signature opens its own local review, where you choose the signing certificate and appearance profile, followed by a save dialog. Changing the certificate clears the entered PIN. Website requests retain the certificate selected by that website. Canceling stops the queue; canceling the save dialog keeps the signed result available to save without signing again. Original files are preserved. Verification reports cryptographic integrity and later document changes, not certificate trust or revocation; displayed signing times are the document's reported values.
+
+App theme changes save immediately and apply to the separate signing windows without restarting the server.
 
 ## Build from source
 
@@ -37,6 +39,8 @@ The projects are split into `Core` (cryptography, providers and profiles), `Serv
 
 App artwork lives in `assets/branding`. After editing the SVG, regenerate the PNG and multi-resolution Windows icon with `pwsh -STA -File scripts/Export-BrandAssets.ps1` on Windows. The tray status icon is separate.
 
+For an isolated visual check, build the WinUI project with `-p:PreviewApp=true`. This produces `BetterMoldSign.Preview.exe` with a distinct application identity. Launch it with `--database <absolute-test-db-path> --preview-pdf <absolute-pdf-path> ...` using a test database with server auto-start disabled. The file-preload argument is compiled only into preview builds.
+
 ## Build the installer
 
 ```powershell
@@ -45,7 +49,7 @@ App artwork lives in `assets/branding`. After editing the SVG, regenerate the PN
 
 The script builds a self-contained x64 installer with app-local .NET and Windows App SDK runtimes, the separate server, and the updater. Output: `artifacts/installer/BetterMoldSign-<version>-win-x64.msi` and `SHA256SUMS.txt`. Version comes from `Version.props`.
 
-Installation is per-user and adds Start-menu and sign-in startup shortcuts. Settings and signing certificates are preserved during upgrades and uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installer is unsigned.
+Installation is per-user and adds Start-menu and sign-in startup shortcuts. Run a newer MSI directly over the existing installation; it replaces the older version automatically, with no manual uninstall. Settings and signing certificates are preserved during upgrades and uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installer is unsigned.
 
 No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds omit both that DLL and its otherwise unused x86 PIN helper. Configured PKCS#11 providers can offer their own supported PIN maintenance.
 
@@ -58,8 +62,8 @@ Both the downloaded artifact ZIP and the installer include the app version: `Bet
 For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.6
-git push origin v0.1.6
+git tag v0.1.7
+git push origin v0.1.7
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.

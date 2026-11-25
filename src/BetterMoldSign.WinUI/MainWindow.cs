@@ -47,7 +47,6 @@ public sealed partial class MainWindow : Window
     private string currentModule = "documents";
     private string? parentRoute;
     private string? displayedLogo;
-    private string documentMode = "choose";
     private string certificateSearch = "";
     private Task? initialization;
 
@@ -131,6 +130,15 @@ public sealed partial class MainWindow : Window
         navigation.SelectedItem = navigation.MenuItems[0];
         ApplyTheme();
         await viewModel.InitializeAsync();
+#if UI_PREVIEW
+        string[] previewArgs = Environment.GetCommandLineArgs();
+        int previewFiles = Array.IndexOf(previewArgs, "--preview-pdf");
+        if (previewFiles >= 0)
+        {
+            await viewModel.AddDocumentsAsync(previewArgs.Skip(previewFiles + 1));
+            RebuildDocumentPage();
+        }
+#endif
         UpdateStatus();
         timer.Start();
         _ = CheckForUpdatesAsync();
@@ -201,7 +209,7 @@ public sealed partial class MainWindow : Window
         panel.Children.Add(Text("Choose the appearance for the app. System follows Windows, including contrast settings."));
         var theme = new ComboBox { Header = "Appearance", ItemsSource = new[] { "System", "Light", "Dark" }, Width = 260 };
         Bind(theme, ComboBox.SelectedItemProperty, nameof(viewModel.ThemePreference)); panel.Children.Add(theme);
-        panel.Children.Add(Button("Save theme", viewModel.SaveThemeAsync));
+        Bind(theme, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
         panel.Children.Add(Help("Configuration storage", "Settings and all signature profiles share one database:\n" + viewModel.DatabasePath + "\nClose the app and server before transferring it. Private keys, PINs and Windows trust are not transferred."));
         return Scroll(panel);
     }
