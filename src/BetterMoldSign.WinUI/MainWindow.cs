@@ -42,13 +42,13 @@ public sealed partial class MainWindow : Window
     private double pageHeight = 842;
     private Windows.Foundation.Point? drag;
     private bool exiting;
+    private bool confirmingExit;
     private int previewGeneration;
     private string currentModule = "documents";
     private string? parentRoute;
     private string? displayedLogo;
     private string documentMode = "choose";
     private string certificateSearch = "";
-    private readonly List<DocumentChoice> documentChoices = [];
     private Task? initialization;
 
     public MainWindow()
@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
         root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, args) =>
         {
             if (args.GetCurrentPoint(root).Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.XButton1Released
-                && parentRoute is { } parent)
+                && !documentPreviewOpen && parentRoute is { } parent)
             {
                 Navigate(parent);
                 args.Handled = true;
@@ -139,7 +139,21 @@ public sealed partial class MainWindow : Window
     internal void ShowWindow() { AppWindow.Show(); Activate(); }
     internal async void ExitDesktop()
     {
-        if (viewModel.IsBusy) return;
+        if (viewModel.IsBusy || documentPreviewOpen || confirmingExit) return;
+        if (viewModel.HasUnsavedSignedDocument)
+        {
+            confirmingExit = true;
+            try
+            {
+                ShowWindow();
+                var confirm = new ContentDialog { XamlRoot = root.XamlRoot, Title = "Discard the unsaved signed PDF and exit?",
+                    Content = "The signed result has not been saved. Choose Cancel to save it first.", PrimaryButtonText = "Discard and exit",
+                    CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+                if (await confirm.ShowAsync() != ContentDialogResult.Primary) return;
+            }
+            catch (Exception failure) { ShowError(failure.Message); return; }
+            finally { confirmingExit = false; }
+        }
         await previewGate.WaitAsync();
         try { exiting = true; ++previewGeneration; Close(); }
         finally { previewGate.Release(); }
@@ -152,82 +166,8 @@ public sealed partial class MainWindow : Window
         parentRoute = null;
         if (preview.Parent is Panel parent) parent.Children.Remove(preview);
         if (pageLabel.Parent is Panel labelParent) labelParent.Children.Remove(pageLabel);
-        page.Content = currentModule switch { "server" => ServerPage(), "app" => AppConfigurationPage(), "theme" => ThemePage(), "tray" => TrayPage(), "signature-home" => SignatureHomePage(), "profiles" => ProfileListPage(), "signature" => SignaturePage(), "certificates" => CertificatePage(), _ => DocumentPage() };
-        if (currentModule == "signature" || currentModule == "documents" && documentMode == "verify") _ = LoadPreviewAsync();
-    }
-
-    private UIElement DocumentPage()
-    {
-        var layout = new Grid { RowSpacing = 20 };
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var header = Stack(); header.Children.Add(Heading("Sign & verify"));
-        var selection = Stack(); selection.Children.Add(new SymbolIcon(Symbol.OpenFile) { HorizontalAlignment = HorizontalAlignment.Center });
-        selection.Children.Add(new TextBlock { Text = "Choose or drop PDF files here", FontSize = 19, HorizontalAlignment = HorizontalAlignment.Center });
-        selection.Children.Add(new TextBlock { Text = "PDF documents · up to 10 MiB each", HorizontalAlignment = HorizontalAlignment.Center });
-        var choose = Button("Choose files…", OpenDocumentAsync); choose.Style = (Style)Application.Current.Resources["AccentButtonStyle"]; choose.HorizontalAlignment = HorizontalAlignment.Center; selection.Children.Add(choose);
-        var drop = Card(selection); drop.Padding = new Thickness(24); drop.AllowDrop = true;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(drop, "Drop PDF documents here");
-        drop.DragOver += (_, e) => e.AcceptedOperation = !viewModel.IsBusy && e.DataView.Contains(StandardDataFormats.StorageItems) ? DataPackageOperation.Copy : DataPackageOperation.None;
-        drop.Drop += async (_, e) =>
-        {
-            if (viewModel.IsBusy || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
-            try
-            {
-                var files = (await e.DataView.GetStorageItemsAsync()).OfType<Windows.Storage.StorageFile>().ToArray();
-                await SelectDocumentsAsync(files.Select(file => file.Path));
-            }
-            catch (Exception failure) { ShowError(failure.Message); }
-        };
-        header.Children.Add(drop); layout.Children.Add(header);
-        if (!viewModel.HasSelectedDocument) return layout;
-        var work = documentMode == "verify" ? TwoColumns() : new Grid();
-        var tools = Stack();
-        var filesList = new ComboBox { Header = "Selected document", ItemsSource = documentChoices, DisplayMemberPath = nameof(DocumentChoice.Name), HorizontalAlignment = HorizontalAlignment.Stretch };
-        filesList.SelectedItem = documentChoices.FirstOrDefault(item => item.Path == viewModel.SelectedDocumentPath);
-        Bind(filesList, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
-        filesList.SelectionChanged += async (_, _) =>
-        {
-            if (filesList.SelectedItem is DocumentChoice file && file.Path != viewModel.SelectedDocumentPath && !viewModel.IsBusy)
-                await LoadDocumentChoiceAsync(file.Path);
-        };
-        tools.Children.Add(filesList);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        actions.Children.Add(Button("Sign", () => { documentMode = "sign"; RebuildDocumentPage(); return Task.CompletedTask; }));
-        actions.Children.Add(Button("Verify", async () => { documentMode = "verify"; RebuildDocumentPage(); await viewModel.VerifyAsync(); await LoadPreviewAsync(); }));
-        tools.Children.Add(actions);
-        if (documentMode == "sign")
-        {
-            tools.Children.Add(new TextBlock { Text = "Choose your signature", FontSize = 20 });
-            var certificates = new ComboBox { Header = "Signing certificate", ItemsSource = viewModel.SigningCertificates, DisplayMemberPath = nameof(CertificateItem.DisplayName), HorizontalAlignment = HorizontalAlignment.Stretch };
-            Bind(certificates, ComboBox.SelectedItemProperty, nameof(viewModel.SelectedCertificate)); Bind(certificates, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay); tools.Children.Add(certificates);
-            tools.Children.Add(ProfilePicker());
-            if (viewModel.SigningCertificates.Count == 0) tools.Children.Add(Text("No enabled signing certificate. Refresh or enable one in App configuration → Certificates."));
-            tools.Children.Add(Button("Refresh certificates", () => viewModel.RefreshAsync()));
-            tools.Children.Add(Button("Continue to review and sign", SignAsync));
-            tools.Children.Add(Text("Review the page and signature position in the approval window. Choose a save location after signing."));
-        }
-        if (documentMode == "verify")
-        {
-            tools.Children.Add(new TextBlock { Text = "Signature verification", FontSize = 20 });
-            tools.Children.Add(BoundText(nameof(viewModel.Verification)));
-            AddPreview(work);
-        }
-        if (viewModel.HasSignedDocument)
-        {
-            tools.Children.Add(Text("Your signed PDF is ready."));
-            tools.Children.Add(Button("Save signed PDF…", SaveSignedDocumentAsync));
-        }
-        tools.Children.Add(BoundText(nameof(viewModel.Status)));
-        work.Children.Add(Scroll(tools)); Grid.SetRow(work, 1); layout.Children.Add(work); return layout;
-    }
-
-    private void RebuildDocumentPage()
-    {
-        if (preview.Parent is Panel parent) parent.Children.Remove(preview);
-        if (pageLabel.Parent is Panel labelParent) labelParent.Children.Remove(pageLabel);
-        page.Content = DocumentPage();
-        UpdateStamp();
+        page.Content = currentModule switch { "server" => ServerPage(), "app" => AppConfigurationPage(), "theme" => ThemePage(), "tray" => TrayPage(), "signature-home" => SignatureHomePage(), "profiles" => ProfileListPage(), "signature" => SignaturePage(), "certificates" => CertificatePage(), "diagnostics" => DiagnosticsPage(), _ => DocumentPage() };
+        if (currentModule == "signature") _ = LoadPreviewAsync();
     }
 
     private UIElement ServerPage()
@@ -329,24 +269,6 @@ public sealed partial class MainWindow : Window
         var files = await picker.PickMultipleFilesAsync();
         if (files.Count > 0) await SelectDocumentsAsync(files.Select(file => file.Path));
     }
-    private async Task SelectDocumentsAsync(IEnumerable<string> paths)
-    {
-        var selected = paths.Take(101).ToArray();
-        if (selected.Length > 100 || selected.Any(path => !Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException("Choose up to 100 PDF documents. Each document is signed or verified separately.");
-        if (selected.Length == 0) return;
-        await viewModel.LoadDocumentAsync(selected[0]);
-        if (viewModel.Error.Length != 0) return;
-        documentChoices.Clear();
-        documentChoices.AddRange(selected.Distinct(StringComparer.OrdinalIgnoreCase).Select(path => new DocumentChoice(path)));
-        documentMode = "choose";
-        if (currentModule == "documents") RebuildDocumentPage(); else if (currentModule == "signature") await LoadPreviewAsync();
-    }
-    private async Task LoadDocumentChoiceAsync(string path)
-    {
-        await viewModel.LoadDocumentAsync(path);
-        if (viewModel.Error.Length == 0) { documentMode = "choose"; RebuildDocumentPage(); }
-    }
     private async Task ChooseLogoAsync()
     {
         var picker = new FileOpenPicker(); foreach (string type in new[] { ".png", ".jpg", ".jpeg" }) picker.FileTypeFilter.Add(type); InitializePicker(picker);
@@ -357,19 +279,6 @@ public sealed partial class MainWindow : Window
             viewModel.LogoPath = file.Path;
         }
     }
-    private async Task SignAsync()
-    {
-        if (!viewModel.HasSelectedDocument) { error.Message = "Open a PDF first."; error.IsOpen = true; return; }
-        await viewModel.SignAsync();
-        if (viewModel.Error.Length != 0 || !viewModel.HasSignedDocument) return;
-        RebuildDocumentPage();
-        await SaveSignedDocumentAsync();
-    }
-    private async Task SaveSignedDocumentAsync()
-    {
-        var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(viewModel.DocumentName) + ".signed" }; picker.FileTypeChoices.Add("Signed PDF", new[] { ".pdf" }); InitializePicker(picker);
-        var file = await picker.PickSaveFileAsync(); if (file is not null) await viewModel.SaveSignedDocumentAsync(file.Path);
-    }
     private async Task DeleteSignatureProfileAsync()
     {
         if (viewModel.SelectedAppearanceProfile is not { } selected) return;
@@ -379,7 +288,7 @@ public sealed partial class MainWindow : Window
     private async Task DeleteCertificateAsync(CertificateItem item)
     {
         await viewModel.DeleteCertificateAsync(item);
-        if (viewModel.Error.Length == 0 && currentModule == "certificates") page.Content = CertificatePage();
+        if (currentModule == "certificates") page.Content = CertificatePage();
     }
     private void InitializePicker(object picker) => WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
     private async Task ReviewTrustAsync()
@@ -390,14 +299,14 @@ public sealed partial class MainWindow : Window
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) { viewModel.TrustReviewedCertificate(fingerprint); UpdateStatus(); }
     }
 
-    private async Task LoadPreviewAsync()
+    private async Task LoadPreviewAsync(byte[]? snapshot = null)
     {
         int generation = ++previewGeneration;
         await previewGate.WaitAsync();
         try
         {
             if (generation != previewGeneration) return;
-            PdfPreview next = await PdfPreview.OpenAsync(viewModel.PreviewBytes());
+            PdfPreview next = await PdfPreview.OpenAsync(snapshot ?? viewModel.PreviewBytes());
             if (generation != previewGeneration) { next.Dispose(); return; }
             pdf?.Dispose(); pdf = next; pageIndex = currentModule == "signature" ? viewModel.Appearance.PageNumber < 0 ? pdf.PageCount - 1 : Math.Clamp(viewModel.Appearance.PageNumber - 1, 0, pdf.PageCount - 1) : 0;
             preview.ChangeView(0, 0, 1, disableAnimation: true);

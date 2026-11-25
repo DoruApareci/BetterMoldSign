@@ -69,6 +69,10 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         modules = string.Join(Environment.NewLine, applied.Pkcs11Modules);
         theme = applied.ApplicationTheme;
         ReloadAppearanceProfiles();
+        Documents.CollectionChanged += (_, _) =>
+        {
+            for (int index = 0; index < Documents.Count; index++) Documents[index].Position = index + 1;
+        };
     }
 
     public ServerOptions ServerDraft { get; }
@@ -300,16 +304,15 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         return Task.CompletedTask;
     });
 
-    public Task LoadDocumentAsync(string path) => RunAsync(async () =>
+    public Task LoadDocumentAsync(string path) => RunAsync(() => LoadDocumentCoreAsync(path));
+    private async Task LoadDocumentCoreAsync(string path)
     {
-        var file = new FileInfo(path);
-        if (!file.Exists || file.Length is <= 0 or > ServerOptions.MaximumDocumentBytes) throw new ArgumentException("Choose a non-empty PDF no larger than 10 MiB.");
-        byte[] data = await File.ReadAllBytesAsync(path);
-        if (!data.AsSpan(0, Math.Min(data.Length, 5)).SequenceEqual("%PDF-"u8)) throw new ArgumentException("The selected file is not a PDF.");
-        selectedDocument = data; selectedPath = path; signedDocument = null; Verification = "Ready to verify signatures or sign this PDF.";
+        if (HasUnsavedSignedDocument) throw new InvalidOperationException("Save or discard the pending signed result before loading another file.");
+        byte[] data = await ReadPdfAsync(path);
+        selectedDocument = data; selectedPath = Path.GetFullPath(path); signedDocument = null; Verification = "Ready to verify signatures or sign this PDF.";
         Changed(nameof(DocumentName)); Changed(nameof(HasSelectedDocument));
         Changed(nameof(HasSignedDocument));
-    });
+    }
 
     public Task VerifyAsync() => RunAsync(async () =>
     {
@@ -322,8 +325,10 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         if (report.Errors.Count > 0) Verification += Environment.NewLine + string.Join(Environment.NewLine, report.Errors);
     });
 
-    public Task SignAsync() => RunAsync(async () =>
+    public Task SignAsync() => RunAsync(SignDocumentCoreAsync);
+    private async Task SignDocumentCoreAsync()
     {
+        if (HasUnsavedSignedDocument) throw new InvalidOperationException("Save or discard the pending signed result first.");
         signedDocument = null; signedDocumentSaved = false; Changed(nameof(HasSignedDocument));
         byte[] data = selectedDocument ?? throw new InvalidOperationException("Open a PDF first.");
         CertificateItem certificate = SelectedCertificate ?? throw new InvalidOperationException("Select an enabled signing certificate.");
@@ -345,17 +350,30 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         signedDocument = Convert.FromBase64String(json.RootElement.GetProperty("base64File").GetString()!);
         Changed(nameof(HasSignedDocument));
         Status = "Signature completed. Choose where to save the signed PDF.";
-    });
+    }
 
-    public Task SaveSignedDocumentAsync(string targetPath) => RunAsync(async () =>
+    public Task SaveSignedDocumentAsync(string targetPath) => RunAsync(() => SaveSignedDocumentCoreAsync(targetPath));
+    private async Task SaveSignedDocumentCoreAsync(string targetPath)
     {
         byte[] data = signedDocument ?? throw new InvalidOperationException("Sign the document first.");
-        if (string.Equals(Path.GetFullPath(targetPath), Path.GetFullPath(selectedPath), StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Choose a new filename to preserve the original PDF.");
-        await File.WriteAllBytesAsync(targetPath, data);
+        targetPath = Path.GetFullPath(targetPath);
+        if (string.Equals(targetPath, Path.GetFullPath(selectedPath), StringComparison.OrdinalIgnoreCase)
+            || Documents.Any(item => string.Equals(item.OriginalPath, targetPath, StringComparison.OrdinalIgnoreCase)
+                || item != pendingDocument && string.Equals(item.OutputPath, targetPath, StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("Choose a new filename to preserve original PDFs and earlier signed results.");
+        string temporary = Path.Combine(Path.GetDirectoryName(targetPath)!, ".bettermoldsign-" + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            await using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true))
+            {
+                await file.WriteAsync(data); await file.FlushAsync();
+            }
+            File.Move(temporary, targetPath, overwrite: true);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
         signedDocumentSaved = true;
         Status = "Signed PDF saved: " + Path.GetFileName(targetPath);
-    });
+    }
 
     public Task DeleteCertificateAsync(CertificateItem certificate) => AdministerCertificateAsync("/v1/host/certificates/delete", certificate, "Certificate removed from Windows personal certificates.");
     public Task ChangeTokenPinAsync(CertificateItem certificate) => AdministerCertificateAsync("/v1/host/token/change-pin", certificate, "Token PIN changed.");
@@ -371,9 +389,19 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", applied.NativeApiKey);
         using var response = await client.SendAsync(request);
         await RequireSuccess(response);
+        string? cleanupWarning = null;
+        if (path == "/v1/host/certificates/delete")
+        {
+            try { profile.RemoveCertificatePreference(certificate.Sha256); }
+            catch (Exception failure) when (failure is Microsoft.Data.Sqlite.SqliteException or IOException or UnauthorizedAccessException)
+            {
+                cleanupWarning = "The certificate was removed from Windows, but its saved preference could not be removed. Check database access and refresh the certificate list.";
+            }
+        }
         Status = success;
         await RefreshCoreAsync(false);
         Status = success;
+        if (cleanupWarning is not null) Error = cleanupWarning;
     });
 
     public byte[] PreviewBytes() => selectedDocument ?? DocumentTemplate.CreateLoremPdf();

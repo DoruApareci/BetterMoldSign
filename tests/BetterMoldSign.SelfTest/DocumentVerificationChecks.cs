@@ -17,25 +17,29 @@ internal static class DocumentVerificationChecks
         using (var parsed = PdfReader.Open(new MemoryStream(sample), PdfDocumentOpenMode.Import))
             Check(parsed.PageCount == 1, "The default preview template is not a readable one-page PDF.");
         var unsigned = DocumentVerification.VerifyPdf(sample);
-        Check(!unsigned.IsValid && unsigned.Signatures.Count == 0 && unsigned.Errors.Count > 0, "An unsigned PDF was reported as signed.");
-        Check(!DocumentVerification.VerifyPdf([1, 2, 3]).IsValid && !DocumentVerification.VerifyPdf([]).IsValid,
+        Check(unsigned.Parsed && !unsigned.IsValid && !unsigned.ModifiedAfterSigning && unsigned.Signatures.Count == 0 && unsigned.Errors.Count > 0,
+            "An unsigned PDF was reported as signed, modified, or unreadable.");
+        Check(!DocumentVerification.VerifyPdf([1, 2, 3]).Parsed && !DocumentVerification.VerifyPdf([]).Parsed,
             "Malformed or empty PDFs were accepted.");
 
         using RSA key = RSA.Create(2048);
-        var request = new CertificateRequest("CN=Synthetic document verification", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        const string organization = "Synthetic Verification, Ltd.";
+        var request = new CertificateRequest($"CN=Synthetic document verification,O=\"{organization}\"", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
         using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddHours(1));
         byte[] signed = PdfSigning.Sign(sample, certificate);
         var verified = DocumentVerification.VerifyPdf(signed);
-        Check(verified.IsValid && verified.Signatures.Count == 1 && verified.Signatures[0].IntegrityValid,
+        Check(verified.Parsed && verified.IsValid && !verified.ModifiedAfterSigning && verified.Signatures.Count == 1 && verified.Signatures[0].IntegrityValid,
             "A synthetic CMS signature did not verify: " + string.Join("; ", verified.Errors));
         Check(verified.TrustEvaluation == "NotEvaluated" && verified.Signatures[0].CertificateSha256 == certificate.GetCertHashString(HashAlgorithmName.SHA256),
             "Integrity verification confused certificate identity with chain trust.");
         Check(verified.Signatures[0].CoversCurrentDocument, "The complete signed PDF was reported as uncovered.");
+        Check(verified.Signatures[0].Organization == organization && verified.Signatures[0].SigningTime is not null,
+            "Signer organization or reported signing time was lost.");
 
         byte[] countersigned = PdfSigning.Sign(signed, certificate, format: "PAdES");
         var multiple = DocumentVerification.VerifyPdf(countersigned);
-        Check(multiple.IsValid && multiple.Signatures.Count == 2 && multiple.Signatures.All(signature => signature.IntegrityValid)
+        Check(multiple.IsValid && !multiple.ModifiedAfterSigning && multiple.Signatures.Count == 2 && multiple.Signatures.All(signature => signature.IntegrityValid)
             && multiple.Signatures.Count(signature => signature.CoversCurrentDocument) == 1,
             "Incremental signatures were not checked across both revisions: " + string.Join("; ", multiple.Errors));
 
@@ -49,7 +53,9 @@ internal static class DocumentVerificationChecks
         {
             document.Info.Title = "Later unsigned metadata change";
             document.Save(output, closeStream: false);
-            Check(!DocumentVerification.VerifyPdf(output.ToArray()).IsValid, "A later unsigned revision was reported as fully signed.");
+            var changed = DocumentVerification.VerifyPdf(output.ToArray());
+            Check(changed.Parsed && !changed.IsValid && changed.ModifiedAfterSigning,
+                "A later unsigned revision was reported as fully signed or lost its modified-after-signing state.");
         }
 
         byte[] hiddenPadding = (byte[])signed.Clone();

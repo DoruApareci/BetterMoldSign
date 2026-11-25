@@ -1,7 +1,9 @@
+using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using BetterMoldSign.Core;
+using Microsoft.Data.Sqlite;
 
 namespace BetterMoldSign.Server;
 
@@ -30,10 +32,18 @@ internal static class CertificateAdministrationEndpoints
             throw new NotSupportedException("PIN changes require a token from an explicitly configured PKCS#11 module.");
         var services = request.HttpContext.RequestServices;
         var catalog = operation == DeleteCertificate ? null : services.GetRequiredService<ICertificateCatalog>();
+        bool certificateRemoved = false;
         string id = sessions.Submit(owner, operation, () =>
         {
             token.ThrowIfCancellationRequested();
-            if (catalog is null) WindowsCertificateManagement.Remove(selection, ConfirmRemoval, token);
+            if (catalog is null)
+            {
+                services.GetRequiredService<ProfileDatabase>().RemoveCertificatePreferenceAfter(selection.CertificateId!, () =>
+                {
+                    WindowsCertificateManagement.Remove(selection, ConfirmRemoval, token);
+                    certificateRemoved = true;
+                });
+            }
             else if (operation == ChangeMiddlewarePin)
             {
                 string theme = services.GetService<ProfileDatabase>()?.LoadSettings().ApplicationTheme
@@ -44,6 +54,10 @@ internal static class CertificateAdministrationEndpoints
             return [];
         });
         try { await sessions.Get(owner, operation, id, token); }
+        catch (Exception error) when (certificateRemoved && error is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            return Results.Ok(new { certificateRemoved = true, preferenceRemoved = false });
+        }
         catch (TokenPinChangeException error)
         {
             request.HttpContext.Response.Headers["error"] = error.Message;

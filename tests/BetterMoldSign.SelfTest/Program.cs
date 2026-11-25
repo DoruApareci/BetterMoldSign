@@ -62,6 +62,8 @@ Console.WriteLine("PKCS#11 discovery checks passed.");
 CombinedConsentChecks.Run();
 await ServerChecks.Run();
 await WinUiWorkflowChecks.Run();
+await CertificateAutosaveChecks.Run();
+await DocumentQueueChecks.Run();
 await TraySettingsChecks.Run();
 if (args is ["--core-only"])
 {

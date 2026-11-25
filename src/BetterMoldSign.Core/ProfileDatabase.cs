@@ -406,6 +406,22 @@ public sealed class ProfileDatabase
     public void SetCertificatePreference(string sha256, bool visible, bool enabled) =>
         SetCertificatePreferences([new(sha256, visible, enabled)]);
 
+    public void RemoveCertificatePreference(string sha256) => RemoveCertificatePreferenceAfter(sha256, static () => { });
+
+    public void RemoveCertificatePreferenceAfter(string sha256, Action confirmedRemoval)
+    {
+        ArgumentNullException.ThrowIfNull(confirmedRemoval);
+        if (sha256 is not { Length: 64 } || sha256.Any(character => !Uri.IsHexDigit(character)))
+            throw new ArgumentException("A certificate SHA-256 is required.");
+        using var connection = Open(); using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand(); command.Transaction = transaction;
+        command.CommandText = "DELETE FROM certificates WHERE sha256=$sha";
+        command.Parameters.AddWithValue("$sha", sha256.ToUpperInvariant()); command.ExecuteNonQuery();
+        // Acquire the write lock first; cancellation/failure rolls back the uncommitted preference removal.
+        confirmedRemoval();
+        transaction.Commit();
+    }
+
     public void SetCertificatePreferences(IEnumerable<CertificatePreference> preferences)
     {
         ArgumentNullException.ThrowIfNull(preferences);

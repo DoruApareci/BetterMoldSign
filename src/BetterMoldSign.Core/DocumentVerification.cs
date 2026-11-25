@@ -1,3 +1,4 @@
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PdfSharp.Pdf.Signatures;
@@ -7,6 +8,9 @@ namespace BetterMoldSign.Core;
 public sealed record DocumentVerificationReport(bool IsValid, IReadOnlyList<DocumentSignatureSummary> Signatures, IReadOnlyList<string> Errors)
 {
     public string TrustEvaluation => "NotEvaluated";
+    public bool Parsed { get; init; } = true;
+    public bool ModifiedAfterSigning => Signatures.Count > 0 &&
+        (Signatures.Any(signature => signature.HasDisallowedChanges) || !Signatures.Any(signature => signature.CoversCurrentDocument));
 }
 
 public sealed record DocumentSignatureSummary(string FieldName, string SignerName, string CertificateSha256,
@@ -14,6 +18,8 @@ public sealed record DocumentSignatureSummary(string FieldName, string SignerNam
     string Format, IReadOnlyList<string> Errors)
 {
     public IReadOnlyList<string> Findings { get; init; } = [];
+    public string Organization { get; init; } = "";
+    public bool HasDisallowedChanges { get; init; }
 }
 
 public static class DocumentVerification
@@ -24,7 +30,7 @@ public static class DocumentVerification
     {
         ArgumentNullException.ThrowIfNull(data);
         if (data.Length is 0 or > ServerOptions.MaximumDocumentBytes)
-            return new(false, [], ["Choose a non-empty PDF no larger than 10 MiB."]);
+            return new(false, [], ["Choose a non-empty PDF no larger than 10 MiB."]) { Parsed = false };
         IReadOnlyList<PdfSignatureVerification> verified;
         try
         {
@@ -35,7 +41,7 @@ public static class DocumentVerification
         }
         catch (Exception error) when (error is not OutOfMemoryException and not OperationCanceledException)
         {
-            return new(false, [], [$"The PDF could not be verified ({error.GetType().Name}). It may be malformed, encrypted, or exceed the supported revision/signature limits."]);
+            return new(false, [], [$"The PDF could not be verified ({error.GetType().Name}). It may be malformed, encrypted, or exceed the supported revision/signature limits."]) { Parsed = false };
         }
         try
         {
@@ -51,7 +57,11 @@ public static class DocumentVerification
                 signatures.Add(new DocumentSignatureSummary(result.FieldName, signer?.GetNameInfo(X509NameType.SimpleName, false) ?? "Unknown signer",
                     signer?.GetCertHashString(HashAlgorithmName.SHA256) ?? "", result.ClaimedSigningTime,
                     result.Revision, result.Revisions, result.CoversWholeFile, intact, result.SubFilter, failures)
-                    { Findings = result.Reasons.ToArray() });
+                    {
+                        Findings = result.Reasons.ToArray(),
+                        Organization = signer is null ? "" : ReadOrganization(signer.SubjectName.RawData),
+                        HasDisallowedChanges = result.ForbiddenChange is not null || result.UnexpectedChange is not null
+                    });
                 errors.AddRange(failures.Select(reason => $"{result.FieldName}: {reason}"));
             }
             if (signatures.Count == 0) errors.Add("This PDF contains no signatures.");
@@ -68,6 +78,38 @@ public static class DocumentVerification
                 foreach (X509Certificate2 certificate in result.Chain) certificate.Dispose();
             }
         }
+    }
+
+    private static string ReadOrganization(ReadOnlyMemory<byte> subjectDer)
+    {
+        try
+        {
+            var reader = new AsnReader(subjectDer, AsnEncodingRules.DER);
+            var name = reader.ReadSequence(); reader.ThrowIfNotEmpty();
+            var values = new List<string>();
+            while (name.HasData)
+            {
+                var rdn = name.ReadSetOf();
+                while (rdn.HasData)
+                {
+                    var attribute = rdn.ReadSequence();
+                    string oid = attribute.ReadObjectIdentifier();
+                    var tag = attribute.PeekTag();
+                    if (oid == "2.5.4.10" && tag.TagClass == TagClass.Universal && !tag.IsConstructed &&
+                        (UniversalTagNumber)tag.TagValue is UniversalTagNumber.UTF8String or UniversalTagNumber.PrintableString or
+                            UniversalTagNumber.IA5String or UniversalTagNumber.BMPString or UniversalTagNumber.T61String or
+                            UniversalTagNumber.NumericString or UniversalTagNumber.VisibleString)
+                    {
+                        string value = attribute.ReadCharacterString((UniversalTagNumber)tag.TagValue);
+                        if (!string.IsNullOrWhiteSpace(value)) values.Add(value);
+                    }
+                    else attribute.ReadEncodedValue();
+                    attribute.ThrowIfNotEmpty();
+                }
+            }
+            return string.Join(" · ", values);
+        }
+        catch (AsnContentException) { return ""; }
     }
 
     private static bool IsExcludedTrustFinding(string reason) =>

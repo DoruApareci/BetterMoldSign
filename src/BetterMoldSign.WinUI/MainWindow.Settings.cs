@@ -42,6 +42,7 @@ public sealed partial class MainWindow
         panel.Children.Add(SettingsLink("Signatures", "Appearance profiles, images and placement", Symbol.Edit, () => { Navigate("signature-home"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Certificates", "Signing permissions and token maintenance", Symbol.Contact, () => { Navigate("certificates"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Tray icon", "Colors for stopped, running and recognized token states", Symbol.View, () => { Navigate("tray"); return Task.CompletedTask; }));
+        panel.Children.Add(SettingsLink("Diagnostics", "Build, installation and local service information", Symbol.Setting, () => { Navigate("diagnostics"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Updates", "Check for a newer version", Symbol.Download, () => CheckForUpdatesAsync(manual: true)));
         return Scroll(panel);
     }
@@ -146,79 +147,6 @@ public sealed partial class MainWindow
         Bind(toggle, ToggleSwitch.IsOnProperty, path); ToolTipService.SetToolTip(toggle, explanation);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, label);
         Grid.SetColumn(toggle, 1); grid.Children.Add(toggle); return grid;
-    }
-
-    private UIElement CertificatePage()
-    {
-        var layout = new Grid { RowSpacing = 14 };
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        layout.Children.Add(Breadcrumbs(("App configuration", "app"), ("Certificates", "certificates")));
-        var toolbar = new Grid { ColumnSpacing = 8 };
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var search = new TextBox { PlaceholderText = "Search by name, issuer, SHA-1 or SHA-256", Text = certificateSearch };
-        var results = Stack();
-        search.TextChanged += (_, _) => { certificateSearch = search.Text; FillCertificateRows(results); };
-        toolbar.Children.Add(search);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        actions.Children.Add(IconButton(Symbol.Refresh, "Refresh certificates", async () => { await viewModel.RefreshAsync(); if (currentModule == "certificates") page.Content = CertificatePage(); }));
-        actions.Children.Add(InfoButton("Certificate use", "Use for signing controls visibility and permission. Off hides the certificate from signing lists and blocks its use. Save to apply. This does not remove it from Windows or your token."));
-        actions.Children.Add(IconButton(Symbol.Save, "Save certificate preferences", viewModel.SaveCertificatesAsync));
-        Grid.SetColumn(actions, 1); toolbar.Children.Add(actions);
-        Grid.SetRow(toolbar, 1); layout.Children.Add(toolbar);
-        FillCertificateRows(results); var list = Scroll(results); Grid.SetRow(list, 2); layout.Children.Add(list);
-        return layout;
-    }
-
-    private void FillCertificateRows(StackPanel results)
-    {
-        results.Children.Clear();
-        foreach (var item in viewModel.Certificates.DistinctBy(value => value.Sha256).Where(value => value.MatchesSearch(certificateSearch)))
-        {
-            var matches = viewModel.Certificates.Where(value => value.Sha256 == item.Sha256).ToArray();
-            var header = new Grid { ColumnSpacing = 12 };
-            header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var names = new StackPanel { Spacing = 3, MinHeight = 42, VerticalAlignment = VerticalAlignment.Center };
-            var title = new Grid { ColumnSpacing = 10 };
-            title.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            title.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var name = new TextBlock { Text = item.HeaderName, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-            ToolTipService.SetToolTip(name, item.SubjectName); title.Children.Add(name);
-            var provider = new TextBlock { Text = item.HeaderProvider, FontSize = 12, Opacity = 0.72, VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(provider, 1); title.Children.Add(provider); names.Children.Add(title);
-            if (item.HeaderIssuer.Length > 0) names.Children.Add(new TextBlock { Text = item.HeaderIssuer, FontSize = 13, Opacity = 0.72, TextTrimming = TextTrimming.CharacterEllipsis });
-            header.Children.Add(names);
-            var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
-            var token = matches.FirstOrDefault(value => value.CanChangePin);
-            if (token is not null) actions.Children.Add(IconButton(Symbol.Permissions, "Change token PIN", () => viewModel.ChangeTokenPinAsync(token)));
-            else if (matches.FirstOrDefault(value => value.IsIndependentToken) is { } independent
-                && File.Exists(Path.Combine(AppContext.BaseDirectory, "server", "pin-admin-x86", "middleware", "eps2003csp11.dll")))
-                actions.Children.Add(IconButton(Symbol.Permissions, "Change token PIN", () => viewModel.ChangeTokenPinWithMiddlewareAsync(independent)));
-            var enabled = new ToggleSwitch { IsOn = item.UseForSigning, OnContent = "", OffContent = "", MinWidth = 46 };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(enabled, "Use for signing: " + item.SubjectName);
-            ToolTipService.SetToolTip(enabled, "Allow this certificate for signing. Off hides and blocks it. Save preferences to apply.");
-            enabled.Toggled += (_, _) => item.UseForSigning = enabled.IsOn;
-            var installed = matches.FirstOrDefault(value => value.CanDeleteFromWindows);
-            if (installed is not null)
-                actions.Children.Add(IconButton(Symbol.Delete, "Remove certificate from Windows", () => DeleteCertificateAsync(installed),
-                    "Remove this certificate from Windows Personal certificates. Private keys and the USB-token certificate are kept. Confirmation is required."));
-            actions.Children.Add(InfoButton("Certificate information", item.MpassCompatibility + "\n\nUse for signing is applied only after Save. Expand this entry for fingerprints and provider details."));
-            actions.Children.Add(enabled);
-            Grid.SetColumn(actions, 1); header.Children.Add(actions);
-            var details = Stack();
-            details.Children.Add(Text(string.Join(", ", matches.Select(value => value.Provider).Distinct()) + " • key " + item.KeyStatus + " • trust " + item.TrustStatus));
-            details.Children.Add(Text(item.DisplayName));
-            var hashes = Text("SHA-256: " + item.Sha256 + "\nSHA-1: " + item.Sha1); hashes.IsTextSelectionEnabled = true; details.Children.Add(hashes);
-            details.Children.Add(Text("Subject: " + item.Certificate.SubjectDN + "\nIssuer: " + item.Certificate.IssuerDN));
-            var expander = new Expander { Header = header, Content = details, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            expander.SizeChanged += (_, args) => header.Width = Math.Max(160, args.NewSize.Width - 108);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(expander, item.SubjectName + ", " + item.IssuerName);
-            results.Children.Add(expander);
-        }
-        if (results.Children.Count == 0) results.Children.Add(Text("No certificates match your search."));
     }
 
     private Button IconButton(Symbol symbol, string label, Func<Task> action, string? tooltip = null)

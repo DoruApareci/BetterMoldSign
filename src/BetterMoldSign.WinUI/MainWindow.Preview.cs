@@ -41,6 +41,13 @@ public sealed partial class MainWindow
 
     private void AddPreview(Grid layout)
     {
+        var panel = CreatePreviewPanel();
+        Grid.SetColumn(panel, 1); layout.Children.Add(panel);
+    }
+
+    private Grid CreatePreviewPanel()
+    {
+        DetachPreview();
         var panel = new Grid();
         panel.Children.Add(preview);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
@@ -55,7 +62,14 @@ public sealed partial class MainWindow
         var toolbar = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SolidBackgroundFillColorBaseBrush}' CornerRadius='12' Padding='5' Opacity='0.94' />");
         toolbar.Child = buttons; toolbar.HorizontalAlignment = HorizontalAlignment.Center; toolbar.VerticalAlignment = VerticalAlignment.Bottom; toolbar.Margin = new Thickness(10);
         ToolTipService.SetToolTip(preview, "Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms.");
-        panel.Children.Add(toolbar); Grid.SetColumn(panel, 1); layout.Children.Add(panel);
+        panel.Children.Add(toolbar);
+        return panel;
+    }
+
+    private void DetachPreview()
+    {
+        if (preview.Parent is Panel parent) parent.Children.Remove(preview);
+        if (pageLabel.Parent is Panel labelParent) labelParent.Children.Remove(pageLabel);
     }
 
     private Task ZoomPreviewAsync(float delta)

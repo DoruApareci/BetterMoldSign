@@ -6,17 +6,20 @@ A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3
 
 ## Current features
 
-- PDF signing and verification, page preview, stamp placement, and reusable appearance profiles with ordered text rows, installed PDF-compatible fonts, and millimetre sizing.
+- Ordered PDF queues with sequential signing, per-document verification results and modal previews, stamp placement, and reusable appearance profiles with ordered text rows, installed PDF-compatible fonts, and millimetre sizing.
 - Legacy local endpoints for MSign and MPass, with exact website permissions and separate local approval.
-- Windows certificate discovery and permissions, independent signing on the supported ePass token profile, and optional PKCS#11 providers.
+- Grouped Windows and token certificates with immediately saved signing permissions, certificate information, and removal from Windows and saved preferences. Independent signing on the supported ePass token profile, plus optional PKCS#11 providers.
 - Light, dark, and Windows themes; tray status with configurable colors; per-user startup at sign-in.
 - Installer updates announced on launch and installed only after approval.
+- A diagnostics page with version, build, installation and local service information.
 
 The WinUI app and signing server run as separate processes in the signed-in user's session. Configuration, certificate permissions, appearance profiles, and artwork share one SQLite database. The WPF controller remains available as a fallback.
 
 The MoldSign-style preset uses a 58.8 × 20.79 mm stamp: 28% of A4 width and 7% of A4 height. Its maximum font size is 10 pt; text shrinks when needed to fit. Profile text rows have an order, optional key, value, and optional border. Imported images are stored in the profile's database record; saving a replacement or removal updates that record. The mouse Back button follows the parent shown in settings breadcrumbs.
 
 This is an actively developed implementation, not full MoldSign Desktop Suite parity. The document UI currently handles PDFs. Provider availability depends on installed middleware and hardware; certificate discovery alone does not prove key access, qualified status, or portal acceptance. PAdES timestamps are supported; automatic long-term validation enrichment is not implemented.
+
+PDF queues accept up to 100 documents, each at most 10 MiB. Add files at any time while idle; drag them or use their order menu to change the signing order. Each signature opens its own local review, followed by a save dialog. Canceling stops the queue; canceling the save dialog keeps the signed result available to save without signing again. Original files are preserved. Verification reports cryptographic integrity and later document changes, not certificate trust or revocation; displayed signing times are the document's reported values.
 
 ## Build from source
 
@@ -55,8 +58,8 @@ Both the downloaded artifact ZIP and the installer include the app version: `Bet
 For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.5
-git push origin v0.1.5
+git tag v0.1.6
+git push origin v0.1.6
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.
