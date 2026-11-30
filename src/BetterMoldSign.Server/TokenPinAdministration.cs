@@ -20,8 +20,9 @@ internal static class TokenPinAdministration
     private const int Cancelled = 2;
     private const int Unconfirmed = 3;
 
-    internal static void ChangePin(CertificateModel selection, ICertificateCatalog catalog, string theme, CancellationToken token)
+    internal static void ChangePin(CertificateModel selection, ICertificateCatalog catalog, string theme, string language, CancellationToken token)
     {
+        if (language is not ("en" or "ro" or "ru")) throw new ArgumentException("Unsupported application language.", nameof(language));
         byte[] der = ValidateSelection(selection);
         var live = MatchLiveCertificate(selection, der, catalog.EnumerateAll(token));
         string workerDirectory = RuntimeInformation.ProcessArchitecture == Architecture.X86
@@ -36,7 +37,7 @@ internal static class TokenPinAdministration
             CertificateId = live.CertificateId,
             ProviderId = live.ProviderId,
             CertificateBase64 = Convert.ToBase64String(der)
-        }, module, theme);
+        }, module, theme, language);
         byte[] payload = JsonSerializer.SerializeToUtf8Bytes(request, LegacyWire.Json);
         if (payload.Length > MaximumWorkerInputBytes) throw new ArgumentException("The certificate is too large for PIN administration.");
 
@@ -91,13 +92,13 @@ internal static class TokenPinAdministration
             var request = JsonSerializer.Deserialize<WorkerRequest>(payload.AsSpan(0, length), LegacyWire.Json);
             string module = ModulePath(AppContext.BaseDirectory);
             if (request?.Certificate is null || !string.Equals(request.ModulePath, module, StringComparison.OrdinalIgnoreCase) ||
-                request.ApplicationTheme is not ("System" or "Light" or "Dark")) return Unconfirmed;
+                request.ApplicationTheme is not ("System" or "Light" or "Dark") || request.ApplicationLanguage is not ("en" or "ro" or "ru")) return Unconfirmed;
 
             byte[] der = ValidateSelection(request.Certificate);
             using var moduleFile = OpenVerifiedModule(module);
             using var provider = new Pkcs11Certificates([module], _ => throw new InvalidOperationException("Unexpected PIN request."));
             var candidate = MatchMiddlewareCertificate(der, provider.Enumerate(privateOnly: false, validated: false));
-            using var consent = new ConsentBroker(new ServerOptions { ApplicationTheme = request.ApplicationTheme });
+            using var consent = new ConsentBroker(new ServerOptions { ApplicationTheme = request.ApplicationTheme, ApplicationLanguage = request.ApplicationLanguage });
             provider.ChangePin(candidate, consent.RequestPinChange, CancellationToken.None);
             return Confirmed;
         }
@@ -170,5 +171,5 @@ internal static class TokenPinAdministration
         catch { module.Dispose(); throw; }
     }
 
-    private sealed record WorkerRequest(CertificateModel Certificate, string ModulePath, string ApplicationTheme);
+    private sealed record WorkerRequest(CertificateModel Certificate, string ModulePath, string ApplicationTheme, string ApplicationLanguage = "en");
 }

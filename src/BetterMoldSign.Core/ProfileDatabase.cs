@@ -292,6 +292,26 @@ public sealed class ProfileDatabase
         WriteSettings(connection, transaction, stored);
         transaction.Commit();
     }
+    public void SaveApplicationLanguage(string language)
+    {
+        if (language is not ("en" or "ro" or "ru")) throw new ArgumentException("Choose English, Romanian or Russian.", nameof(language));
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var stored = ReadSettings(connection, transaction);
+        stored.ApplicationLanguage = language;
+        WriteSettings(connection, transaction, stored);
+        transaction.Commit();
+    }
+    public void SavePreviewInformationLayout(string layout)
+    {
+        if (layout is not ("Top" or "Side")) throw new ArgumentException("Choose Top or Side.", nameof(layout));
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var stored = ReadSettings(connection, transaction);
+        stored.PreviewInformationLayout = layout;
+        WriteSettings(connection, transaction, stored);
+        transaction.Commit();
+    }
     public void SaveSettings(ServerOptions value)
     {
         value.Validate();

@@ -70,8 +70,8 @@ internal static class DocumentQueueChecks
             var item = model.Documents[0];
             Check(model.IsPendingSave(item) && pendingHost.Inputs.Count == 1, "save cancellation lost result or submitted another file");
             var preview = await model.ReadDocumentPreviewAsync(item);
-            Check(preview.Data.SequenceEqual(signed) && preview.Report.IsValid && model.HasUnsavedSignedDocument,
-                "pending preview did not use the signed buffer or discarded it");
+            Check(preview.SequenceEqual(signed) && item.Report is null && item.VerifiedHash is null && model.HasUnsavedSignedDocument,
+                "pending preview discarded the signed buffer or performed unsolicited verification");
             await model.VerifyDocumentsAsync();
             Check(item.State == DocumentWorkState.AwaitingSave && item.Report is { IsValid: true }, "verification lost pending-save state");
             await model.SavePendingDocumentAsync(item, sources[1]);
@@ -97,12 +97,27 @@ internal static class DocumentQueueChecks
         using (var model = await Model("verification", verificationHost))
         {
             string changed = Path.Combine(directory, "changing.pdf"); await File.WriteAllBytesAsync(changed, signed);
-            await model.AddDocumentsAsync([changed]); await model.VerifyDocumentsAsync();
-            var item = model.Documents.Single(); Check(item.Report is { IsValid: true }, "signed queue file did not verify");
+            await model.AddDocumentsAsync([changed]);
+            var item = model.Documents.Single();
+            string beforePreview = item.Message;
+            _ = await model.ReadDocumentPreviewAsync(item);
+            Check(item.Report is null && item.VerifiedHash is null && item.Message == beforePreview && item.State == DocumentWorkState.Ready,
+                "preview changed queue state or performed unsolicited verification");
+            await model.VerifyDocumentsAsync();
+            Check(item.Report is { IsValid: true }, "signed queue file did not verify");
+            AppText.SetLanguage("ro");
+            string romanian = item.Message;
+            AppText.SetLanguage("ru");
+            Check(item.Message == item.VerificationSummary && item.Message != romanian,
+                "previous verification messages did not follow the selected language");
+            AppText.SetLanguage("en");
+            var verified = item.Report;
+            _ = await model.ReadDocumentPreviewAsync(item);
+            Check(ReferenceEquals(verified, item.Report), "unchanged preview replaced explicit verification results");
             await File.WriteAllBytesAsync(changed, sample);
             var preview = await model.ReadDocumentPreviewAsync(item);
-            Check(preview.Report.Parsed && preview.Report.Signatures.Count == 0 && item.Report?.IsValid == false,
-                "preview reused a stale successful report after file replacement");
+            Check(preview.SequenceEqual(sample) && item.Report is null && item.VerifiedHash is null && item.State == DocumentWorkState.Ready,
+                "preview retained stale verification or automatically reverified a replaced file");
             string malformed = Path.Combine(directory, "malformed.pdf"); await File.WriteAllTextAsync(malformed, "%PDF-broken");
             await model.AddDocumentsAsync([malformed]); await model.VerifyDocumentsAsync();
             Check(model.Documents[0].Report is { Parsed: true, Signatures.Count: 0 } && model.Documents[1].Report is { Parsed: false },

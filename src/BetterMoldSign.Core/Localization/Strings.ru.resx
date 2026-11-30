@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="   Expires: " xml:space="preserve">
+    <value>   Действует до: </value>
+  </data>
+  <data name=" bytes" xml:space="preserve">
+    <value> байт</value>
+  </data>
+  <data name=" of {0}" xml:space="preserve">
+    <value> из {0}</value>
+  </data>
+  <data name=" · {0} Windows · {1} token/card" xml:space="preserve">
+    <value> · {0} Windows · {1} токен/карта</value>
+  </data>
+  <data name="A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp." xml:space="preserve">
+    <value>Локальный клиент подписания запросил подпись PDF. Выберите страницу и перетащите видимую печать.</value>
+  </data>
+  <data name="Add files…" xml:space="preserve">
+    <value>Добавить файлы…</value>
+  </data>
+  <data name="Add text row" xml:space="preserve">
+    <value>Добавить текстовую строку</value>
+  </data>
+  <data name="Additional text rows" xml:space="preserve">
+    <value>Дополнительные текстовые строки</value>
+  </data>
+  <data name="Advanced settings" xml:space="preserve">
+    <value>Расширенные настройки</value>
+  </data>
+  <data name="After download, the app and server will close for installation, then reopen. Your settings stay in place." xml:space="preserve">
+    <value>После загрузки приложение и сервер закроются для установки, затем снова откроются. Ваши настройки сохранятся.</value>
+  </data>
+  <data name="All documents signed and saved" xml:space="preserve">
+    <value>Все документы подписаны и сохранены</value>
+  </data>
+  <data name="All selected files have already been signed" xml:space="preserve">
+    <value>Все выбранные файлы уже подписаны</value>
+  </data>
+  <data name="Allowed for signing" xml:space="preserve">
+    <value>Разрешено для подписания</value>
+  </data>
+  <data name="Allowed websites (exact HTTPS origins)" xml:space="preserve">
+    <value>Разрешённые сайты (точные HTTPS-источники)</value>
+  </data>
+  <data name="An absolute database path is required." xml:space="preserve">
+    <value>Требуется абсолютный путь к базе данных.</value>
+  </data>
+  <data name="Another MoldSign server uses the configured port. Stop it explicitly before enabling this server." xml:space="preserve">
+    <value>Другой сервер MoldSign использует настроенный порт. Остановите его явно, прежде чем включать этот сервер.</value>
+  </data>
+  <data name="App configuration" xml:space="preserve">
+    <value>Настройка приложения</value>
+  </data>
+  <data name="App directory" xml:space="preserve">
+    <value>Каталог приложения</value>
+  </data>
+  <data name="App theme saved" xml:space="preserve">
+    <value>Тема приложения сохранена</value>
+  </data>
+  <data name="App version" xml:space="preserve">
+    <value>Версия приложения</value>
+  </data>
+  <data name="App {0} · OS {1}" xml:space="preserve">
+    <value>Приложение {0} · ОС {1}</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Оформление</value>
+  </data>
+  <data name="Appearance profiles, images and placement" xml:space="preserve">
+    <value>Профили внешнего вида, изображения и размещение</value>
+  </data>
+  <data name="Approve and sign" xml:space="preserve">
+    <value>Подтвердить и подписать</value>
+  </data>
+  <data name="Approve this PDF locally and enter the token PIN when asked." xml:space="preserve">
+    <value>Подтвердите этот PDF локально и введите PIN токена по запросу.</value>
+  </data>
+  <data name="Approve this specific operation?" xml:space="preserve">
+    <value>Подтвердить именно эту операцию?</value>
+  </data>
+  <data name="Architecture" xml:space="preserve">
+    <value>Архитектура</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="BetterMoldSign {0} is available." xml:space="preserve">
+    <value>Доступен BetterMoldSign {0}.</value>
+  </data>
+  <data name="BetterMoldSign — approve signature" xml:space="preserve">
+    <value>BetterMoldSign — подтверждение подписи</value>
+  </data>
+  <data name="BetterMoldSign — change user PIN" xml:space="preserve">
+    <value>BetterMoldSign — смена PIN пользователя</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Рамка</value>
+  </data>
+  <data name="Bottom" xml:space="preserve">
+    <value>Внизу</value>
+  </data>
+  <data name="Box" xml:space="preserve">
+    <value>Рамка</value>
+  </data>
+  <data name="Browser integration" xml:space="preserve">
+    <value>Интеграция с браузером</value>
+  </data>
+  <data name="Build number" xml:space="preserve">
+    <value>Номер сборки</value>
+  </data>
+  <data name="Build, installation and local service information" xml:space="preserve">
+    <value>Сведения о сборке, установке и локальной службе</value>
+  </data>
+  <data name="Built-in Lorem Ipsum preview" xml:space="preserve">
+    <value>Встроенный предпросмотр Lorem Ipsum</value>
+  </data>
+  <data name="C_onfirm new PIN" xml:space="preserve">
+    <value>По_дтвердите новый PIN</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Card present; signing support unconfirmed" xml:space="preserve">
+    <value>Карта вставлена; поддержка подписания не подтверждена</value>
+  </data>
+  <data name="Certificate" xml:space="preserve">
+    <value>Сертификат</value>
+  </data>
+  <data name="Certificate ID: " xml:space="preserve">
+    <value>ID сертификата: </value>
+  </data>
+  <data name="Certificate SHA-256: " xml:space="preserve">
+    <value>SHA-256 сертификата: </value>
+  </data>
+  <data name="Certificate information" xml:space="preserve">
+    <value>Сведения о сертификате</value>
+  </data>
+  <data name="Certificate issuer" xml:space="preserve">
+    <value>Издатель сертификата</value>
+  </data>
+  <data name="Certificate preference saved." xml:space="preserve">
+    <value>Предпочтение сертификата сохранено.</value>
+  </data>
+  <data name="Certificate removed from Windows personal certificates." xml:space="preserve">
+    <value>Сертификат удалён из личных сертификатов Windows.</value>
+  </data>
+  <data name="Certificate selection requires the updated local signing window." xml:space="preserve">
+    <value>Для выбора сертификата требуется обновлённое окно локального подписания.</value>
+  </data>
+  <data name="Certificate trust, qualification and revocation were not evaluated." xml:space="preserve">
+    <value>Доверие, квалификация и отзыв сертификата не проверялись.</value>
+  </data>
+  <data name="Certificate use" xml:space="preserve">
+    <value>Использование сертификата</value>
+  </data>
+  <data name="Certificate: " xml:space="preserve">
+    <value>Сертификат: </value>
+  </data>
+  <data name="Certificates" xml:space="preserve">
+    <value>Сертификаты</value>
+  </data>
+  <data name="Chain requires attention" xml:space="preserve">
+    <value>Цепочка требует внимания</value>
+  </data>
+  <data name="Chain status: {0}" xml:space="preserve">
+    <value>Состояние цепочки: {0}</value>
+  </data>
+  <data name="Change PIN" xml:space="preserve">
+    <value>Сменить PIN</value>
+  </data>
+  <data name="Change the appearance for this signature only. Your saved default stays unchanged." xml:space="preserve">
+    <value>Измените внешний вид только для этой подписи. Сохранённый по умолчанию вариант останется без изменений.</value>
+  </data>
+  <data name="Change the status colors. The icon shape and the amber attention state stay the same." xml:space="preserve">
+    <value>Измените цвета состояний. Форма значка и жёлтое состояние внимания остаются без изменений.</value>
+  </data>
+  <data name="Change the token's user PIN in the local secure dialog." xml:space="preserve">
+    <value>Смените пользовательский PIN токена в локальном защищённом диалоге.</value>
+  </data>
+  <data name="Change the user PIN for the whole token containing this certificate?" xml:space="preserve">
+    <value>Изменить пользовательский PIN для всего токена, содержащего этот сертификат?</value>
+  </data>
+  <data name="Change token PIN…" xml:space="preserve">
+    <value>Сменить PIN токена…</value>
+  </data>
+  <data name="Changes save immediately. Turning off Use for signing hides and blocks the certificate in signing lists. It does not remove the certificate or its private key. Certificates from several providers share the same preference." xml:space="preserve">
+    <value>Изменения сохраняются немедленно. Отключение «Использовать для подписания» скрывает и блокирует сертификат в списках подписания. Это не удаляет сертификат и его закрытый ключ. Сертификаты от нескольких поставщиков используют одно общее предпочтение.</value>
+  </data>
+  <data name="Check for a newer version" xml:space="preserve">
+    <value>Проверить наличие новой версии</value>
+  </data>
+  <data name="Choose English, Romanian or Russian." xml:space="preserve">
+    <value>Выберите английский, румынский или русский.</value>
+  </data>
+  <data name="Choose PDF documents only." xml:space="preserve">
+    <value>Выбирайте только документы PDF.</value>
+  </data>
+  <data name="Choose PNG/JPEG…" xml:space="preserve">
+    <value>Выбрать PNG/JPEG…</value>
+  </data>
+  <data name="Choose a PNG/JPEG no larger than 2 MB." xml:space="preserve">
+    <value>Выберите PNG/JPEG размером не более 2 МБ.</value>
+  </data>
+  <data name="Choose a new filename to preserve original PDFs and earlier signed results." xml:space="preserve">
+    <value>Выберите новое имя файла, чтобы сохранить исходные PDF и ранее подписанные результаты.</value>
+  </data>
+  <data name="Choose a non-empty PDF no larger than 10 MiB." xml:space="preserve">
+    <value>Выберите непустой PDF размером не более 10 МиБ.</value>
+  </data>
+  <data name="Choose files…" xml:space="preserve">
+    <value>Выбрать файлы…</value>
+  </data>
+  <data name="Choose non-empty PDFs no larger than 10 MiB each." xml:space="preserve">
+    <value>Выберите непустые PDF размером не более 10 МиБ каждый.</value>
+  </data>
+  <data name="Choose or drop PDF files here" xml:space="preserve">
+    <value>Выберите или перетащите PDF-файлы сюда</value>
+  </data>
+  <data name="Choose preview document" xml:space="preserve">
+    <value>Выберите документ для предпросмотра</value>
+  </data>
+  <data name="Choose the appearance for the app. System follows Windows, including contrast settings." xml:space="preserve">
+    <value>Выберите оформление приложения. «Системная» тема следует настройкам Windows, включая контрастность.</value>
+  </data>
+  <data name="Choose the certificate that signs this document. Changing it clears any entered PIN." xml:space="preserve">
+    <value>Выберите сертификат, которым подписывается документ. Его смена очищает введённый PIN.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents at a time." xml:space="preserve">
+    <value>Выбирайте не более 100 PDF-документов за раз.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents." xml:space="preserve">
+    <value>Выберите не более 100 PDF-документов.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Close preview" xml:space="preserve">
+    <value>Закрыть предпросмотр</value>
+  </data>
+  <data name="Close preview (Esc)" xml:space="preserve">
+    <value>Закрыть предпросмотр (Esc)</value>
+  </data>
+  <data name="Colors for stopped, running and recognized token states" xml:space="preserve">
+    <value>Цвета для состояний «остановлено», «работает» и «токен распознан»</value>
+  </data>
+  <data name="Combined local PIN approval is unavailable." xml:space="preserve">
+    <value>Комбинированное локальное подтверждение PIN недоступно.</value>
+  </data>
+  <data name="Complete or cancel the pending signing approval before changing server state." xml:space="preserve">
+    <value>Завершите или отмените ожидающее подтверждение подписания, прежде чем менять состояние сервера.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Конфигурация</value>
+  </data>
+  <data name="Configuration database" xml:space="preserve">
+    <value>База данных конфигурации</value>
+  </data>
+  <data name="Configuration storage" xml:space="preserve">
+    <value>Хранилище конфигурации</value>
+  </data>
+  <data name="Copy diagnostics" xml:space="preserve">
+    <value>Копировать диагностику</value>
+  </data>
+  <data name="Could not start the separate signing server." xml:space="preserve">
+    <value>Не удалось запустить отдельный сервер подписания.</value>
+  </data>
+  <data name="Create and edit reusable signature appearances" xml:space="preserve">
+    <value>Создавайте и редактируйте переиспользуемые внешние виды подписи</value>
+  </data>
+  <data name="Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan." xml:space="preserve">
+    <value>Ctrl + колесо — масштаб. Перетаскивание с Ctrl + левой кнопкой или средней кнопкой панорамирует.</value>
+  </data>
+  <data name="Current request" xml:space="preserve">
+    <value>Текущий запрос</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Database schema" xml:space="preserve">
+    <value>Схема базы данных</value>
+  </data>
+  <data name="Database size" xml:space="preserve">
+    <value>Размер базы данных</value>
+  </data>
+  <data name="Date and time" xml:space="preserve">
+    <value>Дата и время</value>
+  </data>
+  <data name="Default for new signing requests" xml:space="preserve">
+    <value>По умолчанию для новых запросов подписания</value>
+  </data>
+  <data name="Default signature profile updated." xml:space="preserve">
+    <value>Профиль подписи по умолчанию обновлён.</value>
+  </data>
+  <data name="Delete profile" xml:space="preserve">
+    <value>Удалить профиль</value>
+  </data>
+  <data name="Delete profile…" xml:space="preserve">
+    <value>Удалить профиль…</value>
+  </data>
+  <data name="Delete signature profile?" xml:space="preserve">
+    <value>Удалить профиль подписи?</value>
+  </data>
+  <data name="Development / standalone copy" xml:space="preserve">
+    <value>Копия для разработки / автономная</value>
+  </data>
+  <data name="Diagnostics" xml:space="preserve">
+    <value>Диагностика</value>
+  </data>
+  <data name="Discard and exit" xml:space="preserve">
+    <value>Отменить и выйти</value>
+  </data>
+  <data name="Discard and remove" xml:space="preserve">
+    <value>Отменить и удалить</value>
+  </data>
+  <data name="Discard the unsaved signed PDF and exit?" xml:space="preserve">
+    <value>Отменить несохранённый подписанный PDF и выйти?</value>
+  </data>
+  <data name="Discard unsaved signed document?" xml:space="preserve">
+    <value>Отменить несохранённый подписанный документ?</value>
+  </data>
+  <data name="Discovery could not start." xml:space="preserve">
+    <value>Не удалось запустить обнаружение.</value>
+  </data>
+  <data name="Discovery returned no result." xml:space="preserve">
+    <value>Обнаружение не вернуло результат.</value>
+  </data>
+  <data name="Document SHA-256: " xml:space="preserve">
+    <value>SHA-256 документа: </value>
+  </data>
+  <data name="Document contains changes after signing" xml:space="preserve">
+    <value>Документ изменён после подписания</value>
+  </data>
+  <data name="Document could not be verified" xml:space="preserve">
+    <value>Не удалось проверить документ</value>
+  </data>
+  <data name="Document preview" xml:space="preserve">
+    <value>Предпросмотр документа</value>
+  </data>
+  <data name="Documents in signing order" xml:space="preserve">
+    <value>Документы в порядке подписания</value>
+  </data>
+  <data name="Download and install" xml:space="preserve">
+    <value>Скачать и установить</value>
+  </data>
+  <data name="Download the installer from GitHub to update this copy." xml:space="preserve">
+    <value>Скачайте установщик с GitHub, чтобы обновить эту копию.</value>
+  </data>
+  <data name="Downloading update" xml:space="preserve">
+    <value>Загрузка обновления</value>
+  </data>
+  <data name="Drag to set signature position" xml:space="preserve">
+    <value>Перетащите, чтобы задать положение подписи</value>
+  </data>
+  <data name="Draw a graphical stamp in the PDF. The cryptographic signature is always applied." xml:space="preserve">
+    <value>Рисует графическую печать в PDF. Криптографическая подпись применяется всегда.</value>
+  </data>
+  <data name="Draw a thin rectangle around this row, for example a boxed footer." xml:space="preserve">
+    <value>Рисует тонкий прямоугольник вокруг этой строки, например подпись в рамке.</value>
+  </data>
+  <data name="Draw the outer border around the complete graphical signature." xml:space="preserve">
+    <value>Рисует внешнюю рамку вокруг всей графической подписи.</value>
+  </data>
+  <data name="Drop PDF documents here" xml:space="preserve">
+    <value>Перетащите PDF-документы сюда</value>
+  </data>
+  <data name="Drop more PDF files here" xml:space="preserve">
+    <value>Перетащите сюда ещё PDF-файлы</value>
+  </data>
+  <data name="Enable server" xml:space="preserve">
+    <value>Включить сервер</value>
+  </data>
+  <data name="Enable the local server first." xml:space="preserve">
+    <value>Сначала включите локальный сервер.</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>Английский</value>
+  </data>
+  <data name="Enter the current PIN and the same new PIN twice." xml:space="preserve">
+    <value>Введите текущий PIN и одинаковый новый PIN дважды.</value>
+  </data>
+  <data name="Exit desktop (leave server running)" xml:space="preserve">
+    <value>Выйти из приложения (сервер продолжит работу)</value>
+  </data>
+  <data name="Expires {0}" xml:space="preserve">
+    <value>Истекает {0}</value>
+  </data>
+  <data name="Expires: " xml:space="preserve">
+    <value>Действует до: </value>
+  </data>
+  <data name="Expires: {0}" xml:space="preserve">
+    <value>Действует до: {0}</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Fit page" xml:space="preserve">
+    <value>По размеру страницы</value>
+  </data>
+  <data name="Fit whole page" xml:space="preserve">
+    <value>Вся страница</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Шрифт</value>
+  </data>
+  <data name="GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser." xml:space="preserve">
+    <value>Не удалось проверить релизы GitHub. Репозиторий может быть приватным или соединение недоступно. Можно открыть Releases в браузере.</value>
+  </data>
+  <data name="HTTP port" xml:space="preserve">
+    <value>Порт HTTP</value>
+  </data>
+  <data name="HTTPS port" xml:space="preserve">
+    <value>Порт HTTPS</value>
+  </data>
+  <data name="Height (mm)" xml:space="preserve">
+    <value>Высота (мм)</value>
+  </data>
+  <data name="Image position" xml:space="preserve">
+    <value>Положение изображения</value>
+  </data>
+  <data name="Images are stored inside this profile's database when you save. Removing or replacing an image updates that profile only." xml:space="preserve">
+    <value>Изображения сохраняются в базе данных профиля при сохранении. Удаление или замена изображения обновляет только этот профиль.</value>
+  </data>
+  <data name="Include signing time in the graphical stamp." xml:space="preserve">
+    <value>Включает время подписания в графическую печать.</value>
+  </data>
+  <data name="Include the name from the selected signing certificate." xml:space="preserve">
+    <value>Включает имя из выбранного сертификата подписания.</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="Installation" xml:space="preserve">
+    <value>Установка</value>
+  </data>
+  <data name="Installed / updated" xml:space="preserve">
+    <value>Установлено / обновлено</value>
+  </data>
+  <data name="Installed Windows fonts. The selected font must support PDF embedding; unsupported fonts are rejected. Availability can differ on another PC." xml:space="preserve">
+    <value>Установленные шрифты Windows. Выбранный шрифт должен поддерживать встраивание в PDF; неподдерживаемые шрифты отклоняются. Доступность может отличаться на другом ПК.</value>
+  </data>
+  <data name="Installed version" xml:space="preserve">
+    <value>Установленная версия</value>
+  </data>
+  <data name="Integrity only. Certificate trust and revocation are not evaluated; signing times are reported by the document." xml:space="preserve">
+    <value>Только целостность. Доверие к сертификату и отзыв не проверяются; время подписания берётся из документа.</value>
+  </data>
+  <data name="Integrity verification failed." xml:space="preserve">
+    <value>Проверка целостности не пройдена.</value>
+  </data>
+  <data name="Integrity verified." xml:space="preserve">
+    <value>Целостность подтверждена.</value>
+  </data>
+  <data name="Issued by " xml:space="preserve">
+    <value>Выдан </value>
+  </data>
+  <data name="Issuer DN: " xml:space="preserve">
+    <value>Издатель DN: </value>
+  </data>
+  <data name="Issuer unavailable" xml:space="preserve">
+    <value>Издатель недоступен</value>
+  </data>
+  <data name="Issuer: " xml:space="preserve">
+    <value>Издатель: </value>
+  </data>
+  <data name="Issuer: {0}" xml:space="preserve">
+    <value>Издатель: {0}</value>
+  </data>
+  <data name="Key / label" xml:space="preserve">
+    <value>Ключ / метка</value>
+  </data>
+  <data name="Key access: {0}" xml:space="preserve">
+    <value>Доступ к ключу: {0}</value>
+  </data>
+  <data name="LOCAL APPROVAL REQUIRED" xml:space="preserve">
+    <value>ТРЕБУЕТСЯ ЛОКАЛЬНОЕ ПОДТВЕРЖДЕНИЕ</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Language saved" xml:space="preserve">
+    <value>Язык сохранён</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Позже</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="Left (% of page width)" xml:space="preserve">
+    <value>Слева (% ширины страницы)</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Light, dark, or follow Windows" xml:space="preserve">
+    <value>Светлая, тёмная или как в Windows</value>
+  </data>
+  <data name="Loading PDF preview…" xml:space="preserve">
+    <value>Загрузка предпросмотра PDF…</value>
+  </data>
+  <data name="Local HTTPS certificate is trusted in this Windows account." xml:space="preserve">
+    <value>Локальному сертификату HTTPS доверяют в этой учётной записи Windows.</value>
+  </data>
+  <data name="Local PIN change approval is unavailable." xml:space="preserve">
+    <value>Локальное подтверждение смены PIN недоступно.</value>
+  </data>
+  <data name="Local application" xml:space="preserve">
+    <value>Локальное приложение</value>
+  </data>
+  <data name="Local signing approval is unavailable." xml:space="preserve">
+    <value>Локальное подтверждение подписания недоступно.</value>
+  </data>
+  <data name="MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations." xml:space="preserve">
+    <value>Аутентификация MPass требует сертификата RSA. Этот сертификат всё же можно использовать с поддерживаемыми операциями PDF.</value>
+  </data>
+  <data name="Maximum font size (pt)" xml:space="preserve">
+    <value>Максимальный размер шрифта (pt)</value>
+  </data>
+  <data name="Millimetres" xml:space="preserve">
+    <value>Миллиметры</value>
+  </data>
+  <data name="Module: " xml:space="preserve">
+    <value>Модуль: </value>
+  </data>
+  <data name="More options for " xml:space="preserve">
+    <value>Дополнительные действия для </value>
+  </data>
+  <data name="Name: {0}" xml:space="preserve">
+    <value>Имя: {0}</value>
+  </data>
+  <data name="Navigation: " xml:space="preserve">
+    <value>Навигация: </value>
+  </data>
+  <data name="New profile" xml:space="preserve">
+    <value>Новый профиль</value>
+  </data>
+  <data name="New signature profile" xml:space="preserve">
+    <value>Новый профиль подписи</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="Next page" xml:space="preserve">
+    <value>Следующая страница</value>
+  </data>
+  <data name="No Windows certificates match." xml:space="preserve">
+    <value>Нет подходящих сертификатов Windows.</value>
+  </data>
+  <data name="No direct token/card recognized" xml:space="preserve">
+    <value>Прямой токен/карта не распознаны</value>
+  </data>
+  <data name="No electronic signatures found" xml:space="preserve">
+    <value>Электронные подписи не найдены</value>
+  </data>
+  <data name="No embedded PDF signatures found." xml:space="preserve">
+    <value>Встроенные подписи PDF не найдены.</value>
+  </data>
+  <data name="No image" xml:space="preserve">
+    <value>Без изображения</value>
+  </data>
+  <data name="No token or card certificates match." xml:space="preserve">
+    <value>Нет подходящих сертификатов токена или карты.</value>
+  </data>
+  <data name="No update available" xml:space="preserve">
+    <value>Обновлений нет</value>
+  </data>
+  <data name="Not applicable to this copy" xml:space="preserve">
+    <value>Не применимо к этой копии</value>
+  </data>
+  <data name="Not evaluated" xml:space="preserve">
+    <value>Не проверялось</value>
+  </data>
+  <data name="Not provided" xml:space="preserve">
+    <value>Не указано</value>
+  </data>
+  <data name="Not registered" xml:space="preserve">
+    <value>Не зарегистрирован</value>
+  </data>
+  <data name="Not used for signing" xml:space="preserve">
+    <value>Не используется для подписания</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="Open GitHub Releases" xml:space="preserve">
+    <value>Открыть GitHub Releases</value>
+  </data>
+  <data name="Open a PDF first." xml:space="preserve">
+    <value>Сначала откройте PDF.</value>
+  </data>
+  <data name="Open a PDF to inspect its signatures." xml:space="preserve">
+    <value>Откройте PDF, чтобы просмотреть его подписи.</value>
+  </data>
+  <data name="Open release page" xml:space="preserve">
+    <value>Открыть страницу релиза</value>
+  </data>
+  <data name="Operation failed" xml:space="preserve">
+    <value>Не удалось выполнить операцию</value>
+  </data>
+  <data name="Optional middleware modules (one absolute path per line)" xml:space="preserve">
+    <value>Необязательные модули middleware (по одному абсолютному пути на строку)</value>
+  </data>
+  <data name="Organization" xml:space="preserve">
+    <value>Организация</value>
+  </data>
+  <data name="PDF document signing" xml:space="preserve">
+    <value>Подписание документа PDF</value>
+  </data>
+  <data name="PDF preview: " xml:space="preserve">
+    <value>Предпросмотр PDF: </value>
+  </data>
+  <data name="PIN change cancelled." xml:space="preserve">
+    <value>Смена PIN отменена.</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build" xml:space="preserve">
+    <value>Обслуживание PIN недоступно в этой сборке</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build. Independent signing remains available; PIN maintenance needs the optional vendor component." xml:space="preserve">
+    <value>Обслуживание PIN недоступно в этой сборке. Независимое подписание остаётся доступным; для обслуживания PIN требуется необязательный компонент поставщика.</value>
+  </data>
+  <data name="Page (-1 = last)" xml:space="preserve">
+    <value>Страница (-1 = последняя)</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Страница {0} из {1}</value>
+  </data>
+  <data name="Page —" xml:space="preserve">
+    <value>Страница —</value>
+  </data>
+  <data name="Per-user Windows Installer" xml:space="preserve">
+    <value>Windows Installer для пользователя</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Положение</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Предпросмотр</value>
+  </data>
+  <data name="Preview document" xml:space="preserve">
+    <value>Предпросмотр документа</value>
+  </data>
+  <data name="Preview zoom" xml:space="preserve">
+    <value>Масштаб предпросмотра</value>
+  </data>
+  <data name="Previewing the signed result — not saved yet" xml:space="preserve">
+    <value>Предпросмотр подписанного результата — ещё не сохранён</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Previous page" xml:space="preserve">
+    <value>Предыдущая страница</value>
+  </data>
+  <data name="Profile name" xml:space="preserve">
+    <value>Имя профиля</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>Профили</value>
+  </data>
+  <data name="Provider details" xml:space="preserve">
+    <value>Сведения о поставщике</value>
+  </data>
+  <data name="Provider discovery failed. Check installed middleware and process architecture." xml:space="preserve">
+    <value>Не удалось выполнить обнаружение поставщика. Проверьте установленный middleware и архитектуру процесса.</value>
+  </data>
+  <data name="RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy." xml:space="preserve">
+    <value>Подписание RSA и обязательный атрибут идентичности присутствуют. MPass независимо проверяет доверие к сертификату, личность и политику аутентификации.</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Ready to verify signatures or sign this PDF." xml:space="preserve">
+    <value>Готово к проверке подписей или подписанию этого PDF.</value>
+  </data>
+  <data name="Reason, Location, or blank" xml:space="preserve">
+    <value>Reason, Location или пусто</value>
+  </data>
+  <data name="Recognized for signing" xml:space="preserve">
+    <value>Распознан для подписания</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Refresh certificates" xml:space="preserve">
+    <value>Обновить сертификаты</value>
+  </data>
+  <data name="Refresh installed certificates" xml:space="preserve">
+    <value>Обновить установленные сертификаты</value>
+  </data>
+  <data name="Refresh the certificate list before changing this certificate." xml:space="preserve">
+    <value>Обновите список сертификатов, прежде чем изменять этот сертификат.</value>
+  </data>
+  <data name="Refresh to discover installed certificates." xml:space="preserve">
+    <value>Обновите, чтобы обнаружить установленные сертификаты.</value>
+  </data>
+  <data name="Remove document from list" xml:space="preserve">
+    <value>Убрать документ из списка</value>
+  </data>
+  <data name="Remove from Windows…" xml:space="preserve">
+    <value>Удалить из Windows…</value>
+  </data>
+  <data name="Remove profile image" xml:space="preserve">
+    <value>Удалить изображение профиля</value>
+  </data>
+  <data name="Remove text row" xml:space="preserve">
+    <value>Удалить текстовую строку</value>
+  </data>
+  <data name="Rendering PDF page…" xml:space="preserve">
+    <value>Отрисовка страницы PDF…</value>
+  </data>
+  <data name="Reported signing time" xml:space="preserve">
+    <value>Заявленное время подписания</value>
+  </data>
+  <data name="Requested by: " xml:space="preserve">
+    <value>Запрошено: </value>
+  </data>
+  <data name="Review PDF signature" xml:space="preserve">
+    <value>Проверка подписи PDF</value>
+  </data>
+  <data name="Review certificate" xml:space="preserve">
+    <value>Проверка сертификата</value>
+  </data>
+  <data name="Review signature request" xml:space="preserve">
+    <value>Проверка запроса подписи</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="Romanian" xml:space="preserve">
+    <value>Румынский</value>
+  </data>
+  <data name="Rows appear below the enabled name, date and issuer lines, sorted by position. Leave the key blank for plain text, such as a footer. Blank values are omitted." xml:space="preserve">
+    <value>Строки располагаются под включёнными строками имени, даты и издателя, отсортированные по позиции. Оставьте ключ пустым для обычного текста, например нижнего колонтитула. Пустые значения пропускаются.</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Работает</value>
+  </data>
+  <data name="Runtime" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="Sample certificate authority" xml:space="preserve">
+    <value>Пример центра сертификации</value>
+  </data>
+  <data name="Sample signer" xml:space="preserve">
+    <value>Пример подписанта</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Save or discard the pending signed PDF first." xml:space="preserve">
+    <value>Сначала сохраните или отмените ожидающий подписанный PDF.</value>
+  </data>
+  <data name="Save or discard the pending signed result before loading another file." xml:space="preserve">
+    <value>Сохраните или отмените ожидающий подписанный результат, прежде чем загружать другой файл.</value>
+  </data>
+  <data name="Save or discard the pending signed result first." xml:space="preserve">
+    <value>Сначала сохраните или отмените ожидающий подписанный результат.</value>
+  </data>
+  <data name="Save or explicitly discard the signed result before removing this file." xml:space="preserve">
+    <value>Сохраните или явно отмените подписанный результат, прежде чем убрать этот файл.</value>
+  </data>
+  <data name="Save profile" xml:space="preserve">
+    <value>Сохранить профиль</value>
+  </data>
+  <data name="Save server settings" xml:space="preserve">
+    <value>Сохранить настройки сервера</value>
+  </data>
+  <data name="Save signed document" xml:space="preserve">
+    <value>Сохранить подписанный документ</value>
+  </data>
+  <data name="Save the profile before making it the default." xml:space="preserve">
+    <value>Сохраните профиль, прежде чем сделать его по умолчанию.</value>
+  </data>
+  <data name="Save the signed PDF before installing the update." xml:space="preserve">
+    <value>Сохраните подписанный PDF, прежде чем устанавливать обновление.</value>
+  </data>
+  <data name="Save the signed document before installing an update." xml:space="preserve">
+    <value>Сохраните подписанный документ, прежде чем устанавливать обновление.</value>
+  </data>
+  <data name="Save tray colors" xml:space="preserve">
+    <value>Сохранить цвета области уведомлений</value>
+  </data>
+  <data name="Save your document first" xml:space="preserve">
+    <value>Сначала сохраните документ</value>
+  </data>
+  <data name="Saved profile image" xml:space="preserve">
+    <value>Сохранённое изображение профиля</value>
+  </data>
+  <data name="Saved signature appearance" xml:space="preserve">
+    <value>Сохранённый внешний вид подписи</value>
+  </data>
+  <data name="Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms." xml:space="preserve">
+    <value>Прокручивайте для вертикального перемещения. Удерживайте Ctrl и перетаскивайте левой кнопкой мыши или перетаскивайте средней кнопкой для панорамирования. Ctrl + колесо или щипок изменяют масштаб.</value>
+  </data>
+  <data name="Search certificates by name, issuer, SHA-1 or SHA-256" xml:space="preserve">
+    <value>Поиск сертификатов по имени, издателю, SHA-1 или SHA-256</value>
+  </data>
+  <data name="Search name, issuer or fingerprint" xml:space="preserve">
+    <value>Поиск по имени, издателю или отпечатку</value>
+  </data>
+  <data name="Select a signing certificate." xml:space="preserve">
+    <value>Выберите сертификат подписания.</value>
+  </data>
+  <data name="Select an enabled signing certificate." xml:space="preserve">
+    <value>Выберите включённый сертификат подписания.</value>
+  </data>
+  <data name="Self-issued" xml:space="preserve">
+    <value>Самовыпущенный</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="Server endpoint" xml:space="preserve">
+    <value>Адрес сервера</value>
+  </data>
+  <data name="Server running" xml:space="preserve">
+    <value>Сервер работает</value>
+  </data>
+  <data name="Server settings saved" xml:space="preserve">
+    <value>Настройки сервера сохранены</value>
+  </data>
+  <data name="Server settings saved; server running" xml:space="preserve">
+    <value>Настройки сервера сохранены; сервер работает</value>
+  </data>
+  <data name="Server shutdown is still pending. Complete any local approval first." xml:space="preserve">
+    <value>Остановка сервера ещё не завершена. Сначала завершите любое локальное подтверждение.</value>
+  </data>
+  <data name="Server startup did not become reachable. Check the localhost certificate and ports." xml:space="preserve">
+    <value>Запущенный сервер не стал доступен. Проверьте сертификат localhost и порты.</value>
+  </data>
+  <data name="Server stopped" xml:space="preserve">
+    <value>Сервер остановлен</value>
+  </data>
+  <data name="Settings and all signature profiles share one database:&#10;" xml:space="preserve">
+    <value>Настройки и все профили подписи используют одну базу данных:&#xA;</value>
+  </data>
+  <data name="Show BetterMoldSign" xml:space="preserve">
+    <value>Показать BetterMoldSign</value>
+  </data>
+  <data name="Show visible signature appearance" xml:space="preserve">
+    <value>Показывать видимый внешний вид подписи</value>
+  </data>
+  <data name="Sign &amp; verify" xml:space="preserve">
+    <value>Подпись и проверка</value>
+  </data>
+  <data name="Sign documents" xml:space="preserve">
+    <value>Подписание документов</value>
+  </data>
+  <data name="Sign the document first." xml:space="preserve">
+    <value>Сначала подпишите документ.</value>
+  </data>
+  <data name="Signature _profile" xml:space="preserve">
+    <value>_Профиль подписи</value>
+  </data>
+  <data name="Signature appearance profile" xml:space="preserve">
+    <value>Профиль внешнего вида подписи</value>
+  </data>
+  <data name="Signature completed. Choose where to save the signed PDF." xml:space="preserve">
+    <value>Подписание завершено. Выберите, куда сохранить подписанный PDF.</value>
+  </data>
+  <data name="Signature integrity" xml:space="preserve">
+    <value>Целостность подписи</value>
+  </data>
+  <data name="Signature integrity verification failed" xml:space="preserve">
+    <value>Проверка целостности подписи не пройдена</value>
+  </data>
+  <data name="Signature profile deleted" xml:space="preserve">
+    <value>Профиль подписи удалён</value>
+  </data>
+  <data name="Signature profile saved." xml:space="preserve">
+    <value>Профиль подписи сохранён.</value>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>Подписи</value>
+  </data>
+  <data name="Signed PDF" xml:space="preserve">
+    <value>Подписанный PDF</value>
+  </data>
+  <data name="Signed PDF saved: " xml:space="preserve">
+    <value>Подписанный PDF сохранён: </value>
+  </data>
+  <data name="Signed and saved" xml:space="preserve">
+    <value>Подписано и сохранено</value>
+  </data>
+  <data name="Signed result saved. You can continue with the remaining files." xml:space="preserve">
+    <value>Подписанный результат сохранён. Можно продолжить с оставшимися файлами.</value>
+  </data>
+  <data name="Signed — choose a destination" xml:space="preserve">
+    <value>Подписано — выберите назначение</value>
+  </data>
+  <data name="Signer" xml:space="preserve">
+    <value>Подписант</value>
+  </data>
+  <data name="Signer name" xml:space="preserve">
+    <value>Имя подписанта</value>
+  </data>
+  <data name="Signing _certificate" xml:space="preserve">
+    <value>_Сертификат подписания</value>
+  </data>
+  <data name="Signing certificate" xml:space="preserve">
+    <value>Сертификат подписания</value>
+  </data>
+  <data name="Signing certificate preferences saved" xml:space="preserve">
+    <value>Предпочтения сертификатов подписания сохранены</value>
+  </data>
+  <data name="Signing consent" xml:space="preserve">
+    <value>Согласие на подписание</value>
+  </data>
+  <data name="Signing paused. Save or discard the signed result; later files were not submitted." xml:space="preserve">
+    <value>Подписание приостановлено. Сохраните или отмените подписанный результат; последующие файлы не отправлены.</value>
+  </data>
+  <data name="Signing permissions and token maintenance" xml:space="preserve">
+    <value>Права подписания и обслуживание токена</value>
+  </data>
+  <data name="Signing providers" xml:space="preserve">
+    <value>Поставщики подписания</value>
+  </data>
+  <data name="Signing stopped at {0}. Later files were not submitted." xml:space="preserve">
+    <value>Подписание остановлено на {0}. Последующие файлы не отправлены.</value>
+  </data>
+  <data name="Signing {0} of {1}: {2}" xml:space="preserve">
+    <value>Подписание {0} из {1}: {2}</value>
+  </data>
+  <data name="Signing…" xml:space="preserve">
+    <value>Подписание…</value>
+  </data>
+  <data name="Size and position" xml:space="preserve">
+    <value>Размер и положение</value>
+  </data>
+  <data name="Size: " xml:space="preserve">
+    <value>Размер: </value>
+  </data>
+  <data name="Source revision" xml:space="preserve">
+    <value>Ревизия исходного кода</value>
+  </data>
+  <data name="Sources: {0}" xml:space="preserve">
+    <value>Источники: {0}</value>
+  </data>
+  <data name="Stamp border" xml:space="preserve">
+    <value>Рамка печати</value>
+  </data>
+  <data name="Start server" xml:space="preserve">
+    <value>Запустить сервер</value>
+  </data>
+  <data name="Start server when this app opens" xml:space="preserve">
+    <value>Запускать сервер при открытии приложения</value>
+  </data>
+  <data name="Stop server" xml:space="preserve">
+    <value>Остановить сервер</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Остановлено</value>
+  </data>
+  <data name="Stopped / unreachable" xml:space="preserve">
+    <value>Остановлен / недоступен</value>
+  </data>
+  <data name="Subject: " xml:space="preserve">
+    <value>Субъект: </value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Системная</value>
+  </data>
+  <data name="TLS certificate PFX" xml:space="preserve">
+    <value>Сертификат TLS PFX</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="Text and border" xml:space="preserve">
+    <value>Текст и рамка</value>
+  </data>
+  <data name="The PDF preview could not be loaded: {0}" xml:space="preserve">
+    <value>Не удалось загрузить предпросмотр PDF: {0}</value>
+  </data>
+  <data name="The application language must be en, ro, or ru." xml:space="preserve">
+    <value>Язык приложения должен быть en, ro или ru.</value>
+  </data>
+  <data name="The certificate was removed from Windows, but its saved preference could not be removed. Check database access and refresh the certificate list." xml:space="preserve">
+    <value>Сертификат удалён из Windows, но сохранённое предпочтение удалить не удалось. Проверьте доступ к базе данных и обновите список сертификатов.</value>
+  </data>
+  <data name="The document preview could not be loaded: {0}" xml:space="preserve">
+    <value>Не удалось загрузить предпросмотр документа: {0}</value>
+  </data>
+  <data name="The installed font list could not be loaded. The current profile font is retained." xml:space="preserve">
+    <value>Не удалось загрузить список установленных шрифтов. Текущий шрифт профиля сохранён.</value>
+  </data>
+  <data name="The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases." xml:space="preserve">
+    <value>Не удалось подготовить установщик или обновление. Установленная версия остаётся доступной. Повторите позже или используйте GitHub Releases.</value>
+  </data>
+  <data name="The language could not be saved: {0}" xml:space="preserve">
+    <value>Не удалось сохранить язык: {0}</value>
+  </data>
+  <data name="The local server is unreachable." xml:space="preserve">
+    <value>Локальный сервер недоступен.</value>
+  </data>
+  <data name="The selected file is not a PDF." xml:space="preserve">
+    <value>Выбранный файл не является PDF.</value>
+  </data>
+  <data name="The selected file is not a PDF: " xml:space="preserve">
+    <value>Выбранный файл не является PDF: </value>
+  </data>
+  <data name="The separate signing server was not found. Build or publish both apps." xml:space="preserve">
+    <value>Отдельный сервер подписания не найден. Соберите или опубликуйте оба приложения.</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry.&#10;&#10;" xml:space="preserve">
+    <value>Не удалось безопасно закрыть сервер. Завершите или отмените любую операцию подписания или PIN, затем повторите попытку.&#xA;&#xA;</value>
+  </data>
+  <data name="The server did not return a signing session." xml:space="preserve">
+    <value>Сервер не вернул сессию подписания.</value>
+  </data>
+  <data name="The server returned an unexpected result location." xml:space="preserve">
+    <value>Сервер вернул неожиданное расположение результата.</value>
+  </data>
+  <data name="The signed result has not been saved. Choose Cancel to save it first." xml:space="preserve">
+    <value>Подписанный результат не сохранён. Нажмите «Отмена», чтобы сначала сохранить его.</value>
+  </data>
+  <data name="The signing server exited with code {0}. Check saved ports and TLS settings." xml:space="preserve">
+    <value>Сервер подписания завершился с кодом {0}. Проверьте сохранённые порты и настройки TLS.</value>
+  </data>
+  <data name="The stamp is visual. PDF signature validity is checked cryptographically." xml:space="preserve">
+    <value>Печать — визуальная. Действительность подписи PDF проверяется криптографически.</value>
+  </data>
+  <data name="The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations." xml:space="preserve">
+    <value>Отсутствует идентичность SERIALNUMBER субъекта, требуемая MPass. Этот сертификат остаётся доступным для других операций подписания.</value>
+  </data>
+  <data name="The theme could not be saved: " xml:space="preserve">
+    <value>Не удалось сохранить тему: </value>
+  </data>
+  <data name="The updater component is missing." xml:space="preserve">
+    <value>Компонент обновления отсутствует.</value>
+  </data>
+  <data name="The updater did not start." xml:space="preserve">
+    <value>Программа обновления не запустилась.</value>
+  </data>
+  <data name="The updater path is invalid." xml:space="preserve">
+    <value>Путь программы обновления недействителен.</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="This file has no pending signed result." xml:space="preserve">
+    <value>У этого файла нет ожидающего подписанного результата.</value>
+  </data>
+  <data name="This operation has no further PIN authorization." xml:space="preserve">
+    <value>Для этой операции нет дальнейшей авторизации PIN.</value>
+  </data>
+  <data name="This page could not be rendered: {0}" xml:space="preserve">
+    <value>Не удалось отрисовать эту страницу: {0}</value>
+  </data>
+  <data name="This signature profile could not be used. Check its appearance settings and image in App configuration." xml:space="preserve">
+    <value>Этот профиль подписи не удалось использовать. Проверьте его настройки внешнего вида и изображение в настройках приложения.</value>
+  </data>
+  <data name="Timestamp service URL" xml:space="preserve">
+    <value>URL-адрес службы штампов времени</value>
+  </data>
+  <data name="Token / card" xml:space="preserve">
+    <value>Токен / карта</value>
+  </data>
+  <data name="Token PIN changed." xml:space="preserve">
+    <value>PIN токена изменён.</value>
+  </data>
+  <data name="Token PIN maintenance…" xml:space="preserve">
+    <value>Обслуживание PIN токена…</value>
+  </data>
+  <data name="Token recognized" xml:space="preserve">
+    <value>Токен распознан</value>
+  </data>
+  <data name="Tokens and connected cards" xml:space="preserve">
+    <value>Токены и подключённые карты</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>Вверху</value>
+  </data>
+  <data name="Top (% of page height)" xml:space="preserve">
+    <value>Сверху (% высоты страницы)</value>
+  </data>
+  <data name="Tray colors saved" xml:space="preserve">
+    <value>Цвета области уведомлений сохранены</value>
+  </data>
+  <data name="Tray icon" xml:space="preserve">
+    <value>Значок в области уведомлений</value>
+  </data>
+  <data name="Trust this localhost certificate?" xml:space="preserve">
+    <value>Доверять этому сертификату localhost?</value>
+  </data>
+  <data name="USB token" xml:space="preserve">
+    <value>USB-токен</value>
+  </data>
+  <data name="USB token / card" xml:space="preserve">
+    <value>USB-токен / карта</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Недоступно</value>
+  </data>
+  <data name="Unavailable in the Windows Installer record" xml:space="preserve">
+    <value>Недоступно в записи Windows Installer</value>
+  </data>
+  <data name="Unavailable in this build" xml:space="preserve">
+    <value>Недоступно в этой сборке</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="Update available" xml:space="preserve">
+    <value>Доступно обновление</value>
+  </data>
+  <data name="Update not installed" xml:space="preserve">
+    <value>Обновление не установлено</value>
+  </data>
+  <data name="Update postponed" xml:space="preserve">
+    <value>Обновление отложено</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Обновления</value>
+  </data>
+  <data name="Updates unavailable" xml:space="preserve">
+    <value>Обновления недоступны</value>
+  </data>
+  <data name="Use as default" xml:space="preserve">
+    <value>Использовать по умолчанию</value>
+  </data>
+  <data name="Use for signing" xml:space="preserve">
+    <value>Использовать для подписания</value>
+  </data>
+  <data name="Use for signing: {0}" xml:space="preserve">
+    <value>Использовать для подписания: {0}</value>
+  </data>
+  <data name="Use the saved profile for new requests. Unsaved edits are not applied." xml:space="preserve">
+    <value>Использует сохранённый профиль для новых запросов. Несохранённые правки не применяются.</value>
+  </data>
+  <data name="Use this page for the signature" xml:space="preserve">
+    <value>Использовать эту страницу для подписи</value>
+  </data>
+  <data name="Valid from: {0}" xml:space="preserve">
+    <value>Действует с: {0}</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="Verification complete" xml:space="preserve">
+    <value>Проверка завершена</value>
+  </data>
+  <data name="Verification details" xml:space="preserve">
+    <value>Сведения проверки</value>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>Проверено</value>
+  </data>
+  <data name="Verify documents" xml:space="preserve">
+    <value>Проверка документов</value>
+  </data>
+  <data name="Verifying " xml:space="preserve">
+    <value>Проверка: </value>
+  </data>
+  <data name="Verifying…" xml:space="preserve">
+    <value>Проверка…</value>
+  </data>
+  <data name="Visible signature" xml:space="preserve">
+    <value>Видимая подпись</value>
+  </data>
+  <data name="Waiting for local approval" xml:space="preserve">
+    <value>Ожидание локального подтверждения</value>
+  </data>
+  <data name="Width (mm)" xml:space="preserve">
+    <value>Ширина (мм)</value>
+  </data>
+  <data name="Width and height are physical millimetres. Left and top are distances from the page edges as percentages. Text shrinks only when needed to fit the stamp. Legacy percentage-sized profiles keep their existing behavior until you edit their size." xml:space="preserve">
+    <value>Ширина и высота — физические миллиметры. Слева и сверху — расстояния от краёв страницы в процентах. Текст уменьшается только при необходимости уместиться в печать. Устаревшие профили с процентными размерами сохраняют текущее поведение, пока вы не измените их размер.</value>
+  </data>
+  <data name="Windows CSP/CNG certificates and supported STISC USB tokens are discovered automatically. Add a provider-installed PKCS#11 module only if its certificate is unavailable through Windows or the independent provider." xml:space="preserve">
+    <value>Сертификаты Windows CSP/CNG и поддерживаемые USB-токены STISC обнаруживаются автоматически. Добавляйте установленный поставщиком модуль PKCS#11, только если его сертификат недоступен через Windows или независимого поставщика.</value>
+  </data>
+  <data name="Windows certificates" xml:space="preserve">
+    <value>Сертификаты Windows</value>
+  </data>
+  <data name="Windows chain trusted" xml:space="preserve">
+    <value>Цепочка Windows доверена</value>
+  </data>
+  <data name="Windows trust is required for MSign. Review the localhost certificate below." xml:space="preserve">
+    <value>Для MSign требуется доверие Windows. Проверьте сертификат localhost ниже.</value>
+  </data>
+  <data name="You are running BetterMoldSign {0}. No newer stable release is available." xml:space="preserve">
+    <value>У вас BetterMoldSign {0}. Более новой стабильной версии нет.</value>
+  </data>
+  <data name="Your USB token is available for signing. Changing its PIN currently requires the optional ePass PIN maintenance component, which is not included in the GitHub installer. Use a build that includes PIN maintenance, or your token provider's PIN tool. No PIN change was attempted." xml:space="preserve">
+    <value>USB-токен доступен для подписания. Смена его PIN сейчас требует необязательного компонента обслуживания PIN ePass, который не входит в установщик GitHub. Используйте сборку с обслуживанием PIN или инструмент PIN поставщика токена. Смена PIN не выполнялась.</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="_Current PIN" xml:space="preserve">
+    <value>_Текущий PIN</value>
+  </data>
+  <data name="_New PIN" xml:space="preserve">
+    <value>_Новый PIN</value>
+  </data>
+  <data name="_Token PIN" xml:space="preserve">
+    <value>_PIN токена</value>
+  </data>
+  <data name="check provider / connection errors" xml:space="preserve">
+    <value>проверьте поставщика / ошибки подключения</value>
+  </data>
+  <data name="invalid" xml:space="preserve">
+    <value>не подтверждена</value>
+  </data>
+  <data name="present" xml:space="preserve">
+    <value>есть</value>
+  </data>
+  <data name="requests" xml:space="preserve">
+    <value>запрашивает</value>
+  </data>
+  <data name="required" xml:space="preserve">
+    <value>требуется</value>
+  </data>
+  <data name="running; USB token/card recognized" xml:space="preserve">
+    <value>работает; токен/карта USB распознаны</value>
+  </data>
+  <data name="running; no direct token recognized" xml:space="preserve">
+    <value>работает; прямой токен не распознан</value>
+  </data>
+  <data name="unconfirmed" xml:space="preserve">
+    <value>не подтверждено</value>
+  </data>
+  <data name="valid" xml:space="preserve">
+    <value>подтверждена</value>
+  </data>
+  <data name="{0} (Windows Installer record)" xml:space="preserve">
+    <value>{0} (запись Windows Installer)</value>
+  </data>
+  <data name="{0} certificates found" xml:space="preserve">
+    <value>Найдено сертификатов: {0}</value>
+  </data>
+  <data name="{0} discovered · {1} eligible and enabled" xml:space="preserve">
+    <value>обнаружено: {0} · подходящих и включённых: {1}</value>
+  </data>
+  <data name="{0} document(s) selected" xml:space="preserve">
+    <value>Выбрано документов: {0}</value>
+  </data>
+  <data name="{0} document(s) · Drag files to change the signing order." xml:space="preserve">
+    <value>{0} документ(ов) · Перетащите файлы, чтобы изменить порядок подписания.</value>
+  </data>
+  <data name="{0} electronic signature(s) — integrity verified" xml:space="preserve">
+    <value>{0} электронных подписей — целостность подтверждена</value>
+  </data>
+  <data name="{0} smart-card readers; {1} cards present. Presence does not establish signing support." xml:space="preserve">
+    <value>Считывателей смарт-карт: {0}; вставлено карт: {1}. Наличие карты не означает поддержку подписания.</value>
+  </data>
+  <data name="{0} tray icon preview" xml:space="preserve">
+    <value>предпросмотр значка в области уведомлений {0}</value>
+  </data>
+  <data name="{0} · effective {1}" xml:space="preserve">
+    <value>{0} · фактически {1}</value>
+  </data>
+  <data name="{0} • {1} middleware modules • {2} public certificates" xml:space="preserve">
+    <value>{0} • модулей middleware: {1} • публичных сертификатов: {2}</value>
+  </data>
+  <data name="{0} • {1} • integrity {2}" xml:space="preserve">
+    <value>{0} • {1} • целостность {2}</value>
+  </data>
+  <data name="Generated locally by BetterMoldSign for localhost.cts.md.&#10;Source: {0}&#10;Expires: {1:u}&#10;Destination: CurrentUser / Root&#10;&#10;SHA-256: {2}&#10;&#10;Approve only this exact public certificate." xml:space="preserve">
+    <value>Сгенерировано локально BetterMoldSign для localhost.cts.md.&#xA;Источник: {0}&#xA;Действует до: {1:u}&#xA;Назначение: CurrentUser / Root&#xA;&#xA;SHA-256: {2}&#xA;&#xA;Подтверждайте только этот точный публичный сертификат.</value>
+  </data>
+  <data name="BetterMoldSign" xml:space="preserve">
+    <value>BetterMoldSign</value>
+  </data>
+  <data name="BetterMoldSign — " xml:space="preserve">
+    <value>BetterMoldSign — </value>
+  </data>
+  <data name="Windows CSP / CNG" xml:space="preserve">
+    <value>Windows CSP / CNG</value>
+  </data>
+  <data name="PAdES-T" xml:space="preserve">
+    <value>PAdES-T</value>
+  </data>
+  <data name="Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Binary" xml:space="preserve">
+    <value>Двоичные данные</value>
+  </data>
+  <data name="PDF · {0}" xml:space="preserve">
+    <value>PDF · {0}</value>
+  </data>
+  <data name="Embedded" xml:space="preserve">
+    <value>Встроенная</value>
+  </data>
+  <data name="SHA-256: " xml:space="preserve">
+    <value>SHA-256: </value>
+  </data>
+  <data name="SHA-1: " xml:space="preserve">
+    <value>SHA-1: </value>
+  </data>
+  <data name="Verifying {0}" xml:space="preserve">
+    <value>Проверка {0}</value>
+  </data>
+  <data name="Document preview details" xml:space="preserve">
+    <value>Сведения в предпросмотре документа</value>
+  </data>
+  <data name="Top fading header" xml:space="preserve">
+    <value>Верхняя панель с градиентом</value>
+  </data>
+  <data name="Compact side panel" xml:space="preserve">
+    <value>Компактная боковая панель</value>
+  </data>
+  <data name="Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them." xml:space="preserve">
+    <value>Сведения скрываются при перемещении документа, масштабировании и смене страницы. Чтобы показать их, наведите указатель на верхний край или нажмите кнопку информации.</value>
+  </data>
+  <data name="The preview layout could not be saved: {0}" xml:space="preserve">
+    <value>Не удалось сохранить вид предпросмотра: {0}</value>
+  </data>
+  <data name="Show or hide file details" xml:space="preserve">
+    <value>Показать или скрыть сведения о файле</value>
+  </data>
+  <data name="Show or hide file details (I)" xml:space="preserve">
+    <value>Показать или скрыть сведения о файле (I)</value>
+  </data>
+  <data name="Local signing server" xml:space="preserve">
+    <value>Локальный сервер подписания</value>
+  </data>
+  <data name="PDF · up to 10 MiB per document" xml:space="preserve">
+    <value>PDF · до 10 МиБ на документ</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry." xml:space="preserve">
+    <value>Не удалось безопасно остановить сервер. Завершите или отмените подписание либо операцию с PIN-кодом, затем повторите попытку.</value>
+  </data>
+  <data name="Trust reviewed certificate" xml:space="preserve">
+    <value>Доверять проверенному сертификату</value>
+  </data>
+</root>

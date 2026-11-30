@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="   Expires: " xml:space="preserve">
+    <value>   Expires: </value>
+  </data>
+  <data name=" bytes" xml:space="preserve">
+    <value> bytes</value>
+  </data>
+  <data name=" of {0}" xml:space="preserve">
+    <value> of {0}</value>
+  </data>
+  <data name=" · {0} Windows · {1} token/card" xml:space="preserve">
+    <value> · {0} Windows · {1} token/card</value>
+  </data>
+  <data name="A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp." xml:space="preserve">
+    <value>A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp.</value>
+  </data>
+  <data name="Add files…" xml:space="preserve">
+    <value>Add files…</value>
+  </data>
+  <data name="Add text row" xml:space="preserve">
+    <value>Add text row</value>
+  </data>
+  <data name="Additional text rows" xml:space="preserve">
+    <value>Additional text rows</value>
+  </data>
+  <data name="Advanced settings" xml:space="preserve">
+    <value>Advanced settings</value>
+  </data>
+  <data name="After download, the app and server will close for installation, then reopen. Your settings stay in place." xml:space="preserve">
+    <value>After download, the app and server will close for installation, then reopen. Your settings stay in place.</value>
+  </data>
+  <data name="All documents signed and saved" xml:space="preserve">
+    <value>All documents signed and saved</value>
+  </data>
+  <data name="All selected files have already been signed" xml:space="preserve">
+    <value>All selected files have already been signed</value>
+  </data>
+  <data name="Allowed for signing" xml:space="preserve">
+    <value>Allowed for signing</value>
+  </data>
+  <data name="Allowed websites (exact HTTPS origins)" xml:space="preserve">
+    <value>Allowed websites (exact HTTPS origins)</value>
+  </data>
+  <data name="An absolute database path is required." xml:space="preserve">
+    <value>An absolute database path is required.</value>
+  </data>
+  <data name="Another MoldSign server uses the configured port. Stop it explicitly before enabling this server." xml:space="preserve">
+    <value>Another MoldSign server uses the configured port. Stop it explicitly before enabling this server.</value>
+  </data>
+  <data name="App configuration" xml:space="preserve">
+    <value>App configuration</value>
+  </data>
+  <data name="App directory" xml:space="preserve">
+    <value>App directory</value>
+  </data>
+  <data name="App theme saved" xml:space="preserve">
+    <value>App theme saved</value>
+  </data>
+  <data name="App version" xml:space="preserve">
+    <value>App version</value>
+  </data>
+  <data name="App {0} · OS {1}" xml:space="preserve">
+    <value>App {0} · OS {1}</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Appearance profiles, images and placement" xml:space="preserve">
+    <value>Appearance profiles, images and placement</value>
+  </data>
+  <data name="Approve and sign" xml:space="preserve">
+    <value>Approve and sign</value>
+  </data>
+  <data name="Approve this PDF locally and enter the token PIN when asked." xml:space="preserve">
+    <value>Approve this PDF locally and enter the token PIN when asked.</value>
+  </data>
+  <data name="Approve this specific operation?" xml:space="preserve">
+    <value>Approve this specific operation?</value>
+  </data>
+  <data name="Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="BetterMoldSign" xml:space="preserve">
+    <value>BetterMoldSign</value>
+  </data>
+  <data name="BetterMoldSign {0} is available." xml:space="preserve">
+    <value>BetterMoldSign {0} is available.</value>
+  </data>
+  <data name="BetterMoldSign — " xml:space="preserve">
+    <value>BetterMoldSign — </value>
+  </data>
+  <data name="BetterMoldSign — approve signature" xml:space="preserve">
+    <value>BetterMoldSign — approve signature</value>
+  </data>
+  <data name="BetterMoldSign — change user PIN" xml:space="preserve">
+    <value>BetterMoldSign — change user PIN</value>
+  </data>
+  <data name="Binary" xml:space="preserve">
+    <value>Binary</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="Bottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Box" xml:space="preserve">
+    <value>Box</value>
+  </data>
+  <data name="Browser integration" xml:space="preserve">
+    <value>Browser integration</value>
+  </data>
+  <data name="Build number" xml:space="preserve">
+    <value>Build number</value>
+  </data>
+  <data name="Build, installation and local service information" xml:space="preserve">
+    <value>Build, installation and local service information</value>
+  </data>
+  <data name="Built-in Lorem Ipsum preview" xml:space="preserve">
+    <value>Built-in Lorem Ipsum preview</value>
+  </data>
+  <data name="C_onfirm new PIN" xml:space="preserve">
+    <value>C_onfirm new PIN</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Card present; signing support unconfirmed" xml:space="preserve">
+    <value>Card present; signing support unconfirmed</value>
+  </data>
+  <data name="Certificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Certificate ID: " xml:space="preserve">
+    <value>Certificate ID: </value>
+  </data>
+  <data name="Certificate SHA-256: " xml:space="preserve">
+    <value>Certificate SHA-256: </value>
+  </data>
+  <data name="Certificate information" xml:space="preserve">
+    <value>Certificate information</value>
+  </data>
+  <data name="Certificate issuer" xml:space="preserve">
+    <value>Certificate issuer</value>
+  </data>
+  <data name="Certificate preference saved." xml:space="preserve">
+    <value>Certificate preference saved.</value>
+  </data>
+  <data name="Certificate removed from Windows personal certificates." xml:space="preserve">
+    <value>Certificate removed from Windows personal certificates.</value>
+  </data>
+  <data name="Certificate selection requires the updated local signing window." xml:space="preserve">
+    <value>Certificate selection requires the updated local signing window.</value>
+  </data>
+  <data name="Certificate trust, qualification and revocation were not evaluated." xml:space="preserve">
+    <value>Certificate trust, qualification and revocation were not evaluated.</value>
+  </data>
+  <data name="Certificate use" xml:space="preserve">
+    <value>Certificate use</value>
+  </data>
+  <data name="Certificate: " xml:space="preserve">
+    <value>Certificate: </value>
+  </data>
+  <data name="Certificates" xml:space="preserve">
+    <value>Certificates</value>
+  </data>
+  <data name="Chain requires attention" xml:space="preserve">
+    <value>Chain requires attention</value>
+  </data>
+  <data name="Chain status: {0}" xml:space="preserve">
+    <value>Chain status: {0}</value>
+  </data>
+  <data name="Change PIN" xml:space="preserve">
+    <value>Change PIN</value>
+  </data>
+  <data name="Change the appearance for this signature only. Your saved default stays unchanged." xml:space="preserve">
+    <value>Change the appearance for this signature only. Your saved default stays unchanged.</value>
+  </data>
+  <data name="Change the status colors. The icon shape and the amber attention state stay the same." xml:space="preserve">
+    <value>Change the status colors. The icon shape and the amber attention state stay the same.</value>
+  </data>
+  <data name="Change the token's user PIN in the local secure dialog." xml:space="preserve">
+    <value>Change the token's user PIN in the local secure dialog.</value>
+  </data>
+  <data name="Change the user PIN for the whole token containing this certificate?" xml:space="preserve">
+    <value>Change the user PIN for the whole token containing this certificate?</value>
+  </data>
+  <data name="Change token PIN…" xml:space="preserve">
+    <value>Change token PIN…</value>
+  </data>
+  <data name="Changes save immediately. Turning off Use for signing hides and blocks the certificate in signing lists. It does not remove the certificate or its private key. Certificates from several providers share the same preference." xml:space="preserve">
+    <value>Changes save immediately. Turning off Use for signing hides and blocks the certificate in signing lists. It does not remove the certificate or its private key. Certificates from several providers share the same preference.</value>
+  </data>
+  <data name="Check for a newer version" xml:space="preserve">
+    <value>Check for a newer version</value>
+  </data>
+  <data name="Choose English, Romanian or Russian." xml:space="preserve">
+    <value>Choose English, Romanian or Russian.</value>
+  </data>
+  <data name="Choose PDF documents only." xml:space="preserve">
+    <value>Choose PDF documents only.</value>
+  </data>
+  <data name="Choose PNG/JPEG…" xml:space="preserve">
+    <value>Choose PNG/JPEG…</value>
+  </data>
+  <data name="Choose a PNG/JPEG no larger than 2 MB." xml:space="preserve">
+    <value>Choose a PNG/JPEG no larger than 2 MB.</value>
+  </data>
+  <data name="Choose a new filename to preserve original PDFs and earlier signed results." xml:space="preserve">
+    <value>Choose a new filename to preserve original PDFs and earlier signed results.</value>
+  </data>
+  <data name="Choose a non-empty PDF no larger than 10 MiB." xml:space="preserve">
+    <value>Choose a non-empty PDF no larger than 10 MiB.</value>
+  </data>
+  <data name="Choose files…" xml:space="preserve">
+    <value>Choose files…</value>
+  </data>
+  <data name="Choose non-empty PDFs no larger than 10 MiB each." xml:space="preserve">
+    <value>Choose non-empty PDFs no larger than 10 MiB each.</value>
+  </data>
+  <data name="Choose or drop PDF files here" xml:space="preserve">
+    <value>Choose or drop PDF files here</value>
+  </data>
+  <data name="Choose preview document" xml:space="preserve">
+    <value>Choose preview document</value>
+  </data>
+  <data name="Choose the appearance for the app. System follows Windows, including contrast settings." xml:space="preserve">
+    <value>Choose the appearance for the app. System follows Windows, including contrast settings.</value>
+  </data>
+  <data name="Choose the certificate that signs this document. Changing it clears any entered PIN." xml:space="preserve">
+    <value>Choose the certificate that signs this document. Changing it clears any entered PIN.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents at a time." xml:space="preserve">
+    <value>Choose up to 100 PDF documents at a time.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents." xml:space="preserve">
+    <value>Choose up to 100 PDF documents.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Close preview" xml:space="preserve">
+    <value>Close preview</value>
+  </data>
+  <data name="Close preview (Esc)" xml:space="preserve">
+    <value>Close preview (Esc)</value>
+  </data>
+  <data name="Colors for stopped, running and recognized token states" xml:space="preserve">
+    <value>Colors for stopped, running and recognized token states</value>
+  </data>
+  <data name="Combined local PIN approval is unavailable." xml:space="preserve">
+    <value>Combined local PIN approval is unavailable.</value>
+  </data>
+  <data name="Complete or cancel the pending signing approval before changing server state." xml:space="preserve">
+    <value>Complete or cancel the pending signing approval before changing server state.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="Configuration database" xml:space="preserve">
+    <value>Configuration database</value>
+  </data>
+  <data name="Configuration storage" xml:space="preserve">
+    <value>Configuration storage</value>
+  </data>
+  <data name="Copy diagnostics" xml:space="preserve">
+    <value>Copy diagnostics</value>
+  </data>
+  <data name="Could not start the separate signing server." xml:space="preserve">
+    <value>Could not start the separate signing server.</value>
+  </data>
+  <data name="Create and edit reusable signature appearances" xml:space="preserve">
+    <value>Create and edit reusable signature appearances</value>
+  </data>
+  <data name="Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan." xml:space="preserve">
+    <value>Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan.</value>
+  </data>
+  <data name="Current request" xml:space="preserve">
+    <value>Current request</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Database schema" xml:space="preserve">
+    <value>Database schema</value>
+  </data>
+  <data name="Database size" xml:space="preserve">
+    <value>Database size</value>
+  </data>
+  <data name="Date and time" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="Default for new signing requests" xml:space="preserve">
+    <value>Default for new signing requests</value>
+  </data>
+  <data name="Default signature profile updated." xml:space="preserve">
+    <value>Default signature profile updated.</value>
+  </data>
+  <data name="Delete profile" xml:space="preserve">
+    <value>Delete profile</value>
+  </data>
+  <data name="Delete profile…" xml:space="preserve">
+    <value>Delete profile…</value>
+  </data>
+  <data name="Delete signature profile?" xml:space="preserve">
+    <value>Delete signature profile?</value>
+  </data>
+  <data name="Development / standalone copy" xml:space="preserve">
+    <value>Development / standalone copy</value>
+  </data>
+  <data name="Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Discard and exit" xml:space="preserve">
+    <value>Discard and exit</value>
+  </data>
+  <data name="Discard and remove" xml:space="preserve">
+    <value>Discard and remove</value>
+  </data>
+  <data name="Discard the unsaved signed PDF and exit?" xml:space="preserve">
+    <value>Discard the unsaved signed PDF and exit?</value>
+  </data>
+  <data name="Discard unsaved signed document?" xml:space="preserve">
+    <value>Discard unsaved signed document?</value>
+  </data>
+  <data name="Discovery could not start." xml:space="preserve">
+    <value>Discovery could not start.</value>
+  </data>
+  <data name="Discovery returned no result." xml:space="preserve">
+    <value>Discovery returned no result.</value>
+  </data>
+  <data name="Document SHA-256: " xml:space="preserve">
+    <value>Document SHA-256: </value>
+  </data>
+  <data name="Document contains changes after signing" xml:space="preserve">
+    <value>Document contains changes after signing</value>
+  </data>
+  <data name="Document could not be verified" xml:space="preserve">
+    <value>Document could not be verified</value>
+  </data>
+  <data name="Document preview" xml:space="preserve">
+    <value>Document preview</value>
+  </data>
+  <data name="Documents in signing order" xml:space="preserve">
+    <value>Documents in signing order</value>
+  </data>
+  <data name="Download and install" xml:space="preserve">
+    <value>Download and install</value>
+  </data>
+  <data name="Download the installer from GitHub to update this copy." xml:space="preserve">
+    <value>Download the installer from GitHub to update this copy.</value>
+  </data>
+  <data name="Downloading update" xml:space="preserve">
+    <value>Downloading update</value>
+  </data>
+  <data name="Drag to set signature position" xml:space="preserve">
+    <value>Drag to set signature position</value>
+  </data>
+  <data name="Draw a graphical stamp in the PDF. The cryptographic signature is always applied." xml:space="preserve">
+    <value>Draw a graphical stamp in the PDF. The cryptographic signature is always applied.</value>
+  </data>
+  <data name="Draw a thin rectangle around this row, for example a boxed footer." xml:space="preserve">
+    <value>Draw a thin rectangle around this row, for example a boxed footer.</value>
+  </data>
+  <data name="Draw the outer border around the complete graphical signature." xml:space="preserve">
+    <value>Draw the outer border around the complete graphical signature.</value>
+  </data>
+  <data name="Drop PDF documents here" xml:space="preserve">
+    <value>Drop PDF documents here</value>
+  </data>
+  <data name="Drop more PDF files here" xml:space="preserve">
+    <value>Drop more PDF files here</value>
+  </data>
+  <data name="Embedded" xml:space="preserve">
+    <value>Embedded</value>
+  </data>
+  <data name="Enable server" xml:space="preserve">
+    <value>Enable server</value>
+  </data>
+  <data name="Enable the local server first." xml:space="preserve">
+    <value>Enable the local server first.</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Enter the current PIN and the same new PIN twice." xml:space="preserve">
+    <value>Enter the current PIN and the same new PIN twice.</value>
+  </data>
+  <data name="Exit desktop (leave server running)" xml:space="preserve">
+    <value>Exit desktop (leave server running)</value>
+  </data>
+  <data name="Expires {0}" xml:space="preserve">
+    <value>Expires {0}</value>
+  </data>
+  <data name="Expires: " xml:space="preserve">
+    <value>Expires: </value>
+  </data>
+  <data name="Expires: {0}" xml:space="preserve">
+    <value>Expires: {0}</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Fit page" xml:space="preserve">
+    <value>Fit page</value>
+  </data>
+  <data name="Fit whole page" xml:space="preserve">
+    <value>Fit whole page</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser." xml:space="preserve">
+    <value>GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser.</value>
+  </data>
+  <data name="HTTP port" xml:space="preserve">
+    <value>HTTP port</value>
+  </data>
+  <data name="HTTPS port" xml:space="preserve">
+    <value>HTTPS port</value>
+  </data>
+  <data name="Height (mm)" xml:space="preserve">
+    <value>Height (mm)</value>
+  </data>
+  <data name="Image position" xml:space="preserve">
+    <value>Image position</value>
+  </data>
+  <data name="Images are stored inside this profile's database when you save. Removing or replacing an image updates that profile only." xml:space="preserve">
+    <value>Images are stored inside this profile's database when you save. Removing or replacing an image updates that profile only.</value>
+  </data>
+  <data name="Include signing time in the graphical stamp." xml:space="preserve">
+    <value>Include signing time in the graphical stamp.</value>
+  </data>
+  <data name="Include the name from the selected signing certificate." xml:space="preserve">
+    <value>Include the name from the selected signing certificate.</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Installation" xml:space="preserve">
+    <value>Installation</value>
+  </data>
+  <data name="Installed / updated" xml:space="preserve">
+    <value>Installed / updated</value>
+  </data>
+  <data name="Installed Windows fonts. The selected font must support PDF embedding; unsupported fonts are rejected. Availability can differ on another PC." xml:space="preserve">
+    <value>Installed Windows fonts. The selected font must support PDF embedding; unsupported fonts are rejected. Availability can differ on another PC.</value>
+  </data>
+  <data name="Installed version" xml:space="preserve">
+    <value>Installed version</value>
+  </data>
+  <data name="Integrity only. Certificate trust and revocation are not evaluated; signing times are reported by the document." xml:space="preserve">
+    <value>Integrity only. Certificate trust and revocation are not evaluated; signing times are reported by the document.</value>
+  </data>
+  <data name="Integrity verification failed." xml:space="preserve">
+    <value>Integrity verification failed.</value>
+  </data>
+  <data name="Integrity verified." xml:space="preserve">
+    <value>Integrity verified.</value>
+  </data>
+  <data name="Issued by " xml:space="preserve">
+    <value>Issued by </value>
+  </data>
+  <data name="Issuer DN: " xml:space="preserve">
+    <value>Issuer DN: </value>
+  </data>
+  <data name="Issuer unavailable" xml:space="preserve">
+    <value>Issuer unavailable</value>
+  </data>
+  <data name="Issuer: " xml:space="preserve">
+    <value>Issuer: </value>
+  </data>
+  <data name="Issuer: {0}" xml:space="preserve">
+    <value>Issuer: {0}</value>
+  </data>
+  <data name="Key / label" xml:space="preserve">
+    <value>Key / label</value>
+  </data>
+  <data name="Key access: {0}" xml:space="preserve">
+    <value>Key access: {0}</value>
+  </data>
+  <data name="LOCAL APPROVAL REQUIRED" xml:space="preserve">
+    <value>LOCAL APPROVAL REQUIRED</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Language saved" xml:space="preserve">
+    <value>Language saved</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Left (% of page width)" xml:space="preserve">
+    <value>Left (% of page width)</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Light, dark, or follow Windows" xml:space="preserve">
+    <value>Light, dark, or follow Windows</value>
+  </data>
+  <data name="Loading PDF preview…" xml:space="preserve">
+    <value>Loading PDF preview…</value>
+  </data>
+  <data name="Local HTTPS certificate is trusted in this Windows account." xml:space="preserve">
+    <value>Local HTTPS certificate is trusted in this Windows account.</value>
+  </data>
+  <data name="Local PIN change approval is unavailable." xml:space="preserve">
+    <value>Local PIN change approval is unavailable.</value>
+  </data>
+  <data name="Local application" xml:space="preserve">
+    <value>Local application</value>
+  </data>
+  <data name="Local signing approval is unavailable." xml:space="preserve">
+    <value>Local signing approval is unavailable.</value>
+  </data>
+  <data name="MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations." xml:space="preserve">
+    <value>MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations.</value>
+  </data>
+  <data name="Maximum font size (pt)" xml:space="preserve">
+    <value>Maximum font size (pt)</value>
+  </data>
+  <data name="Millimetres" xml:space="preserve">
+    <value>Millimetres</value>
+  </data>
+  <data name="Module: " xml:space="preserve">
+    <value>Module: </value>
+  </data>
+  <data name="More options for " xml:space="preserve">
+    <value>More options for </value>
+  </data>
+  <data name="Name: {0}" xml:space="preserve">
+    <value>Name: {0}</value>
+  </data>
+  <data name="Navigation: " xml:space="preserve">
+    <value>Navigation: </value>
+  </data>
+  <data name="New profile" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="New signature profile" xml:space="preserve">
+    <value>New signature profile</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Next page" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="No Windows certificates match." xml:space="preserve">
+    <value>No Windows certificates match.</value>
+  </data>
+  <data name="No direct token/card recognized" xml:space="preserve">
+    <value>No direct token/card recognized</value>
+  </data>
+  <data name="No electronic signatures found" xml:space="preserve">
+    <value>No electronic signatures found</value>
+  </data>
+  <data name="No embedded PDF signatures found." xml:space="preserve">
+    <value>No embedded PDF signatures found.</value>
+  </data>
+  <data name="No image" xml:space="preserve">
+    <value>No image</value>
+  </data>
+  <data name="No token or card certificates match." xml:space="preserve">
+    <value>No token or card certificates match.</value>
+  </data>
+  <data name="No update available" xml:space="preserve">
+    <value>No update available</value>
+  </data>
+  <data name="Not applicable to this copy" xml:space="preserve">
+    <value>Not applicable to this copy</value>
+  </data>
+  <data name="Not evaluated" xml:space="preserve">
+    <value>Not evaluated</value>
+  </data>
+  <data name="Not provided" xml:space="preserve">
+    <value>Not provided</value>
+  </data>
+  <data name="Not registered" xml:space="preserve">
+    <value>Not registered</value>
+  </data>
+  <data name="Not used for signing" xml:space="preserve">
+    <value>Not used for signing</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Open GitHub Releases" xml:space="preserve">
+    <value>Open GitHub Releases</value>
+  </data>
+  <data name="Open a PDF first." xml:space="preserve">
+    <value>Open a PDF first.</value>
+  </data>
+  <data name="Open a PDF to inspect its signatures." xml:space="preserve">
+    <value>Open a PDF to inspect its signatures.</value>
+  </data>
+  <data name="Open release page" xml:space="preserve">
+    <value>Open release page</value>
+  </data>
+  <data name="Operation failed" xml:space="preserve">
+    <value>Operation failed</value>
+  </data>
+  <data name="Optional middleware modules (one absolute path per line)" xml:space="preserve">
+    <value>Optional middleware modules (one absolute path per line)</value>
+  </data>
+  <data name="Organization" xml:space="preserve">
+    <value>Organization</value>
+  </data>
+  <data name="PAdES-T" xml:space="preserve">
+    <value>PAdES-T</value>
+  </data>
+  <data name="PDF document signing" xml:space="preserve">
+    <value>PDF document signing</value>
+  </data>
+  <data name="PDF preview: " xml:space="preserve">
+    <value>PDF preview: </value>
+  </data>
+  <data name="PDF · {0}" xml:space="preserve">
+    <value>PDF · {0}</value>
+  </data>
+  <data name="PIN change cancelled." xml:space="preserve">
+    <value>PIN change cancelled.</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build" xml:space="preserve">
+    <value>PIN maintenance is unavailable in this build</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build. Independent signing remains available; PIN maintenance needs the optional vendor component." xml:space="preserve">
+    <value>PIN maintenance is unavailable in this build. Independent signing remains available; PIN maintenance needs the optional vendor component.</value>
+  </data>
+  <data name="Page (-1 = last)" xml:space="preserve">
+    <value>Page (-1 = last)</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Page —" xml:space="preserve">
+    <value>Page —</value>
+  </data>
+  <data name="Per-user Windows Installer" xml:space="preserve">
+    <value>Per-user Windows Installer</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Preview document" xml:space="preserve">
+    <value>Preview document</value>
+  </data>
+  <data name="Preview zoom" xml:space="preserve">
+    <value>Preview zoom</value>
+  </data>
+  <data name="Previewing the signed result — not saved yet" xml:space="preserve">
+    <value>Previewing the signed result — not saved yet</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Previous page" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="Profile name" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Provider details" xml:space="preserve">
+    <value>Provider details</value>
+  </data>
+  <data name="Provider discovery failed. Check installed middleware and process architecture." xml:space="preserve">
+    <value>Provider discovery failed. Check installed middleware and process architecture.</value>
+  </data>
+  <data name="RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy." xml:space="preserve">
+    <value>RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy.</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Ready to verify signatures or sign this PDF." xml:space="preserve">
+    <value>Ready to verify signatures or sign this PDF.</value>
+  </data>
+  <data name="Reason, Location, or blank" xml:space="preserve">
+    <value>Reason, Location, or blank</value>
+  </data>
+  <data name="Recognized for signing" xml:space="preserve">
+    <value>Recognized for signing</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Refresh certificates" xml:space="preserve">
+    <value>Refresh certificates</value>
+  </data>
+  <data name="Refresh installed certificates" xml:space="preserve">
+    <value>Refresh installed certificates</value>
+  </data>
+  <data name="Refresh the certificate list before changing this certificate." xml:space="preserve">
+    <value>Refresh the certificate list before changing this certificate.</value>
+  </data>
+  <data name="Refresh to discover installed certificates." xml:space="preserve">
+    <value>Refresh to discover installed certificates.</value>
+  </data>
+  <data name="Remove document from list" xml:space="preserve">
+    <value>Remove document from list</value>
+  </data>
+  <data name="Remove from Windows…" xml:space="preserve">
+    <value>Remove from Windows…</value>
+  </data>
+  <data name="Remove profile image" xml:space="preserve">
+    <value>Remove profile image</value>
+  </data>
+  <data name="Remove text row" xml:space="preserve">
+    <value>Remove text row</value>
+  </data>
+  <data name="Rendering PDF page…" xml:space="preserve">
+    <value>Rendering PDF page…</value>
+  </data>
+  <data name="Reported signing time" xml:space="preserve">
+    <value>Reported signing time</value>
+  </data>
+  <data name="Requested by: " xml:space="preserve">
+    <value>Requested by: </value>
+  </data>
+  <data name="Review PDF signature" xml:space="preserve">
+    <value>Review PDF signature</value>
+  </data>
+  <data name="Review certificate" xml:space="preserve">
+    <value>Review certificate</value>
+  </data>
+  <data name="Review signature request" xml:space="preserve">
+    <value>Review signature request</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Romanian" xml:space="preserve">
+    <value>Romanian</value>
+  </data>
+  <data name="Rows appear below the enabled name, date and issuer lines, sorted by position. Leave the key blank for plain text, such as a footer. Blank values are omitted." xml:space="preserve">
+    <value>Rows appear below the enabled name, date and issuer lines, sorted by position. Leave the key blank for plain text, such as a footer. Blank values are omitted.</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Russian</value>
+  </data>
+  <data name="SHA-1: " xml:space="preserve">
+    <value>SHA-1: </value>
+  </data>
+  <data name="SHA-256: " xml:space="preserve">
+    <value>SHA-256: </value>
+  </data>
+  <data name="Sample certificate authority" xml:space="preserve">
+    <value>Sample certificate authority</value>
+  </data>
+  <data name="Sample signer" xml:space="preserve">
+    <value>Sample signer</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Save or discard the pending signed PDF first." xml:space="preserve">
+    <value>Save or discard the pending signed PDF first.</value>
+  </data>
+  <data name="Save or discard the pending signed result before loading another file." xml:space="preserve">
+    <value>Save or discard the pending signed result before loading another file.</value>
+  </data>
+  <data name="Save or discard the pending signed result first." xml:space="preserve">
+    <value>Save or discard the pending signed result first.</value>
+  </data>
+  <data name="Save or explicitly discard the signed result before removing this file." xml:space="preserve">
+    <value>Save or explicitly discard the signed result before removing this file.</value>
+  </data>
+  <data name="Save profile" xml:space="preserve">
+    <value>Save profile</value>
+  </data>
+  <data name="Save server settings" xml:space="preserve">
+    <value>Save server settings</value>
+  </data>
+  <data name="Save signed document" xml:space="preserve">
+    <value>Save signed document</value>
+  </data>
+  <data name="Save the profile before making it the default." xml:space="preserve">
+    <value>Save the profile before making it the default.</value>
+  </data>
+  <data name="Save the signed PDF before installing the update." xml:space="preserve">
+    <value>Save the signed PDF before installing the update.</value>
+  </data>
+  <data name="Save the signed document before installing an update." xml:space="preserve">
+    <value>Save the signed document before installing an update.</value>
+  </data>
+  <data name="Save tray colors" xml:space="preserve">
+    <value>Save tray colors</value>
+  </data>
+  <data name="Save your document first" xml:space="preserve">
+    <value>Save your document first</value>
+  </data>
+  <data name="Saved profile image" xml:space="preserve">
+    <value>Saved profile image</value>
+  </data>
+  <data name="Saved signature appearance" xml:space="preserve">
+    <value>Saved signature appearance</value>
+  </data>
+  <data name="Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms." xml:space="preserve">
+    <value>Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms.</value>
+  </data>
+  <data name="Search certificates by name, issuer, SHA-1 or SHA-256" xml:space="preserve">
+    <value>Search certificates by name, issuer, SHA-1 or SHA-256</value>
+  </data>
+  <data name="Search name, issuer or fingerprint" xml:space="preserve">
+    <value>Search name, issuer or fingerprint</value>
+  </data>
+  <data name="Select a signing certificate." xml:space="preserve">
+    <value>Select a signing certificate.</value>
+  </data>
+  <data name="Select an enabled signing certificate." xml:space="preserve">
+    <value>Select an enabled signing certificate.</value>
+  </data>
+  <data name="Self-issued" xml:space="preserve">
+    <value>Self-issued</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Server endpoint" xml:space="preserve">
+    <value>Server endpoint</value>
+  </data>
+  <data name="Server running" xml:space="preserve">
+    <value>Server running</value>
+  </data>
+  <data name="Server settings saved" xml:space="preserve">
+    <value>Server settings saved</value>
+  </data>
+  <data name="Server settings saved; server running" xml:space="preserve">
+    <value>Server settings saved; server running</value>
+  </data>
+  <data name="Server shutdown is still pending. Complete any local approval first." xml:space="preserve">
+    <value>Server shutdown is still pending. Complete any local approval first.</value>
+  </data>
+  <data name="Server startup did not become reachable. Check the localhost certificate and ports." xml:space="preserve">
+    <value>Server startup did not become reachable. Check the localhost certificate and ports.</value>
+  </data>
+  <data name="Server stopped" xml:space="preserve">
+    <value>Server stopped</value>
+  </data>
+  <data name="Settings and all signature profiles share one database:&#10;" xml:space="preserve">
+    <value>Settings and all signature profiles share one database:&#xA;</value>
+  </data>
+  <data name="Show BetterMoldSign" xml:space="preserve">
+    <value>Show BetterMoldSign</value>
+  </data>
+  <data name="Show visible signature appearance" xml:space="preserve">
+    <value>Show visible signature appearance</value>
+  </data>
+  <data name="Sign &amp; verify" xml:space="preserve">
+    <value>Sign &amp; verify</value>
+  </data>
+  <data name="Sign documents" xml:space="preserve">
+    <value>Sign documents</value>
+  </data>
+  <data name="Sign the document first." xml:space="preserve">
+    <value>Sign the document first.</value>
+  </data>
+  <data name="Signature _profile" xml:space="preserve">
+    <value>Signature _profile</value>
+  </data>
+  <data name="Signature appearance profile" xml:space="preserve">
+    <value>Signature appearance profile</value>
+  </data>
+  <data name="Signature completed. Choose where to save the signed PDF." xml:space="preserve">
+    <value>Signature completed. Choose where to save the signed PDF.</value>
+  </data>
+  <data name="Signature integrity" xml:space="preserve">
+    <value>Signature integrity</value>
+  </data>
+  <data name="Signature integrity verification failed" xml:space="preserve">
+    <value>Signature integrity verification failed</value>
+  </data>
+  <data name="Signature profile deleted" xml:space="preserve">
+    <value>Signature profile deleted</value>
+  </data>
+  <data name="Signature profile saved." xml:space="preserve">
+    <value>Signature profile saved.</value>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="Signed PDF" xml:space="preserve">
+    <value>Signed PDF</value>
+  </data>
+  <data name="Signed PDF saved: " xml:space="preserve">
+    <value>Signed PDF saved: </value>
+  </data>
+  <data name="Signed and saved" xml:space="preserve">
+    <value>Signed and saved</value>
+  </data>
+  <data name="Signed result saved. You can continue with the remaining files." xml:space="preserve">
+    <value>Signed result saved. You can continue with the remaining files.</value>
+  </data>
+  <data name="Signed — choose a destination" xml:space="preserve">
+    <value>Signed — choose a destination</value>
+  </data>
+  <data name="Signer" xml:space="preserve">
+    <value>Signer</value>
+  </data>
+  <data name="Signer name" xml:space="preserve">
+    <value>Signer name</value>
+  </data>
+  <data name="Signing _certificate" xml:space="preserve">
+    <value>Signing _certificate</value>
+  </data>
+  <data name="Signing certificate" xml:space="preserve">
+    <value>Signing certificate</value>
+  </data>
+  <data name="Signing certificate preferences saved" xml:space="preserve">
+    <value>Signing certificate preferences saved</value>
+  </data>
+  <data name="Signing consent" xml:space="preserve">
+    <value>Signing consent</value>
+  </data>
+  <data name="Signing paused. Save or discard the signed result; later files were not submitted." xml:space="preserve">
+    <value>Signing paused. Save or discard the signed result; later files were not submitted.</value>
+  </data>
+  <data name="Signing permissions and token maintenance" xml:space="preserve">
+    <value>Signing permissions and token maintenance</value>
+  </data>
+  <data name="Signing providers" xml:space="preserve">
+    <value>Signing providers</value>
+  </data>
+  <data name="Signing stopped at {0}. Later files were not submitted." xml:space="preserve">
+    <value>Signing stopped at {0}. Later files were not submitted.</value>
+  </data>
+  <data name="Signing {0} of {1}: {2}" xml:space="preserve">
+    <value>Signing {0} of {1}: {2}</value>
+  </data>
+  <data name="Signing…" xml:space="preserve">
+    <value>Signing…</value>
+  </data>
+  <data name="Size and position" xml:space="preserve">
+    <value>Size and position</value>
+  </data>
+  <data name="Size: " xml:space="preserve">
+    <value>Size: </value>
+  </data>
+  <data name="Source revision" xml:space="preserve">
+    <value>Source revision</value>
+  </data>
+  <data name="Sources: {0}" xml:space="preserve">
+    <value>Sources: {0}</value>
+  </data>
+  <data name="Stamp border" xml:space="preserve">
+    <value>Stamp border</value>
+  </data>
+  <data name="Start server" xml:space="preserve">
+    <value>Start server</value>
+  </data>
+  <data name="Start server when this app opens" xml:space="preserve">
+    <value>Start server when this app opens</value>
+  </data>
+  <data name="Stop server" xml:space="preserve">
+    <value>Stop server</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Stopped / unreachable" xml:space="preserve">
+    <value>Stopped / unreachable</value>
+  </data>
+  <data name="Subject: " xml:space="preserve">
+    <value>Subject: </value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="TLS certificate PFX" xml:space="preserve">
+    <value>TLS certificate PFX</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Text and border" xml:space="preserve">
+    <value>Text and border</value>
+  </data>
+  <data name="The PDF preview could not be loaded: {0}" xml:space="preserve">
+    <value>The PDF preview could not be loaded: {0}</value>
+  </data>
+  <data name="The application language must be en, ro, or ru." xml:space="preserve">
+    <value>The application language must be en, ro, or ru.</value>
+  </data>
+  <data name="The certificate was removed from Windows, but its saved preference could not be removed. Check database access and refresh the certificate list." xml:space="preserve">
+    <value>The certificate was removed from Windows, but its saved preference could not be removed. Check database access and refresh the certificate list.</value>
+  </data>
+  <data name="The document preview could not be loaded: {0}" xml:space="preserve">
+    <value>The document preview could not be loaded: {0}</value>
+  </data>
+  <data name="The installed font list could not be loaded. The current profile font is retained." xml:space="preserve">
+    <value>The installed font list could not be loaded. The current profile font is retained.</value>
+  </data>
+  <data name="The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases." xml:space="preserve">
+    <value>The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases.</value>
+  </data>
+  <data name="The language could not be saved: {0}" xml:space="preserve">
+    <value>The language could not be saved: {0}</value>
+  </data>
+  <data name="The local server is unreachable." xml:space="preserve">
+    <value>The local server is unreachable.</value>
+  </data>
+  <data name="The selected file is not a PDF." xml:space="preserve">
+    <value>The selected file is not a PDF.</value>
+  </data>
+  <data name="The selected file is not a PDF: " xml:space="preserve">
+    <value>The selected file is not a PDF: </value>
+  </data>
+  <data name="The separate signing server was not found. Build or publish both apps." xml:space="preserve">
+    <value>The separate signing server was not found. Build or publish both apps.</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry.&#10;&#10;" xml:space="preserve">
+    <value>The server could not close safely. Finish or cancel any signing or PIN operation, then retry.&#xA;&#xA;</value>
+  </data>
+  <data name="The server did not return a signing session." xml:space="preserve">
+    <value>The server did not return a signing session.</value>
+  </data>
+  <data name="The server returned an unexpected result location." xml:space="preserve">
+    <value>The server returned an unexpected result location.</value>
+  </data>
+  <data name="The signed result has not been saved. Choose Cancel to save it first." xml:space="preserve">
+    <value>The signed result has not been saved. Choose Cancel to save it first.</value>
+  </data>
+  <data name="The signing server exited with code {0}. Check saved ports and TLS settings." xml:space="preserve">
+    <value>The signing server exited with code {0}. Check saved ports and TLS settings.</value>
+  </data>
+  <data name="The stamp is visual. PDF signature validity is checked cryptographically." xml:space="preserve">
+    <value>The stamp is visual. PDF signature validity is checked cryptographically.</value>
+  </data>
+  <data name="The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations." xml:space="preserve">
+    <value>The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations.</value>
+  </data>
+  <data name="The theme could not be saved: " xml:space="preserve">
+    <value>The theme could not be saved: </value>
+  </data>
+  <data name="The updater component is missing." xml:space="preserve">
+    <value>The updater component is missing.</value>
+  </data>
+  <data name="The updater did not start." xml:space="preserve">
+    <value>The updater did not start.</value>
+  </data>
+  <data name="The updater path is invalid." xml:space="preserve">
+    <value>The updater path is invalid.</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="This file has no pending signed result." xml:space="preserve">
+    <value>This file has no pending signed result.</value>
+  </data>
+  <data name="This operation has no further PIN authorization." xml:space="preserve">
+    <value>This operation has no further PIN authorization.</value>
+  </data>
+  <data name="This page could not be rendered: {0}" xml:space="preserve">
+    <value>This page could not be rendered: {0}</value>
+  </data>
+  <data name="This signature profile could not be used. Check its appearance settings and image in App configuration." xml:space="preserve">
+    <value>This signature profile could not be used. Check its appearance settings and image in App configuration.</value>
+  </data>
+  <data name="Timestamp service URL" xml:space="preserve">
+    <value>Timestamp service URL</value>
+  </data>
+  <data name="Token / card" xml:space="preserve">
+    <value>Token / card</value>
+  </data>
+  <data name="Token PIN changed." xml:space="preserve">
+    <value>Token PIN changed.</value>
+  </data>
+  <data name="Token PIN maintenance…" xml:space="preserve">
+    <value>Token PIN maintenance…</value>
+  </data>
+  <data name="Token recognized" xml:space="preserve">
+    <value>Token recognized</value>
+  </data>
+  <data name="Tokens and connected cards" xml:space="preserve">
+    <value>Tokens and connected cards</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Top (% of page height)" xml:space="preserve">
+    <value>Top (% of page height)</value>
+  </data>
+  <data name="Tray colors saved" xml:space="preserve">
+    <value>Tray colors saved</value>
+  </data>
+  <data name="Tray icon" xml:space="preserve">
+    <value>Tray icon</value>
+  </data>
+  <data name="Trust this localhost certificate?" xml:space="preserve">
+    <value>Trust this localhost certificate?</value>
+  </data>
+  <data name="USB token" xml:space="preserve">
+    <value>USB token</value>
+  </data>
+  <data name="USB token / card" xml:space="preserve">
+    <value>USB token / card</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Unavailable in the Windows Installer record" xml:space="preserve">
+    <value>Unavailable in the Windows Installer record</value>
+  </data>
+  <data name="Unavailable in this build" xml:space="preserve">
+    <value>Unavailable in this build</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Update available" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="Update not installed" xml:space="preserve">
+    <value>Update not installed</value>
+  </data>
+  <data name="Update postponed" xml:space="preserve">
+    <value>Update postponed</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Updates unavailable" xml:space="preserve">
+    <value>Updates unavailable</value>
+  </data>
+  <data name="Use as default" xml:space="preserve">
+    <value>Use as default</value>
+  </data>
+  <data name="Use for signing" xml:space="preserve">
+    <value>Use for signing</value>
+  </data>
+  <data name="Use for signing: {0}" xml:space="preserve">
+    <value>Use for signing: {0}</value>
+  </data>
+  <data name="Use the saved profile for new requests. Unsaved edits are not applied." xml:space="preserve">
+    <value>Use the saved profile for new requests. Unsaved edits are not applied.</value>
+  </data>
+  <data name="Use this page for the signature" xml:space="preserve">
+    <value>Use this page for the signature</value>
+  </data>
+  <data name="Valid from: {0}" xml:space="preserve">
+    <value>Valid from: {0}</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Verification complete" xml:space="preserve">
+    <value>Verification complete</value>
+  </data>
+  <data name="Verification details" xml:space="preserve">
+    <value>Verification details</value>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Verify documents" xml:space="preserve">
+    <value>Verify documents</value>
+  </data>
+  <data name="Verifying " xml:space="preserve">
+    <value>Verifying </value>
+  </data>
+  <data name="Verifying…" xml:space="preserve">
+    <value>Verifying…</value>
+  </data>
+  <data name="Visible signature" xml:space="preserve">
+    <value>Visible signature</value>
+  </data>
+  <data name="Waiting for local approval" xml:space="preserve">
+    <value>Waiting for local approval</value>
+  </data>
+  <data name="Width (mm)" xml:space="preserve">
+    <value>Width (mm)</value>
+  </data>
+  <data name="Width and height are physical millimetres. Left and top are distances from the page edges as percentages. Text shrinks only when needed to fit the stamp. Legacy percentage-sized profiles keep their existing behavior until you edit their size." xml:space="preserve">
+    <value>Width and height are physical millimetres. Left and top are distances from the page edges as percentages. Text shrinks only when needed to fit the stamp. Legacy percentage-sized profiles keep their existing behavior until you edit their size.</value>
+  </data>
+  <data name="Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Windows CSP / CNG" xml:space="preserve">
+    <value>Windows CSP / CNG</value>
+  </data>
+  <data name="Windows CSP/CNG certificates and supported STISC USB tokens are discovered automatically. Add a provider-installed PKCS#11 module only if its certificate is unavailable through Windows or the independent provider." xml:space="preserve">
+    <value>Windows CSP/CNG certificates and supported STISC USB tokens are discovered automatically. Add a provider-installed PKCS#11 module only if its certificate is unavailable through Windows or the independent provider.</value>
+  </data>
+  <data name="Windows certificates" xml:space="preserve">
+    <value>Windows certificates</value>
+  </data>
+  <data name="Windows chain trusted" xml:space="preserve">
+    <value>Windows chain trusted</value>
+  </data>
+  <data name="Windows trust is required for MSign. Review the localhost certificate below." xml:space="preserve">
+    <value>Windows trust is required for MSign. Review the localhost certificate below.</value>
+  </data>
+  <data name="You are running BetterMoldSign {0}. No newer stable release is available." xml:space="preserve">
+    <value>You are running BetterMoldSign {0}. No newer stable release is available.</value>
+  </data>
+  <data name="Your USB token is available for signing. Changing its PIN currently requires the optional ePass PIN maintenance component, which is not included in the GitHub installer. Use a build that includes PIN maintenance, or your token provider's PIN tool. No PIN change was attempted." xml:space="preserve">
+    <value>Your USB token is available for signing. Changing its PIN currently requires the optional ePass PIN maintenance component, which is not included in the GitHub installer. Use a build that includes PIN maintenance, or your token provider's PIN tool. No PIN change was attempted.</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="_Current PIN" xml:space="preserve">
+    <value>_Current PIN</value>
+  </data>
+  <data name="_New PIN" xml:space="preserve">
+    <value>_New PIN</value>
+  </data>
+  <data name="_Token PIN" xml:space="preserve">
+    <value>_Token PIN</value>
+  </data>
+  <data name="check provider / connection errors" xml:space="preserve">
+    <value>check provider / connection errors</value>
+  </data>
+  <data name="invalid" xml:space="preserve">
+    <value>invalid</value>
+  </data>
+  <data name="present" xml:space="preserve">
+    <value>present</value>
+  </data>
+  <data name="requests" xml:space="preserve">
+    <value>requests</value>
+  </data>
+  <data name="required" xml:space="preserve">
+    <value>required</value>
+  </data>
+  <data name="running; USB token/card recognized" xml:space="preserve">
+    <value>running; USB token/card recognized</value>
+  </data>
+  <data name="running; no direct token recognized" xml:space="preserve">
+    <value>running; no direct token recognized</value>
+  </data>
+  <data name="unconfirmed" xml:space="preserve">
+    <value>unconfirmed</value>
+  </data>
+  <data name="valid" xml:space="preserve">
+    <value>valid</value>
+  </data>
+  <data name="{0} (Windows Installer record)" xml:space="preserve">
+    <value>{0} (Windows Installer record)</value>
+  </data>
+  <data name="{0} certificates found" xml:space="preserve">
+    <value>{0} certificates found</value>
+  </data>
+  <data name="{0} discovered · {1} eligible and enabled" xml:space="preserve">
+    <value>{0} discovered · {1} eligible and enabled</value>
+  </data>
+  <data name="{0} document(s) selected" xml:space="preserve">
+    <value>{0} document(s) selected</value>
+  </data>
+  <data name="{0} document(s) · Drag files to change the signing order." xml:space="preserve">
+    <value>{0} document(s) · Drag files to change the signing order.</value>
+  </data>
+  <data name="{0} electronic signature(s) — integrity verified" xml:space="preserve">
+    <value>{0} electronic signature(s) — integrity verified</value>
+  </data>
+  <data name="{0} smart-card readers; {1} cards present. Presence does not establish signing support." xml:space="preserve">
+    <value>{0} smart-card readers; {1} cards present. Presence does not establish signing support.</value>
+  </data>
+  <data name="{0} tray icon preview" xml:space="preserve">
+    <value>{0} tray icon preview</value>
+  </data>
+  <data name="{0} · effective {1}" xml:space="preserve">
+    <value>{0} · effective {1}</value>
+  </data>
+  <data name="{0} • {1} middleware modules • {2} public certificates" xml:space="preserve">
+    <value>{0} • {1} middleware modules • {2} public certificates</value>
+  </data>
+  <data name="{0} • {1} • integrity {2}" xml:space="preserve">
+    <value>{0} • {1} • integrity {2}</value>
+  </data>
+  <data name="Generated locally by BetterMoldSign for localhost.cts.md.&#10;Source: {0}&#10;Expires: {1:u}&#10;Destination: CurrentUser / Root&#10;&#10;SHA-256: {2}&#10;&#10;Approve only this exact public certificate." xml:space="preserve">
+    <value>Generated locally by BetterMoldSign for localhost.cts.md.&#xA;Source: {0}&#xA;Expires: {1:u}&#xA;Destination: CurrentUser / Root&#xA;&#xA;SHA-256: {2}&#xA;&#xA;Approve only this exact public certificate.</value>
+  </data>
+  <data name="Verifying {0}" xml:space="preserve">
+    <value>Verifying {0}</value>
+  </data>
+  <data name="Document preview details" xml:space="preserve">
+    <value>Document preview details</value>
+  </data>
+  <data name="Top fading header" xml:space="preserve">
+    <value>Top fading header</value>
+  </data>
+  <data name="Compact side panel" xml:space="preserve">
+    <value>Compact side panel</value>
+  </data>
+  <data name="Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them." xml:space="preserve">
+    <value>Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them.</value>
+  </data>
+  <data name="The preview layout could not be saved: {0}" xml:space="preserve">
+    <value>The preview layout could not be saved: {0}</value>
+  </data>
+  <data name="Show or hide file details" xml:space="preserve">
+    <value>Show or hide file details</value>
+  </data>
+  <data name="Show or hide file details (I)" xml:space="preserve">
+    <value>Show or hide file details (I)</value>
+  </data>
+  <data name="Local signing server" xml:space="preserve">
+    <value>Local signing server</value>
+  </data>
+  <data name="PDF · up to 10 MiB per document" xml:space="preserve">
+    <value>PDF · up to 10 MiB per document</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry." xml:space="preserve">
+    <value>The server could not close safely. Finish or cancel any signing or PIN operation, then retry.</value>
+  </data>
+  <data name="Trust reviewed certificate" xml:space="preserve">
+    <value>Trust reviewed certificate</value>
+  </data>
+</root>

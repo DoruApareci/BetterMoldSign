@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using BetterMoldSign.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -10,11 +11,12 @@ public sealed partial class MainWindow
 {
     private UIElement TrayColorEditor(string title, string property, Func<string> color)
     {
-        var editor = (Expander)ColorEditor(title, property);
+        string shownTitle = AppText.Text(title);
+        var editor = (Expander)ColorEditor(shownTitle, property);
         var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         var image = new Image { Width = 32, Height = 32 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(image, title + " tray icon preview");
-        header.Children.Add(image); header.Children.Add(new TextBlock { Text = title, FontSize = 17, VerticalAlignment = VerticalAlignment.Center });
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(image, AppText.Format("{0} tray icon preview", shownTitle));
+        header.Children.Add(image); header.Children.Add(new TextBlock { Text = shownTitle, FontSize = 17, VerticalAlignment = VerticalAlignment.Center });
         editor.Header = header;
         int generation = 0;
         async Task Refresh()

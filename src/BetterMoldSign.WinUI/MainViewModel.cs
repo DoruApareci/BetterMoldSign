@@ -29,10 +29,11 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     private string status = "Server stopped";
     private string error = "";
     private string theme;
+    private string language;
     private string modules;
     private byte[]? selectedDocument;
     private string selectedPath = "";
-    private string verification = "Open a PDF to inspect its signatures.";
+    private readonly List<(string Template, object?[] Arguments)> verificationLines = [("Open a PDF to inspect its signatures.", [])];
     private CertificateItem? selectedCertificate;
     private AppearanceProfileItem? selectedAppearanceProfile;
     private string appearanceProfileName = "";
@@ -52,6 +53,8 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         if (index < 0 && isolatedDatabasePath is null) profile.ImportLegacySettings(Path.Combine(Path.GetDirectoryName(databasePath)!, "settings.json"));
         profile.EnsureBuiltInSignatureProfiles(newProfile && !File.Exists(Path.Combine(Path.GetDirectoryName(databasePath)!, "settings.json")));
         applied = profile.LoadSettings();
+        language = applied.ApplicationLanguage;
+        AppText.SetLanguage(language);
         LoadTraySettings();
         if (string.IsNullOrWhiteSpace(applied.NativeApiKey) || applied.HttpsPort != 0 && string.IsNullOrWhiteSpace(applied.TlsCertificatePath))
         {
@@ -103,9 +106,13 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     public bool IsRunning => running;
     public bool HasLiveToken { get; private set; }
     public bool HasPresentCard { get; private set; }
-    public string Status { get => status; private set { status = value; Changed(); } }
-    public string Error { get => error; private set { error = value; Changed(); } }
-    public string ProviderStatus { get; private set; } = "Refresh to discover installed certificates.";
+    public string Status { get => AppText.Text(status); private set { status = value; Changed(); } }
+    public string Error { get => AppText.Text(error); private set { error = value; Changed(); } }
+    private readonly List<(string Template, object?[] Arguments)> providerStatusLines = [("Refresh to discover installed certificates.", [])];
+    private readonly List<string> providerStatusExtra = [];
+    public string ProviderStatus => string.Join(Environment.NewLine,
+        providerStatusLines.Select(line => line.Arguments.Length == 0 ? AppText.Text(line.Template) : AppText.Format(line.Template, line.Arguments))
+            .Concat(providerStatusExtra));
     public string DatabasePath => databasePath;
     public string Endpoint => applied.HttpPort != 0 ? $"http://127.0.0.1:{applied.HttpPort}" : $"https://localhost.cts.md:{applied.HttpsPort}";
     public string ThemePreference
@@ -115,11 +122,37 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         {
             if (value is not ("System" or "Light" or "Dark") || value == theme) return;
             try { profile.SaveApplicationTheme(value); theme = value; }
-            catch (Exception failure) { Error = "The theme could not be saved: " + failure.Message; }
+            catch (Exception failure) { Error = AppText.Text("The theme could not be saved: ") + failure.Message; }
             Changed();
         }
     }
+    public string LanguagePreference
+    {
+        get => language;
+        set
+        {
+            if (value is not ("en" or "ro" or "ru") || value == language) return;
+            try
+            {
+                profile.SaveApplicationLanguage(value);
+                language = value;
+                AppText.SetLanguage(value);
+                Changed(); Changed(nameof(Status)); Changed(nameof(Error)); Changed(nameof(DocumentProgress));
+            }
+            catch (Exception failure) { Error = AppText.Format("The language could not be saved: {0}", failure.Message); }
+        }
+    }
     public double HttpPort { get => ServerDraft.HttpPort; set { if (double.IsFinite(value)) ServerDraft.HttpPort = checked((int)value); Changed(); } }
+    public string PreviewInformationLayout
+    {
+        get => ServerDraft.PreviewInformationLayout;
+        set
+        {
+            if (value is not ("Top" or "Side") || value == PreviewInformationLayout) return;
+            try { profile.SavePreviewInformationLayout(value); ServerDraft.PreviewInformationLayout = value; Changed(); }
+            catch (Exception failure) { Error = AppText.Format("The preview layout could not be saved: {0}", failure.Message); }
+        }
+    }
     public double HttpsPort { get => ServerDraft.HttpsPort; set { if (double.IsFinite(value)) ServerDraft.HttpsPort = checked((int)value); Changed(); } }
     public string TlsCertificatePath { get => ServerDraft.TlsCertificatePath ?? ""; set { ServerDraft.TlsCertificatePath = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); Changed(); } }
     public string TimestampUrl { get => ServerDraft.TimestampUrl ?? ""; set { ServerDraft.TimestampUrl = value; Changed(); } }
@@ -147,9 +180,17 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     public double WidthPercent { get => Appearance.Width * 100; set { if (double.IsFinite(value)) { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Width = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.X)); } AppearanceChanged(); } }
     public double HeightPercent { get => Appearance.Height * 100; set { if (double.IsFinite(value)) { Appearance.WidthMillimetres = Appearance.HeightMillimetres = null; Appearance.Height = Math.Clamp(value / 100, 0.02, Math.Max(0.02, 1 - Appearance.Y)); } AppearanceChanged(); } }
     public double DefaultPage { get => Appearance.PageNumber; set { if (double.IsFinite(value) && (value == -1 || value >= 1)) Appearance.PageNumber = checked((int)value); AppearanceChanged(); } }
-    public string DocumentName => selectedDocument is null ? "Built-in Lorem Ipsum preview" : Path.GetFileName(selectedPath);
-    public string Verification { get => verification; private set { verification = value; Changed(); } }
-    public string StampText => Appearance.FormatText(SelectedCertificate?.SubjectName ?? "Sample signer", SelectedCertificate?.IssuerName ?? "Sample certificate authority", DateTimeOffset.Now);
+    public string DocumentName => selectedDocument is null ? AppText.Text("Built-in Lorem Ipsum preview") : Path.GetFileName(selectedPath);
+    public string Verification => string.Join(Environment.NewLine,
+        verificationLines.Select(line => line.Arguments.Length == 0 ? AppText.Text(line.Template) : AppText.Format(line.Template, line.Arguments)));
+    private void SetVerification(params (string Template, object?[] Arguments)[] lines)
+    {
+        verificationLines.Clear();
+        verificationLines.AddRange(lines);
+        Changed(nameof(Verification));
+    }
+    public string StampText => Appearance.FormatText(SelectedCertificate?.SubjectName ?? AppText.Text("Sample signer"),
+        SelectedCertificate?.IssuerName ?? AppText.Text("Sample certificate authority"), DateTimeOffset.Now);
     public CertificateItem? SelectedCertificate { get => selectedCertificate; set { selectedCertificate = value; Changed(); Changed(nameof(StampText)); } }
     public bool HasSelectedDocument => selectedDocument is not null;
     public string SelectedDocumentPath => selectedPath;
@@ -157,11 +198,12 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     {
         get
         {
-            try { return PortalSetup.Inspect(applied).Trusted ? "Local HTTPS certificate is trusted in this Windows account." : "Windows trust is required for MSign. Review the localhost certificate below."; }
+            try { return PortalSetup.Inspect(applied).Trusted ? AppText.Text("Local HTTPS certificate is trusted in this Windows account.") : AppText.Text("Windows trust is required for MSign. Review the localhost certificate below."); }
             catch (Exception error) { return error.Message; }
         }
     }
     public string PortalFingerprint { get { try { return PortalSetup.Inspect(applied).Sha256; } catch { return ""; } } }
+    public bool NeedsPortalTrust { get { try { return !PortalSetup.Inspect(applied).Trusted; } catch { return false; } } }
     public PortalCertificateInfo InspectPortalCertificate() => PortalSetup.Inspect(applied);
 
     public Task InitializeAsync() => RunAsync(async () =>
@@ -194,8 +236,11 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         }
         else discovery = await DiscoverOfflineAsync();
         HasLiveToken = active && discovery.Certificates.Any(value => WindowsCertificates.IsDirectTokenProvider(value.ProviderId));
-        ProviderStatus = $"{discovery.ProcessArchitecture} • {discovery.ConfiguredPkcs11Modules} middleware modules • {discovery.Certificates.Count} public certificates";
-        if (discovery.DiscoveryErrors.Count > 0) ProviderStatus += Environment.NewLine + string.Join(Environment.NewLine, discovery.DiscoveryErrors);
+        providerStatusLines.Clear();
+        providerStatusExtra.Clear();
+        providerStatusLines.Add(("{0} • {1} middleware modules • {2} public certificates",
+            [discovery.ProcessArchitecture, discovery.ConfiguredPkcs11Modules, discovery.Certificates.Count]));
+        providerStatusExtra.AddRange(discovery.DiscoveryErrors);
         HasPresentCard = false;
         if (active)
         {
@@ -204,8 +249,9 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
             {
                 var cards = JsonSerializer.Deserialize<SmartCardDiscoveryResult>(await cardsResponse.Content.ReadAsStringAsync(), Json)!;
                 HasPresentCard = cards.Readers.Any(reader => reader.Present);
-                ProviderStatus += $"{Environment.NewLine}{cards.Readers.Count} smart-card readers; {cards.Readers.Count(reader => reader.Present)} cards present. Presence does not establish signing support.";
-                if (cards.Errors.Count > 0) ProviderStatus += Environment.NewLine + string.Join(Environment.NewLine, cards.Errors);
+                providerStatusLines.Add(("{0} smart-card readers; {1} cards present. Presence does not establish signing support.",
+                    [cards.Readers.Count, cards.Readers.Count(reader => reader.Present)]));
+                providerStatusExtra.AddRange(cards.Errors);
             }
         }
         Changed(nameof(HasPresentCard));
@@ -319,7 +365,8 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     {
         if (HasUnsavedSignedDocument) throw new InvalidOperationException("Save or discard the pending signed result before loading another file.");
         byte[] data = await ReadPdfAsync(path);
-        selectedDocument = data; selectedPath = Path.GetFullPath(path); signedDocument = null; Verification = "Ready to verify signatures or sign this PDF.";
+        selectedDocument = data; selectedPath = Path.GetFullPath(path); signedDocument = null;
+        SetVerification(("Ready to verify signatures or sign this PDF.", []));
         Changed(nameof(DocumentName)); Changed(nameof(HasSelectedDocument));
         Changed(nameof(HasSignedDocument));
     }
@@ -328,11 +375,16 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
     {
         byte[] data = selectedDocument ?? throw new InvalidOperationException("Open a PDF first.");
         var report = await Task.Run(() => DocumentVerification.VerifyPdf(data));
-        Verification = report.Signatures.Count == 0 ? "No embedded PDF signatures found."
-            : (report.IsValid ? "Integrity verified." : "Integrity verification failed.") + Environment.NewLine
-                + string.Join(Environment.NewLine, report.Signatures.Select(signature => $"{signature.SignerName} • {signature.Format} • integrity {(signature.IntegrityValid ? "valid" : "invalid")}"));
-        Verification += Environment.NewLine + "Certificate trust, qualification and revocation were not evaluated.";
-        if (report.Errors.Count > 0) Verification += Environment.NewLine + string.Join(Environment.NewLine, report.Errors);
+        SetVerification(
+            report.Signatures.Count == 0
+                ? [("No embedded PDF signatures found.", [])]
+                : [
+                    (report.IsValid ? "Integrity verified." : "Integrity verification failed.", []),
+                    .. report.Signatures.Select(signature => ("{0} • {1} • integrity {2}",
+                        (object?[])[signature.SignerName, signature.Format, AppText.Text(signature.IntegrityValid ? "valid" : "invalid")])),
+                    ("Certificate trust, qualification and revocation were not evaluated.", []),
+                    .. report.Errors.Select(error => (error, (object?[])[])),
+                ]);
     });
 
     public Task SignAsync() => RunAsync(() => SignDocumentCoreAsync());
@@ -382,7 +434,7 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
         signedDocumentSaved = true;
-        Status = "Signed PDF saved: " + Path.GetFileName(targetPath);
+        Status = AppText.Format("Signed PDF saved: {0}", Path.GetFileName(targetPath));
     }
 
     public Task DeleteCertificateAsync(CertificateItem certificate) => AdministerCertificateAsync("/v1/host/certificates/delete", certificate, "Certificate removed from Windows personal certificates.");
@@ -440,7 +492,7 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the separate signing server.");
         for (int attempt = 0; attempt < 40; attempt++)
         {
-            if (process.HasExited) throw new InvalidOperationException($"The signing server exited with code {process.ExitCode}. Check saved ports and TLS settings.");
+            if (process.HasExited) throw new InvalidOperationException(AppText.Format("The signing server exited with code {0}. Check saved ports and TLS settings.", process.ExitCode));
             if (await IsActiveAsync()) { SetRunning(true); return; }
             await Task.Delay(250);
         }
@@ -508,7 +560,7 @@ public sealed class CertificateItem(CertificateModel certificate, string sha256,
     public CertificateModel Certificate { get; } = certificate;
     public string Sha256 { get; } = sha256;
     public string Sha1 { get; } = Convert.ToHexString(SHA1.HashData(Convert.FromBase64String(certificate.CertificateBase64!)));
-    public string DisplayName => Certificate.CertificateName ?? Certificate.Label ?? "Certificate";
+    public string DisplayName => Certificate.CertificateName ?? Certificate.Label ?? AppText.Text("Certificate");
     public string SubjectName { get; } = Name(certificate, issuer: false);
     public string IssuerName { get; } = Name(certificate, issuer: true);
     public bool CanSign { get; } = SigningCandidate(certificate);
@@ -531,8 +583,8 @@ public sealed class CertificateItem(CertificateModel certificate, string sha256,
         using var value = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificate(Convert.FromBase64String(model.CertificateBase64!));
         return value.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName, issuer);
     }
-    public string Provider => WindowsCertificates.IsDirectTokenProvider(Certificate.ProviderId) ? "USB token / card" : "Windows CSP / CNG";
-    public string HeaderProvider => WindowsCertificates.IsDirectTokenProvider(Certificate.ProviderId) ? "USB token" : "Windows";
+    public string Provider => WindowsCertificates.IsDirectTokenProvider(Certificate.ProviderId) ? AppText.Text("USB token / card") : AppText.Text("Windows CSP / CNG");
+    public string HeaderProvider => WindowsCertificates.IsDirectTokenProvider(Certificate.ProviderId) ? AppText.Text("USB token") : AppText.Text("Windows");
     public string HeaderName
     {
         get
@@ -543,16 +595,16 @@ public sealed class CertificateItem(CertificateModel certificate, string sha256,
         }
     }
     public string HeaderIssuer => string.Equals(SubjectName, IssuerName, StringComparison.OrdinalIgnoreCase) ? "" : IssuerName;
-    public string KeyStatus => Certificate.KeyAvailability ?? "unconfirmed";
-    public string TrustStatus => Certificate.Verified < 0 ? "Not evaluated" : Certificate.Verified == 0 ? "Windows chain trusted" : "Chain requires attention";
+    public string KeyStatus => Certificate.KeyAvailability is null ? AppText.Text("unconfirmed") : AppText.Text(Certificate.KeyAvailability);
+    public string TrustStatus => Certificate.Verified < 0 ? AppText.Text("Not evaluated") : Certificate.Verified == 0 ? AppText.Text("Windows chain trusted") : AppText.Text("Chain requires attention");
     public string MpassCompatibility
     {
         get
         {
             var capabilities = CertificateSigningCapabilities.Inspect(Certificate);
-            return !capabilities.SupportsXades ? "MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations."
-                : !capabilities.HasMpassIdentity ? "The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations."
-                : "RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy.";
+            return !capabilities.SupportsXades ? AppText.Text("MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations.")
+                : !capabilities.HasMpassIdentity ? AppText.Text("The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations.")
+                : AppText.Text("RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy.");
         }
     }
     public bool UseForSigning { get => visible && enabled; set { visible = enabled = value; Changed(); } }

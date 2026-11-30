@@ -46,9 +46,8 @@ internal static class CertificateAdministrationEndpoints
             }
             else if (operation == ChangeMiddlewarePin)
             {
-                string theme = services.GetService<ProfileDatabase>()?.LoadSettings().ApplicationTheme
-                    ?? services.GetRequiredService<ServerOptions>().ApplicationTheme;
-                TokenPinAdministration.ChangePin(selection, catalog, theme, token);
+                var settings = services.GetService<ProfileDatabase>()?.LoadSettings() ?? services.GetRequiredService<ServerOptions>();
+                TokenPinAdministration.ChangePin(selection, catalog, settings.ApplicationTheme, settings.ApplicationLanguage, token);
             }
             else catalog.ChangePin(selection, token);
             return [];

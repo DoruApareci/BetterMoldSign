@@ -40,7 +40,7 @@ public sealed partial class MainWindow
         dropContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var dropHeader = DocumentDropTarget(empty: false);
         dropContent.Children.Add(dropHeader);
-        var count = Text($"{viewModel.Documents.Count} document(s) · Drag files to change the signing order.");
+        var count = Text(Core.AppText.Format("{0} document(s) · Drag files to change the signing order.", viewModel.Documents.Count));
         Grid.SetRow(count, 1); dropContent.Children.Add(count);
         var list = new ListView
         {
@@ -52,7 +52,7 @@ public sealed partial class MainWindow
         Bind(list, ListViewBase.CanReorderItemsProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         ScrollViewer.SetVerticalScrollBarVisibility(list, ScrollBarVisibility.Auto);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, "Documents in signing order");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, Core.AppText.Text("Documents in signing order"));
         // Keep the data item on the container; replace only the template's visual content.
         list.ItemTemplate = (DataTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><ContentControl HorizontalContentAlignment='Stretch' /></DataTemplate>");
         void PrepareRow(ListViewBase sender, ContainerContentChangingEventArgs args)
@@ -74,7 +74,7 @@ public sealed partial class MainWindow
         Grid.SetRow(dropArea, 2); layout.Children.Add(dropArea);
         System.Collections.Specialized.NotifyCollectionChangedEventHandler changed = (_, _) =>
         {
-            count.Text = $"{viewModel.Documents.Count} document(s) · Drag files to change the signing order.";
+            count.Text = Core.AppText.Format("{0} document(s) · Drag files to change the signing order.", viewModel.Documents.Count);
             if (viewModel.Documents.Count == 0 && currentModule == "documents") RebuildDocumentPage();
         };
         list.Loaded += (_, _) => viewModel.Documents.CollectionChanged += changed;
@@ -87,14 +87,14 @@ public sealed partial class MainWindow
         var content = new StackPanel { Spacing = 12, Orientation = empty ? Orientation.Vertical : Orientation.Horizontal };
         content.Children.Add(new SymbolIcon(Symbol.OpenFile) { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center });
         var labels = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        labels.Children.Add(new TextBlock { Text = empty ? "Choose or drop PDF files here" : "Drop more PDF files here", FontSize = empty ? 22 : 16, TextWrapping = TextWrapping.Wrap });
+        labels.Children.Add(new TextBlock { Text = Core.AppText.Text(empty ? "Choose or drop PDF files here" : "Drop more PDF files here"), FontSize = empty ? 22 : 16, TextWrapping = TextWrapping.Wrap });
         labels.Children.Add(Text("PDF · up to 10 MiB per document")); content.Children.Add(labels);
         var choose = Button(empty ? "Choose files…" : "Add files…", OpenDocumentAsync);
         choose.HorizontalAlignment = empty ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         choose.VerticalAlignment = VerticalAlignment.Center; content.Children.Add(choose);
         var drop = Card(content); drop.Padding = new Thickness(empty ? 32 : 16); drop.AllowDrop = true;
         if (!empty) { drop.Padding = new Thickness(0); drop.BorderThickness = new Thickness(0); }
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(drop, "Drop PDF documents here");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(drop, Core.AppText.Text("Drop PDF documents here"));
         ConfigureDocumentDrop(drop); return drop;
     }
 
@@ -193,15 +193,15 @@ public sealed partial class MainWindow
                     Grid.SetRow(text, row); Grid.SetColumn(text, column); rows.Children.Add(text);
                 }
             }
-            AddRow("Signer", "Organization", "Signature integrity", "Reported signing time");
+            AddRow(Core.AppText.Text("Signer"), Core.AppText.Text("Organization"), Core.AppText.Text("Signature integrity"), Core.AppText.Text("Reported signing time"));
             foreach (var signature in report.Signatures)
                 AddRow(signature.SignerName, string.IsNullOrEmpty(signature.Organization) ? "—" : signature.Organization,
-                    signature.IntegrityValid ? "Verified" : "Failed", signature.SigningTime?.ToLocalTime().ToString("g") ?? "Not provided");
+                    Core.AppText.Text(signature.IntegrityValid ? "Verified" : "Failed"), signature.SigningTime?.ToLocalTime().ToString("g") ?? Core.AppText.Text("Not provided"));
             content.Children.Add(rows);
             content.Children.Add(Text("Integrity only. Certificate trust and revocation are not evaluated; signing times are reported by the document."));
         }
         if (report.Errors.Count > 0 && (report.Signatures.Count > 0 || !report.Parsed))
-            content.Children.Add(new Expander { Header = "Verification details", Content = Text(string.Join("\n", report.Errors)),
+            content.Children.Add(new Expander { Header = Core.AppText.Text("Verification details"), Content = Text(string.Join("\n", report.Errors)),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
         return content;
     }
@@ -226,7 +226,7 @@ public sealed partial class MainWindow
     private async Task<string?> ChooseSignedDestinationAsync(DocumentQueueItem item)
     {
         var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(item.OriginalPath) + ".signed" };
-        picker.FileTypeChoices.Add("Signed PDF", new[] { ".pdf" }); InitializePicker(picker);
+        picker.FileTypeChoices.Add(Core.AppText.Text("Signed PDF"), new[] { ".pdf" }); InitializePicker(picker);
         return (await picker.PickSaveFileAsync())?.Path;
     }
 
@@ -235,8 +235,8 @@ public sealed partial class MainWindow
         if (viewModel.IsBusy) return;
         if (item.State == DocumentWorkState.AwaitingSave)
         {
-            var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = "Discard unsaved signed document?", Content = item.Name,
-                PrimaryButtonText = "Discard and remove", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+            var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = Core.AppText.Text("Discard unsaved signed document?"), Content = item.Name,
+                PrimaryButtonText = Core.AppText.Text("Discard and remove"), CloseButtonText = Core.AppText.Text("Cancel"), DefaultButton = ContentDialogButton.Close };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         }
         viewModel.RemoveDocument(item, discardUnsaved: true);
@@ -246,34 +246,140 @@ public sealed partial class MainWindow
     {
         if (documentPreviewOpen || viewModel.IsBusy) return;
         documentPreviewOpen = true;
+        var previousFocus = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root.XamlRoot) as Control;
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var overlay = new Grid
+        {
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(175, 0, 0, 0)),
+            RequestedTheme = ElementTheme.Dark,
+            TabFocusNavigation = Microsoft.UI.Xaml.Input.KeyboardNavigationMode.Cycle
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(overlay, Core.AppText.Text("Document preview"));
+        overlay.Children.Add(CreatePreviewPanel(overlayMode: true));
+
+        var metadata = new StackPanel { Spacing = 5 };
+        metadata.Children.Add(new TextBlock { Text = item.Name, FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = Brush("#FFFFFF") });
+        var path = new TextBlock { Text = item.Path, TextTrimming = TextTrimming.CharacterEllipsis,
+            IsTextSelectionEnabled = true, Foreground = Brush("#FFFFFF"), Opacity = .85 };
+        ToolTipService.SetToolTip(path, item.Path); metadata.Children.Add(path);
+        var size = new TextBlock { Text = Core.AppText.Format("PDF · {0}", item.FileSize), Foreground = Brush("#FFFFFF"), Opacity = .85 };
+        metadata.Children.Add(size);
+        if (viewModel.IsPendingSave(item)) metadata.Children.Add(new TextBlock
+        {
+            Text = Core.AppText.Text("Previewing the signed result — not saved yet"), Foreground = Brush("#FFFFFF"), TextWrapping = TextWrapping.Wrap
+        });
+        var information = new Border
+        {
+            Child = metadata, Background = new SolidColorBrush(Windows.UI.Color.FromArgb(168, 0, 0, 0)),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Margin = new Thickness(20, 12, 76, 0),
+            MaxWidth = 620, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top
+        };
+        bool topHeader = viewModel.PreviewInformationLayout == "Top";
+        if (topHeader)
+        {
+            information.HorizontalAlignment = HorizontalAlignment.Stretch;
+            information.MaxWidth = double.PositiveInfinity;
+            information.CornerRadius = new CornerRadius(0);
+            information.Margin = new Thickness(0);
+            information.Padding = new Thickness(24, 18, 84, 48);
+            information.Background = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops = [new GradientStop { Color = Windows.UI.Color.FromArgb(235, 0, 0, 0), Offset = 0 },
+                    new GradientStop { Color = Windows.UI.Color.FromArgb(180, 0, 0, 0), Offset = .6 },
+                    new GradientStop { Color = Windows.UI.Color.FromArgb(0, 0, 0, 0), Offset = 1 }]
+            };
+        }
+        overlay.Children.Add(information);
+        void FitInformation() { if (!topHeader) information.MaxWidth = Math.Clamp((root.ActualWidth - pageCanvas.Width) / 2 - 40, 180, 620); }
+        SizeChangedEventHandler resized = (_, _) => DispatcherQueue.TryEnqueue(FitInformation);
+        root.SizeChanged += resized;
+        var informationTimer = DispatcherQueue.CreateTimer();
+        informationTimer.Interval = TimeSpan.FromSeconds(4);
+        bool hoveringInformation = false;
+        void HideInformation() { informationTimer.Stop(); hoveringInformation = false; information.Visibility = Visibility.Collapsed; }
+        void ShowInformation() { information.Visibility = Visibility.Visible; informationTimer.Stop(); informationTimer.Start(); }
+        informationTimer.Tick += (_, _) =>
+        {
+            if (!hoveringInformation && string.IsNullOrEmpty(path.SelectedText)) HideInformation();
+        };
+        information.PointerEntered += (_, _) => hoveringInformation = true;
+        information.PointerExited += (_, _) => { hoveringInformation = false; informationTimer.Start(); };
+        information.PointerWheelChanged += (_, _) => HideInformation();
+        previewInteraction = HideInformation;
+        togglePreviewInformation = () => { if (information.Visibility == Visibility.Visible) HideInformation(); else ShowInformation(); };
+        overlay.AddHandler(UIElement.PointerMovedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, args) =>
+        {
+            if (args.GetCurrentPoint(overlay).Position.Y <= 24 && panStart is null) ShowInformation();
+        }), handledEventsToo: true);
+        var close = IconButton(Symbol.Cancel, Core.AppText.Text("Close preview"), () => { closed.TrySetResult(); return Task.CompletedTask; }, Core.AppText.Text("Close preview (Esc)"));
+        close.Width = close.Height = 40;
+        close.ClearValue(Control.IsEnabledProperty);
+        close.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(200, 24, 24, 24)); close.Foreground = Brush("#FFFFFF");
+        close.HorizontalAlignment = HorizontalAlignment.Right; close.VerticalAlignment = VerticalAlignment.Top;
+        close.Margin = new Thickness(0, 12, 20, 0); overlay.Children.Add(close);
+        var failure = new InfoBar { IsClosable = false, Severity = InfoBarSeverity.Error, MaxWidth = 620,
+            Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        overlay.Children.Add(failure);
+        overlay.AddHandler(UIElement.KeyDownEvent, new Microsoft.UI.Xaml.Input.KeyEventHandler((_, args) =>
+        {
+            if (args.Key == Windows.System.VirtualKey.Escape) { args.Handled = true; closed.TrySetResult(); }
+            else if (args.Key == Windows.System.VirtualKey.I) { args.Handled = true; togglePreviewInformation?.Invoke(); }
+            else if (args.Key is Windows.System.VirtualKey.PageDown or Windows.System.VirtualKey.PageUp
+                or Windows.System.VirtualKey.Up or Windows.System.VirtualKey.Down or Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right) HideInformation();
+        }), handledEventsToo: true);
+        overlay.Loaded += (_, _) => { preview.ChangeView(0, 0, 1, true); close.Focus(FocusState.Programmatic); };
+        Grid.SetRowSpan(overlay, Math.Max(1, root.RowDefinitions.Count));
+        Canvas.SetZIndex(overlay, 100);
+        bool navigationEnabled = navigation.IsEnabled;
+        navigation.IsEnabled = false;
+        root.Children.Add(overlay);
+        previewErrorHandler = message => { failure.Message = message; failure.IsOpen = true; };
+        var presenter = AppWindow.Presenter as Microsoft.UI.Windowing.OverlappedPresenter;
+        bool hadBorder = presenter?.HasBorder ?? true, hadTitleBar = presenter?.HasTitleBar ?? true;
+        Visibility titleVisibility = applicationTitleBar?.Visibility ?? Visibility.Visible;
         try
         {
-            var snapshot = await viewModel.ReadDocumentPreviewAsync(item);
-            var content = new Grid { Width = Math.Max(320, Math.Min(1000, root.ActualWidth - 130)),
-                Height = Math.Max(240, Math.Min(680, root.ActualHeight - 220)), RowSpacing = 12 };
-            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var metadata = Stack(); metadata.Children.Add(Text(item.Path)); metadata.Children.Add(Text($"PDF · {DocumentQueueItem.FormatSize(snapshot.Data.Length)}"));
-            if (viewModel.IsPendingSave(item)) metadata.Children.Add(Text("Previewing the signed result — not saved yet"));
-            content.Children.Add(metadata);
-            var viewer = CreatePreviewPanel(); Grid.SetRow(viewer, 1); content.Children.Add(viewer);
-            var result = new ScrollViewer { Content = VerificationResult(snapshot.Report, item.VerificationSummary), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 170 };
-            var details = new Expander { Header = item.VerificationSummary, Content = result,
-                MaxHeight = 220, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            Grid.SetRow(details, 2); content.Children.Add(details);
-            var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = item.Name, Content = content, CloseButtonText = "Close", RequestedTheme = root.ActualTheme };
-            dialog.Resources["ContentDialogMaxWidth"] = 1150d;
-            Task shown = dialog.ShowAsync().AsTask();
-            await LoadPreviewAsync(snapshot.Data);
-            await shown;
+            if (applicationTitleBar is not null) applicationTitleBar.Visibility = Visibility.Collapsed;
+            presenter?.SetBorderAndTitleBar(hadBorder, false);
+            try
+            {
+                byte[] data = await viewModel.ReadDocumentPreviewAsync(item);
+                size.Text = Core.AppText.Format("PDF · {0}", DocumentQueueItem.FormatSize(data.Length));
+                if (!closed.Task.IsCompleted)
+                {
+                    await LoadPreviewAsync(data);
+                    FitInformation();
+                    ShowInformation();
+                }
+            }
+            catch (Exception error)
+            {
+                failure.Message = Core.AppText.Format("The document preview could not be loaded: {0}", error.Message);
+                failure.IsOpen = true;
+            }
+            await closed.Task;
         }
         finally
         {
-            DetachPreview(); ++previewGeneration;
+            informationTimer.Stop(); previewInteraction = null; togglePreviewInformation = null;
+            root.SizeChanged -= resized;
+            ++previewGeneration;
             await previewGate.WaitAsync();
-            try { pdf?.Dispose(); pdf = null; documentImage.Source = null; }
-            finally { previewGate.Release(); documentPreviewOpen = false; }
+            try
+            {
+                DetachPreview(); preview.Margin = new Thickness(0);
+                pdf?.Dispose(); pdf = null; documentImage.Source = null;
+                root.Children.Remove(overlay);
+            }
+            finally
+            {
+                previewGate.Release(); previewErrorHandler = null; documentPreviewOpen = false; navigation.IsEnabled = navigationEnabled;
+                presenter?.SetBorderAndTitleBar(hadBorder, hadTitleBar);
+                if (applicationTitleBar is not null) { applicationTitleBar.Visibility = titleVisibility; SetTitleBar(applicationTitleBar); }
+                ApplyTitleBarTheme(); previousFocus?.Focus(FocusState.Programmatic);
+            }
         }
     }
 }

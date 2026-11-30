@@ -9,6 +9,14 @@ namespace BetterMoldSign.WinUI;
 
 public sealed partial class MainWindow
 {
+    private Action<string>? previewErrorHandler;
+    private Action? previewInteraction;
+    private Action? togglePreviewInformation;
+    private void ShowPreviewError(string message)
+    {
+        if (previewErrorHandler is { } report) report(message);
+        else ShowError(message);
+    }
     private Point? panStart;
     private double panHorizontal;
     private double panVertical;
@@ -45,23 +53,33 @@ public sealed partial class MainWindow
         Grid.SetColumn(panel, 1); layout.Children.Add(panel);
     }
 
-    private Grid CreatePreviewPanel()
+    private Grid CreatePreviewPanel(bool overlayMode = false)
     {
         DetachPreview();
+        preview.Margin = overlayMode ? new Thickness(0, 0, 0, 64) : new Thickness(0);
         var panel = new Grid();
         panel.Children.Add(preview);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        Task Interact(Func<Task> action) { previewInteraction?.Invoke(); return action(); }
         if (currentModule == "signature") buttons.Children.Add(IconButton(Symbol.OpenFile, "Choose preview document", OpenDocumentAsync));
-        buttons.Children.Add(IconButton(Symbol.Back, "Previous page", () => TurnPageAsync(-1)));
+        buttons.Children.Add(IconButton(Symbol.Back, "Previous page", () => Interact(() => TurnPageAsync(-1))));
         pageLabel.VerticalAlignment = VerticalAlignment.Center; pageLabel.Margin = new Thickness(6, 0, 6, 0); buttons.Children.Add(pageLabel);
-        buttons.Children.Add(IconButton(Symbol.Forward, "Next page", () => TurnPageAsync(1)));
-        buttons.Children.Add(IconButton(Symbol.ZoomOut, "Zoom out", () => ZoomPreviewAsync(-0.25f)));
-        buttons.Children.Add(IconButton(Symbol.ZoomIn, "Zoom in", () => ZoomPreviewAsync(0.25f)));
-        buttons.Children.Add(IconButton(Symbol.FullScreen, "Fit whole page", () => { preview.ChangeView(0, 0, 1, true); FitPreview(); return Task.CompletedTask; }));
+        buttons.Children.Add(IconButton(Symbol.Forward, "Next page", () => Interact(() => TurnPageAsync(1))));
+        buttons.Children.Add(IconButton(Symbol.ZoomOut, "Zoom out", () => Interact(() => ZoomPreviewAsync(-0.25f))));
+        buttons.Children.Add(IconButton(Symbol.ZoomIn, "Zoom in", () => Interact(() => ZoomPreviewAsync(0.25f))));
+        buttons.Children.Add(IconButton(Symbol.FullScreen, "Fit whole page", () => Interact(() => { preview.ChangeView(0, 0, 1, true); FitPreview(); return Task.CompletedTask; })));
+        if (overlayMode)
+        {
+            var details = IconButton(Symbol.Help, "Show or hide file details", () => { togglePreviewInformation?.Invoke(); return Task.CompletedTask; }, "Show or hide file details (I)");
+            details.Content = new FontIcon { Glyph = "\uE946", FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = 16 };
+            buttons.Children.Add(details);
+        }
         if (currentModule == "signature") buttons.Children.Add(IconButton(Symbol.Accept, "Use this page for the signature", () => { viewModel.DefaultPage = pageIndex + 1; return Task.CompletedTask; }));
-        var toolbar = (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SolidBackgroundFillColorBaseBrush}' CornerRadius='12' Padding='5' Opacity='0.94' />");
+        var toolbar = overlayMode
+            ? new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(220, 24, 24, 24)), CornerRadius = new CornerRadius(12), Padding = new Thickness(5) }
+            : (Border)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Border xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource SolidBackgroundFillColorBaseBrush}' CornerRadius='12' Padding='5' Opacity='0.94' />");
         toolbar.Child = buttons; toolbar.HorizontalAlignment = HorizontalAlignment.Center; toolbar.VerticalAlignment = VerticalAlignment.Bottom; toolbar.Margin = new Thickness(10);
-        ToolTipService.SetToolTip(preview, "Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms.");
+        ToolTipService.SetToolTip(preview, overlayMode ? null : BetterMoldSign.Core.AppText.Text("Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms."));
         panel.Children.Add(toolbar);
         return panel;
     }
@@ -88,11 +106,13 @@ public sealed partial class MainWindow
     {
         preview.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, args) =>
         {
+            previewInteraction?.Invoke();
             if (!IsPanGesture(args, preview)) return;
             panStart = args.GetCurrentPoint(preview).Position;
             panHorizontal = preview.HorizontalOffset; panVertical = preview.VerticalOffset;
             preview.CapturePointer(args.Pointer); args.Handled = true;
         }), true);
+        preview.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler((_, _) => previewInteraction?.Invoke()), true);
         preview.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler((_, args) =>
         {
             if (panStart is not { } start) return;

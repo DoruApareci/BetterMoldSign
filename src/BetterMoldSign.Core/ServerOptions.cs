@@ -14,6 +14,8 @@ public sealed class ServerOptions
     public string? TlsCertificatePassword { get; set; }
     public string? NativeApiKey { get; set; }
     public string ApplicationTheme { get; set; } = "System";
+    public string ApplicationLanguage { get; set; } = "en";
+    public string PreviewInformationLayout { get; set; } = "Top";
     public string? ManagedTlsCertificateSha256 { get; set; }
     public string[] AllowedOrigins { get; set; } = [.. LegacyPortalOrigins];
     public string[] Pkcs11Modules { get; set; } = [];
@@ -28,6 +30,10 @@ public sealed class ServerOptions
 
     public void Validate()
     {
+        if (PreviewInformationLayout is not ("Top" or "Side"))
+            throw new ArgumentException("The preview information layout must be Top or Side.");
+        if (ApplicationLanguage is not ("en" or "ro" or "ru"))
+            throw new ArgumentException("The application language must be en, ro, or ru.");
         if (ApplicationTheme is not ("System" or "Light" or "Dark"))
             throw new ArgumentException("The application theme must be System, Light, or Dark.");
         if (HttpPort is < 0 or > 65535 || HttpsPort is < 0 or > 65535)

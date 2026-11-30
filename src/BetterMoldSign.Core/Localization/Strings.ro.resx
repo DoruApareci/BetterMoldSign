@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="   Expires: " xml:space="preserve">
+    <value>   Expiră: </value>
+  </data>
+  <data name=" bytes" xml:space="preserve">
+    <value> octeți</value>
+  </data>
+  <data name=" of {0}" xml:space="preserve">
+    <value> din {0}</value>
+  </data>
+  <data name="A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp." xml:space="preserve">
+    <value>O semnătură PDF a fost solicitată de clientul local de semnare. Alege pagina și trage ștampila vizibilă.</value>
+  </data>
+  <data name="Add files…" xml:space="preserve">
+    <value>Adaugă fișiere…</value>
+  </data>
+  <data name="Add text row" xml:space="preserve">
+    <value>Adaugă rând de text</value>
+  </data>
+  <data name="Additional text rows" xml:space="preserve">
+    <value>Rânduri de text suplimentare</value>
+  </data>
+  <data name="Advanced settings" xml:space="preserve">
+    <value>Setări avansate</value>
+  </data>
+  <data name="After download, the app and server will close for installation, then reopen. Your settings stay in place." xml:space="preserve">
+    <value>După descărcare, aplicația și serverul se vor închide pentru instalare, apoi se vor redeschide. Setările rămân neschimbate.</value>
+  </data>
+  <data name="All documents signed and saved" xml:space="preserve">
+    <value>Toate documentele au fost semnate și salvate</value>
+  </data>
+  <data name="All selected files have already been signed" xml:space="preserve">
+    <value>Toate fișierele selectate au fost deja semnate</value>
+  </data>
+  <data name="Allowed for signing" xml:space="preserve">
+    <value>Permis pentru semnare</value>
+  </data>
+  <data name="Allowed websites (exact HTTPS origins)" xml:space="preserve">
+    <value>Situri permise (origin HTTPS exacte)</value>
+  </data>
+  <data name="An absolute database path is required." xml:space="preserve">
+    <value>Este necesară o cale absolută către baza de date.</value>
+  </data>
+  <data name="Another MoldSign server uses the configured port. Stop it explicitly before enabling this server." xml:space="preserve">
+    <value>Un alt server MoldSign folosește portul configurat. Oprește-l explicit înainte de a activa acest server.</value>
+  </data>
+  <data name="App configuration" xml:space="preserve">
+    <value>Configurarea aplicației</value>
+  </data>
+  <data name="App directory" xml:space="preserve">
+    <value>Directorul aplicației</value>
+  </data>
+  <data name="App theme saved" xml:space="preserve">
+    <value>Temă aplicație salvată</value>
+  </data>
+  <data name="App version" xml:space="preserve">
+    <value>Versiunea aplicației</value>
+  </data>
+  <data name="App {0} · OS {1}" xml:space="preserve">
+    <value>Aplicație {0} · SO {1}</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Aspect</value>
+  </data>
+  <data name="Appearance profiles, images and placement" xml:space="preserve">
+    <value>Profiluri de aspect, imagini și plasare</value>
+  </data>
+  <data name="Approve and sign" xml:space="preserve">
+    <value>Aprobă și semnează</value>
+  </data>
+  <data name="Approve this PDF locally and enter the token PIN when asked." xml:space="preserve">
+    <value>Aprobă acest PDF local și introdu PIN-ul tokenului când ți se cere.</value>
+  </data>
+  <data name="Approve this specific operation?" xml:space="preserve">
+    <value>Aprobești această operațiune anume?</value>
+  </data>
+  <data name="Architecture" xml:space="preserve">
+    <value>Arhitectură</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Fundal</value>
+  </data>
+  <data name="BetterMoldSign {0} is available." xml:space="preserve">
+    <value>BetterMoldSign {0} este disponibil.</value>
+  </data>
+  <data name="BetterMoldSign — approve signature" xml:space="preserve">
+    <value>BetterMoldSign — aprobare semnătură</value>
+  </data>
+  <data name="BetterMoldSign — change user PIN" xml:space="preserve">
+    <value>BetterMoldSign — schimbare PIN utilizator</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Chenar</value>
+  </data>
+  <data name="Bottom" xml:space="preserve">
+    <value>Jos</value>
+  </data>
+  <data name="Box" xml:space="preserve">
+    <value>Chenar</value>
+  </data>
+  <data name="Browser integration" xml:space="preserve">
+    <value>Integrare în browser</value>
+  </data>
+  <data name="Build number" xml:space="preserve">
+    <value>Numărul compilării</value>
+  </data>
+  <data name="Build, installation and local service information" xml:space="preserve">
+    <value>Informații despre compilare, instalare și serviciul local</value>
+  </data>
+  <data name="Built-in Lorem Ipsum preview" xml:space="preserve">
+    <value>Previzualizare Lorem Ipsum încorporată</value>
+  </data>
+  <data name="C_onfirm new PIN" xml:space="preserve">
+    <value>C_onfirmă PIN-ul nou</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anulează</value>
+  </data>
+  <data name="Card present; signing support unconfirmed" xml:space="preserve">
+    <value>Card prezent; suport de semnare neconfirmat</value>
+  </data>
+  <data name="Certificate" xml:space="preserve">
+    <value>Certificat</value>
+  </data>
+  <data name="Certificate ID: " xml:space="preserve">
+    <value>ID certificat: </value>
+  </data>
+  <data name="Certificate SHA-256: " xml:space="preserve">
+    <value>SHA-256 certificat: </value>
+  </data>
+  <data name="Certificate information" xml:space="preserve">
+    <value>Informații despre certificat</value>
+  </data>
+  <data name="Certificate issuer" xml:space="preserve">
+    <value>Emitentul certificatului</value>
+  </data>
+  <data name="Certificate preference saved." xml:space="preserve">
+    <value>Preferință de certificat salvată.</value>
+  </data>
+  <data name="Certificate removed from Windows personal certificates." xml:space="preserve">
+    <value>Certificat eliminat din certificatele personale Windows.</value>
+  </data>
+  <data name="Certificate selection requires the updated local signing window." xml:space="preserve">
+    <value>Selectarea certificatului necesită fereastra locală de semnare actualizată.</value>
+  </data>
+  <data name="Certificate trust, qualification and revocation were not evaluated." xml:space="preserve">
+    <value>Încrederea, calificarea și revocarea certificatului nu au fost evaluate.</value>
+  </data>
+  <data name="Certificate use" xml:space="preserve">
+    <value>Utilizarea certificatului</value>
+  </data>
+  <data name="Certificate: " xml:space="preserve">
+    <value>Certificat: </value>
+  </data>
+  <data name="Certificates" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Chain requires attention" xml:space="preserve">
+    <value>Lanțul necesită atenție</value>
+  </data>
+  <data name="Chain status: {0}" xml:space="preserve">
+    <value>Starea lanțului: {0}</value>
+  </data>
+  <data name="Change PIN" xml:space="preserve">
+    <value>Schimbă PIN</value>
+  </data>
+  <data name="Change the appearance for this signature only. Your saved default stays unchanged." xml:space="preserve">
+    <value>Schimbă aspectul doar pentru această semnătură. Valoarea implicită salvată rămâne neschimbată.</value>
+  </data>
+  <data name="Change the status colors. The icon shape and the amber attention state stay the same." xml:space="preserve">
+    <value>Schimbă culorile stărilor. Forma pictogramei și starea galbenă de atenție rămân neschimbate.</value>
+  </data>
+  <data name="Change the token's user PIN in the local secure dialog." xml:space="preserve">
+    <value>Schimbă PIN-ul de utilizator al tokenului în dialogul local securizat.</value>
+  </data>
+  <data name="Change the user PIN for the whole token containing this certificate?" xml:space="preserve">
+    <value>Schimbi PIN-ul de utilizator pentru întregul token care conține acest certificat?</value>
+  </data>
+  <data name="Change token PIN…" xml:space="preserve">
+    <value>Schimbă PIN token…</value>
+  </data>
+  <data name="Changes save immediately. Turning off Use for signing hides and blocks the certificate in signing lists. It does not remove the certificate or its private key. Certificates from several providers share the same preference." xml:space="preserve">
+    <value>Modificările se salvează imediat. Dezactivarea opțiunii Folosește pentru semnare ascunde și blochează certificatul în listele de semnare. Nu elimină certificatul sau cheia sa privată. Certificatele de la mai mulți furnizori partajează aceeași preferință.</value>
+  </data>
+  <data name="Check for a newer version" xml:space="preserve">
+    <value>Verifică dacă există o versiune mai nouă</value>
+  </data>
+  <data name="Choose English, Romanian or Russian." xml:space="preserve">
+    <value>Alege engleză, română sau rusă.</value>
+  </data>
+  <data name="Choose PDF documents only." xml:space="preserve">
+    <value>Alege doar documente PDF.</value>
+  </data>
+  <data name="Choose PNG/JPEG…" xml:space="preserve">
+    <value>Alege PNG/JPEG…</value>
+  </data>
+  <data name="Choose a PNG/JPEG no larger than 2 MB." xml:space="preserve">
+    <value>Alege un PNG/JPEG de maximum 2 MB.</value>
+  </data>
+  <data name="Choose a new filename to preserve original PDFs and earlier signed results." xml:space="preserve">
+    <value>Alege un nou nume de fișier pentru a păstra PDF-urile originale și rezultatele semnate anterior.</value>
+  </data>
+  <data name="Choose a non-empty PDF no larger than 10 MiB." xml:space="preserve">
+    <value>Alege un PDF nevid de maximum 10 MiB.</value>
+  </data>
+  <data name="Choose files…" xml:space="preserve">
+    <value>Alege fișiere…</value>
+  </data>
+  <data name="Choose non-empty PDFs no larger than 10 MiB each." xml:space="preserve">
+    <value>Alege PDF-uri nevide de maximum 10 MiB fiecare.</value>
+  </data>
+  <data name="Choose or drop PDF files here" xml:space="preserve">
+    <value>Alege sau plasează fișiere PDF aici</value>
+  </data>
+  <data name="Choose preview document" xml:space="preserve">
+    <value>Alege documentul de previzualizat</value>
+  </data>
+  <data name="Choose the appearance for the app. System follows Windows, including contrast settings." xml:space="preserve">
+    <value>Alege aspectul aplicației. Opțiunea Sistem urmează setările Windows, inclusiv cele de contrast.</value>
+  </data>
+  <data name="Choose the certificate that signs this document. Changing it clears any entered PIN." xml:space="preserve">
+    <value>Alege certificatul care semnează acest document. Schimbarea lui șterge PIN-ul introdus.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents at a time." xml:space="preserve">
+    <value>Alege maximum 100 documente PDF odată.</value>
+  </data>
+  <data name="Choose up to 100 PDF documents." xml:space="preserve">
+    <value>Alege maximum 100 documente PDF.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Închide</value>
+  </data>
+  <data name="Close preview" xml:space="preserve">
+    <value>Închide previzualizarea</value>
+  </data>
+  <data name="Close preview (Esc)" xml:space="preserve">
+    <value>Închide previzualizarea (Esc)</value>
+  </data>
+  <data name="Colors for stopped, running and recognized token states" xml:space="preserve">
+    <value>Culori pentru stările oprit, în funcțiune și token recunoscut</value>
+  </data>
+  <data name="Combined local PIN approval is unavailable." xml:space="preserve">
+    <value>Aprobarea combinată locală cu PIN nu este disponibilă.</value>
+  </data>
+  <data name="Complete or cancel the pending signing approval before changing server state." xml:space="preserve">
+    <value>Finalizează sau anulează aprobarea de semnare în așteptare înainte de a schimba starea serverului.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Configurație</value>
+  </data>
+  <data name="Configuration database" xml:space="preserve">
+    <value>Baza de date de configurare</value>
+  </data>
+  <data name="Configuration storage" xml:space="preserve">
+    <value>Stocarea configurației</value>
+  </data>
+  <data name="Copy diagnostics" xml:space="preserve">
+    <value>Copiază diagnosticarea</value>
+  </data>
+  <data name="Could not start the separate signing server." xml:space="preserve">
+    <value>Serverul separat de semnare nu a putut porni.</value>
+  </data>
+  <data name="Create and edit reusable signature appearances" xml:space="preserve">
+    <value>Creează și editează aspecte de semnătură reutilizabile</value>
+  </data>
+  <data name="Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan." xml:space="preserve">
+    <value>Ctrl + rotiță pentru zoom. Trage cu Ctrl + butonul stâng sau cu butonul din mijloc pentru deplasare.</value>
+  </data>
+  <data name="Current request" xml:space="preserve">
+    <value>Cererea curentă</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Întunecat</value>
+  </data>
+  <data name="Database schema" xml:space="preserve">
+    <value>Schema bazei de date</value>
+  </data>
+  <data name="Database size" xml:space="preserve">
+    <value>Dimensiunea bazei de date</value>
+  </data>
+  <data name="Date and time" xml:space="preserve">
+    <value>Data și ora</value>
+  </data>
+  <data name="Default for new signing requests" xml:space="preserve">
+    <value>Implicit pentru cererile noi de semnare</value>
+  </data>
+  <data name="Default signature profile updated." xml:space="preserve">
+    <value>Profilul implicit de semnătură a fost actualizat.</value>
+  </data>
+  <data name="Delete profile" xml:space="preserve">
+    <value>Șterge profilul</value>
+  </data>
+  <data name="Delete profile…" xml:space="preserve">
+    <value>Șterge profilul…</value>
+  </data>
+  <data name="Delete signature profile?" xml:space="preserve">
+    <value>Ștergi profilul de semnătură?</value>
+  </data>
+  <data name="Development / standalone copy" xml:space="preserve">
+    <value>Copie de dezvoltare / independentă</value>
+  </data>
+  <data name="Diagnostics" xml:space="preserve">
+    <value>Diagnosticare</value>
+  </data>
+  <data name="Discard and exit" xml:space="preserve">
+    <value>Renunță și ieși</value>
+  </data>
+  <data name="Discard and remove" xml:space="preserve">
+    <value>Renunță și elimină</value>
+  </data>
+  <data name="Discard the unsaved signed PDF and exit?" xml:space="preserve">
+    <value>Renunți la PDF-ul semnat nesalvat și ieși?</value>
+  </data>
+  <data name="Discard unsaved signed document?" xml:space="preserve">
+    <value>Renunți la documentul semnat nesalvat?</value>
+  </data>
+  <data name="Discovery could not start." xml:space="preserve">
+    <value>Descoperirea nu a putut porni.</value>
+  </data>
+  <data name="Discovery returned no result." xml:space="preserve">
+    <value>Descoperirea nu a returnat niciun rezultat.</value>
+  </data>
+  <data name="Document SHA-256: " xml:space="preserve">
+    <value>SHA-256 document: </value>
+  </data>
+  <data name="Document contains changes after signing" xml:space="preserve">
+    <value>Documentul conține modificări după semnare</value>
+  </data>
+  <data name="Document could not be verified" xml:space="preserve">
+    <value>Documentul nu a putut fi verificat</value>
+  </data>
+  <data name="Document preview" xml:space="preserve">
+    <value>Previzualizare document</value>
+  </data>
+  <data name="Documents in signing order" xml:space="preserve">
+    <value>Documente în ordinea semnării</value>
+  </data>
+  <data name="Download and install" xml:space="preserve">
+    <value>Descarcă și instalează</value>
+  </data>
+  <data name="Download the installer from GitHub to update this copy." xml:space="preserve">
+    <value>Descarcă instalatorul de pe GitHub pentru a actualiza această copie.</value>
+  </data>
+  <data name="Downloading update" xml:space="preserve">
+    <value>Se descarcă actualizarea</value>
+  </data>
+  <data name="Drag to set signature position" xml:space="preserve">
+    <value>Trage pentru a stabili poziția semnăturii</value>
+  </data>
+  <data name="Draw a graphical stamp in the PDF. The cryptographic signature is always applied." xml:space="preserve">
+    <value>Desenează o ștampilă grafică în PDF. Semnătura criptografică se aplică întotdeauna.</value>
+  </data>
+  <data name="Draw a thin rectangle around this row, for example a boxed footer." xml:space="preserve">
+    <value>Desenează un dreptunghi subțire în jurul acestui rând, de exemplu un subsol încadrat.</value>
+  </data>
+  <data name="Draw the outer border around the complete graphical signature." xml:space="preserve">
+    <value>Desenează chenarul exterior în jurul întregii semnături grafice.</value>
+  </data>
+  <data name="Drop PDF documents here" xml:space="preserve">
+    <value>Plasează documente PDF aici</value>
+  </data>
+  <data name="Drop more PDF files here" xml:space="preserve">
+    <value>Plasează mai multe fișiere PDF aici</value>
+  </data>
+  <data name="Enable server" xml:space="preserve">
+    <value>Activează serverul</value>
+  </data>
+  <data name="Enable the local server first." xml:space="preserve">
+    <value>Activează mai întâi serverul local.</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>Engleză</value>
+  </data>
+  <data name="Enter the current PIN and the same new PIN twice." xml:space="preserve">
+    <value>Introdu PIN-ul curent și același PIN nou de două ori.</value>
+  </data>
+  <data name="Exit desktop (leave server running)" xml:space="preserve">
+    <value>Ieși din aplicație (serverul rămâne pornit)</value>
+  </data>
+  <data name="Expires {0}" xml:space="preserve">
+    <value>Expiră {0}</value>
+  </data>
+  <data name="Expires: " xml:space="preserve">
+    <value>Expiră: </value>
+  </data>
+  <data name="Expires: {0}" xml:space="preserve">
+    <value>Expiră: {0}</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Eșuat</value>
+  </data>
+  <data name="Fit page" xml:space="preserve">
+    <value>Potrivește pagina</value>
+  </data>
+  <data name="Fit whole page" xml:space="preserve">
+    <value>Potrivește toată pagina</value>
+  </data>
+  <data name="GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser." xml:space="preserve">
+    <value>Versiunile GitHub nu au putut fi verificate. Depozitarul poate fi privat sau conexiunea indisponibilă. Poți deschide Releases în browser.</value>
+  </data>
+  <data name="HTTP port" xml:space="preserve">
+    <value>Port HTTP</value>
+  </data>
+  <data name="HTTPS port" xml:space="preserve">
+    <value>Port HTTPS</value>
+  </data>
+  <data name="Height (mm)" xml:space="preserve">
+    <value>Înălțime (mm)</value>
+  </data>
+  <data name="Image position" xml:space="preserve">
+    <value>Poziția imaginii</value>
+  </data>
+  <data name="Images are stored inside this profile's database when you save. Removing or replacing an image updates that profile only." xml:space="preserve">
+    <value>Imaginile sunt stocate în baza de date a profilului la salvare. Eliminarea sau înlocuirea unei imagini actualizează doar acel profil.</value>
+  </data>
+  <data name="Include signing time in the graphical stamp." xml:space="preserve">
+    <value>Include ora semnării în ștampila grafică.</value>
+  </data>
+  <data name="Include the name from the selected signing certificate." xml:space="preserve">
+    <value>Include numele din certificatul de semnare selectat.</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Informații</value>
+  </data>
+  <data name="Installation" xml:space="preserve">
+    <value>Instalare</value>
+  </data>
+  <data name="Installed / updated" xml:space="preserve">
+    <value>Instalat / actualizat</value>
+  </data>
+  <data name="Installed Windows fonts. The selected font must support PDF embedding; unsupported fonts are rejected. Availability can differ on another PC." xml:space="preserve">
+    <value>Fonturi Windows instalate. Fontul selectat trebuie să suporte încorporarea în PDF; fonturile nesuportate sunt respinse. Disponibilitatea poate diferi pe alt PC.</value>
+  </data>
+  <data name="Installed version" xml:space="preserve">
+    <value>Versiunea instalată</value>
+  </data>
+  <data name="Integrity only. Certificate trust and revocation are not evaluated; signing times are reported by the document." xml:space="preserve">
+    <value>Doar integritate. Încrederea și revocarea certificatului nu sunt evaluate; orele de semnare sunt raportate de document.</value>
+  </data>
+  <data name="Integrity verification failed." xml:space="preserve">
+    <value>Verificarea integrității a eșuat.</value>
+  </data>
+  <data name="Integrity verified." xml:space="preserve">
+    <value>Integritate verificată.</value>
+  </data>
+  <data name="Issued by " xml:space="preserve">
+    <value>Emis de </value>
+  </data>
+  <data name="Issuer DN: " xml:space="preserve">
+    <value>Emitent DN: </value>
+  </data>
+  <data name="Issuer unavailable" xml:space="preserve">
+    <value>Emitent indisponibil</value>
+  </data>
+  <data name="Issuer: " xml:space="preserve">
+    <value>Emitent: </value>
+  </data>
+  <data name="Issuer: {0}" xml:space="preserve">
+    <value>Emitent: {0}</value>
+  </data>
+  <data name="Key / label" xml:space="preserve">
+    <value>Cheie / etichetă</value>
+  </data>
+  <data name="Key access: {0}" xml:space="preserve">
+    <value>Acces la cheie: {0}</value>
+  </data>
+  <data name="LOCAL APPROVAL REQUIRED" xml:space="preserve">
+    <value>APROBARE LOCALĂ NECESARĂ</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Limbă</value>
+  </data>
+  <data name="Language saved" xml:space="preserve">
+    <value>Limbă salvată</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Mai târziu</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Stânga</value>
+  </data>
+  <data name="Left (% of page width)" xml:space="preserve">
+    <value>Stânga (% din lățimea paginii)</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Deschis</value>
+  </data>
+  <data name="Light, dark, or follow Windows" xml:space="preserve">
+    <value>Deschis, întunecat sau urmează Windows</value>
+  </data>
+  <data name="Loading PDF preview…" xml:space="preserve">
+    <value>Se încarcă previzualizarea PDF…</value>
+  </data>
+  <data name="Local HTTPS certificate is trusted in this Windows account." xml:space="preserve">
+    <value>Certificatul local HTTPS este de încredere în acest cont Windows.</value>
+  </data>
+  <data name="Local PIN change approval is unavailable." xml:space="preserve">
+    <value>Aprobarea locală pentru schimbarea PIN nu este disponibilă.</value>
+  </data>
+  <data name="Local application" xml:space="preserve">
+    <value>Aplicație locală</value>
+  </data>
+  <data name="Local signing approval is unavailable." xml:space="preserve">
+    <value>Aprobarea locală de semnare nu este disponibilă.</value>
+  </data>
+  <data name="MPass authentication requires an RSA certificate. This certificate can still be used with supported PDF operations." xml:space="preserve">
+    <value>Autentificarea MPass necesită un certificat RSA. Acest certificat poate fi totuși folosit cu operațiunile PDF suportate.</value>
+  </data>
+  <data name="Maximum font size (pt)" xml:space="preserve">
+    <value>Dimensiune maximă font (pt)</value>
+  </data>
+  <data name="Millimetres" xml:space="preserve">
+    <value>Milimetri</value>
+  </data>
+  <data name="Module: " xml:space="preserve">
+    <value>Modul: </value>
+  </data>
+  <data name="More options for " xml:space="preserve">
+    <value>Mai multe opțiuni pentru </value>
+  </data>
+  <data name="Name: {0}" xml:space="preserve">
+    <value>Nume: {0}</value>
+  </data>
+  <data name="Navigation: " xml:space="preserve">
+    <value>Navigare: </value>
+  </data>
+  <data name="New profile" xml:space="preserve">
+    <value>Profil nou</value>
+  </data>
+  <data name="New signature profile" xml:space="preserve">
+    <value>Profil de semnătură nou</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Următor</value>
+  </data>
+  <data name="Next page" xml:space="preserve">
+    <value>Pagina următoare</value>
+  </data>
+  <data name="No Windows certificates match." xml:space="preserve">
+    <value>Niciun certificat Windows nu se potrivește.</value>
+  </data>
+  <data name="No direct token/card recognized" xml:space="preserve">
+    <value>Niciun token/card direct recunoscut</value>
+  </data>
+  <data name="No electronic signatures found" xml:space="preserve">
+    <value>Nicio semnătură electronică găsită</value>
+  </data>
+  <data name="No embedded PDF signatures found." xml:space="preserve">
+    <value>Nicio semnătură PDF încorporată găsită.</value>
+  </data>
+  <data name="No image" xml:space="preserve">
+    <value>Fără imagine</value>
+  </data>
+  <data name="No token or card certificates match." xml:space="preserve">
+    <value>Niciun certificat de token sau card nu se potrivește.</value>
+  </data>
+  <data name="No update available" xml:space="preserve">
+    <value>Nicio actualizare disponibilă</value>
+  </data>
+  <data name="Not applicable to this copy" xml:space="preserve">
+    <value>Nu se aplică acestei copii</value>
+  </data>
+  <data name="Not evaluated" xml:space="preserve">
+    <value>Nu a fost evaluat</value>
+  </data>
+  <data name="Not provided" xml:space="preserve">
+    <value>Nu este furnizat</value>
+  </data>
+  <data name="Not registered" xml:space="preserve">
+    <value>Nu este înregistrat</value>
+  </data>
+  <data name="Not used for signing" xml:space="preserve">
+    <value>Nu este folosit pentru semnare</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Activat</value>
+  </data>
+  <data name="Open GitHub Releases" xml:space="preserve">
+    <value>Deschide GitHub Releases</value>
+  </data>
+  <data name="Open a PDF first." xml:space="preserve">
+    <value>Deschide mai întâi un PDF.</value>
+  </data>
+  <data name="Open a PDF to inspect its signatures." xml:space="preserve">
+    <value>Deschide un PDF pentru a-i inspecta semnăturile.</value>
+  </data>
+  <data name="Open release page" xml:space="preserve">
+    <value>Deschide pagina versiunii</value>
+  </data>
+  <data name="Operation failed" xml:space="preserve">
+    <value>Operațiunea a eșuat</value>
+  </data>
+  <data name="Optional middleware modules (one absolute path per line)" xml:space="preserve">
+    <value>Module middleware opționale (o cale absolută pe rând)</value>
+  </data>
+  <data name="Organization" xml:space="preserve">
+    <value>Organizație</value>
+  </data>
+  <data name="PDF document signing" xml:space="preserve">
+    <value>Semnare document PDF</value>
+  </data>
+  <data name="PDF preview: " xml:space="preserve">
+    <value>Previzualizare PDF: </value>
+  </data>
+  <data name="PIN change cancelled." xml:space="preserve">
+    <value>Schimbarea PIN a fost anulată.</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build" xml:space="preserve">
+    <value>Întreținerea PIN nu este disponibilă în această compilare</value>
+  </data>
+  <data name="PIN maintenance is unavailable in this build. Independent signing remains available; PIN maintenance needs the optional vendor component." xml:space="preserve">
+    <value>Întreținerea PIN nu este disponibilă în această compilare. Semnarea independentă rămâne disponibilă; întreținerea PIN necesită componenta opțională a furnizorului.</value>
+  </data>
+  <data name="Page (-1 = last)" xml:space="preserve">
+    <value>Pagina (-1 = ultima)</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Pagina {0} din {1}</value>
+  </data>
+  <data name="Page —" xml:space="preserve">
+    <value>Pagina —</value>
+  </data>
+  <data name="Per-user Windows Installer" xml:space="preserve">
+    <value>Windows Installer per utilizator</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Poziție</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Previzualizare</value>
+  </data>
+  <data name="Preview document" xml:space="preserve">
+    <value>Previzualizează documentul</value>
+  </data>
+  <data name="Preview zoom" xml:space="preserve">
+    <value>Zoom previzualizare</value>
+  </data>
+  <data name="Previewing the signed result — not saved yet" xml:space="preserve">
+    <value>Previzualizarea rezultatului semnat — încă nesalvat</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Precedent</value>
+  </data>
+  <data name="Previous page" xml:space="preserve">
+    <value>Pagina precedentă</value>
+  </data>
+  <data name="Profile name" xml:space="preserve">
+    <value>Numele profilului</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>Profiluri</value>
+  </data>
+  <data name="Provider details" xml:space="preserve">
+    <value>Detalii furnizor</value>
+  </data>
+  <data name="Provider discovery failed. Check installed middleware and process architecture." xml:space="preserve">
+    <value>Descoperirea furnizorului a eșuat. Verifică middleware-ul instalat și arhitectura procesului.</value>
+  </data>
+  <data name="RSA signing and the required identity attribute are present. MPass independently validates certificate trust, identity and authentication policy." xml:space="preserve">
+    <value>Semnarea RSA și atributul de identitate obligatoriu sunt prezente. MPass validează independent încrederea certificatului, identitatea și politica de autentificare.</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Pregătit</value>
+  </data>
+  <data name="Ready to verify signatures or sign this PDF." xml:space="preserve">
+    <value>Gata de verificat semnăturile sau de semnat acest PDF.</value>
+  </data>
+  <data name="Reason, Location, or blank" xml:space="preserve">
+    <value>Reason, Location sau necompletat</value>
+  </data>
+  <data name="Recognized for signing" xml:space="preserve">
+    <value>Recunoscut pentru semnare</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Reîmprospătează</value>
+  </data>
+  <data name="Refresh certificates" xml:space="preserve">
+    <value>Reîmprospătează certificatele</value>
+  </data>
+  <data name="Refresh installed certificates" xml:space="preserve">
+    <value>Reîmprospătează certificatele instalate</value>
+  </data>
+  <data name="Refresh the certificate list before changing this certificate." xml:space="preserve">
+    <value>Reîmprospătează lista de certificate înainte de a schimba acest certificat.</value>
+  </data>
+  <data name="Refresh to discover installed certificates." xml:space="preserve">
+    <value>Reîmprospătează pentru a descoperi certificatele instalate.</value>
+  </data>
+  <data name="Remove document from list" xml:space="preserve">
+    <value>Elimină documentul din listă</value>
+  </data>
+  <data name="Remove from Windows…" xml:space="preserve">
+    <value>Elimină din Windows…</value>
+  </data>
+  <data name="Remove profile image" xml:space="preserve">
+    <value>Elimină imaginea profilului</value>
+  </data>
+  <data name="Remove text row" xml:space="preserve">
+    <value>Elimină rândul de text</value>
+  </data>
+  <data name="Rendering PDF page…" xml:space="preserve">
+    <value>Se randează pagina PDF…</value>
+  </data>
+  <data name="Reported signing time" xml:space="preserve">
+    <value>Ora semnării raportată</value>
+  </data>
+  <data name="Requested by: " xml:space="preserve">
+    <value>Solicitat de: </value>
+  </data>
+  <data name="Review PDF signature" xml:space="preserve">
+    <value>Verifică semnătura PDF</value>
+  </data>
+  <data name="Review certificate" xml:space="preserve">
+    <value>Verifică certificatul</value>
+  </data>
+  <data name="Review signature request" xml:space="preserve">
+    <value>Verifică cererea de semnătură</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Dreapta</value>
+  </data>
+  <data name="Romanian" xml:space="preserve">
+    <value>Română</value>
+  </data>
+  <data name="Rows appear below the enabled name, date and issuer lines, sorted by position. Leave the key blank for plain text, such as a footer. Blank values are omitted." xml:space="preserve">
+    <value>Rândurile apar sub liniile activate de nume, dată și emitent, sortate după poziție. Lasă cheia goală pentru text simplu, precum un subsol. Valorile goale sunt omise.</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>În funcțiune</value>
+  </data>
+  <data name="Runtime" xml:space="preserve">
+    <value>Mediu de execuție</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Rusă</value>
+  </data>
+  <data name="Sample certificate authority" xml:space="preserve">
+    <value>Autoritate de certificat exemplu</value>
+  </data>
+  <data name="Sample signer" xml:space="preserve">
+    <value>Semnatar exemplu</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Salvează</value>
+  </data>
+  <data name="Save or discard the pending signed PDF first." xml:space="preserve">
+    <value>Salvează sau renunță mai întâi la PDF-ul semnat în așteptare.</value>
+  </data>
+  <data name="Save or discard the pending signed result before loading another file." xml:space="preserve">
+    <value>Salvează sau renunță la rezultatul semnat în așteptare înainte de a încărca alt fișier.</value>
+  </data>
+  <data name="Save or discard the pending signed result first." xml:space="preserve">
+    <value>Salvează sau renunță mai întâi la rezultatul semnat în așteptare.</value>
+  </data>
+  <data name="Save or explicitly discard the signed result before removing this file." xml:space="preserve">
+    <value>Salvează sau renunță explicit la rezultatul semnat înainte de a elimina acest fișier.</value>
+  </data>
+  <data name="Save profile" xml:space="preserve">
+    <value>Salvează profilul</value>
+  </data>
+  <data name="Save server settings" xml:space="preserve">
+    <value>Salvează setările serverului</value>
+  </data>
+  <data name="Save signed document" xml:space="preserve">
+    <value>Salvează documentul semnat</value>
+  </data>
+  <data name="Save the profile before making it the default." xml:space="preserve">
+    <value>Salvează profilul înainte de a-l face implicit.</value>
+  </data>
+  <data name="Save the signed PDF before installing the update." xml:space="preserve">
+    <value>Salvează PDF-ul semnat înainte de a instala actualizarea.</value>
+  </data>
+  <data name="Save the signed document before installing an update." xml:space="preserve">
+    <value>Salvează documentul semnat înainte de a instala o actualizare.</value>
+  </data>
+  <data name="Save tray colors" xml:space="preserve">
+    <value>Salvează culorile zonei de notificare</value>
+  </data>
+  <data name="Save your document first" xml:space="preserve">
+    <value>Salvează mai întâi documentul</value>
+  </data>
+  <data name="Saved profile image" xml:space="preserve">
+    <value>Imagine de profil salvată</value>
+  </data>
+  <data name="Saved signature appearance" xml:space="preserve">
+    <value>Aspect de semnătură salvat</value>
+  </data>
+  <data name="Scroll to move vertically. Hold Ctrl and drag with the left mouse button, or drag with the middle button, to pan. Ctrl + wheel or pinch zooms." xml:space="preserve">
+    <value>Derulează pentru deplasare verticală. Ține Ctrl apăsat și trage cu butonul stâng al mouse-ului sau trage cu butonul din mijloc pentru deplasare. Ctrl + rotiță sau ciupire face zoom.</value>
+  </data>
+  <data name="Search certificates by name, issuer, SHA-1 or SHA-256" xml:space="preserve">
+    <value>Caută certificate după nume, emitent, SHA-1 sau SHA-256</value>
+  </data>
+  <data name="Search name, issuer or fingerprint" xml:space="preserve">
+    <value>Caută nume, emitent sau amprentă</value>
+  </data>
+  <data name="Select a signing certificate." xml:space="preserve">
+    <value>Selectează un certificat de semnare.</value>
+  </data>
+  <data name="Select an enabled signing certificate." xml:space="preserve">
+    <value>Selectează un certificat de semnare activat.</value>
+  </data>
+  <data name="Self-issued" xml:space="preserve">
+    <value>Autosemnat</value>
+  </data>
+  <data name="Server endpoint" xml:space="preserve">
+    <value>Adresa serverului</value>
+  </data>
+  <data name="Server running" xml:space="preserve">
+    <value>Server în funcțiune</value>
+  </data>
+  <data name="Server settings saved" xml:space="preserve">
+    <value>Setări server salvate</value>
+  </data>
+  <data name="Server settings saved; server running" xml:space="preserve">
+    <value>Setări server salvate; server în funcțiune</value>
+  </data>
+  <data name="Server shutdown is still pending. Complete any local approval first." xml:space="preserve">
+    <value>Oprirea serverului este încă în așteptare. Finalizează mai întâi orice aprobare locală.</value>
+  </data>
+  <data name="Server startup did not become reachable. Check the localhost certificate and ports." xml:space="preserve">
+    <value>Serverul pornit nu a devenit accesibil. Verifică certificatul localhost și porturile.</value>
+  </data>
+  <data name="Server stopped" xml:space="preserve">
+    <value>Server oprit</value>
+  </data>
+  <data name="Settings and all signature profiles share one database:&#10;" xml:space="preserve">
+    <value>Setările și toate profilurile de semnătură partajează o bază de date:&#xA;</value>
+  </data>
+  <data name="Show BetterMoldSign" xml:space="preserve">
+    <value>Arată BetterMoldSign</value>
+  </data>
+  <data name="Show visible signature appearance" xml:space="preserve">
+    <value>Arată aspectul vizibil al semnăturii</value>
+  </data>
+  <data name="Sign &amp; verify" xml:space="preserve">
+    <value>Semnează și verifică</value>
+  </data>
+  <data name="Sign documents" xml:space="preserve">
+    <value>Semnează documente</value>
+  </data>
+  <data name="Sign the document first." xml:space="preserve">
+    <value>Semnează mai întâi documentul.</value>
+  </data>
+  <data name="Signature _profile" xml:space="preserve">
+    <value>_Profil de semnătură</value>
+  </data>
+  <data name="Signature appearance profile" xml:space="preserve">
+    <value>Profil de aspect al semnăturii</value>
+  </data>
+  <data name="Signature completed. Choose where to save the signed PDF." xml:space="preserve">
+    <value>Semnătură finalizată. Alege unde să salvezi PDF-ul semnat.</value>
+  </data>
+  <data name="Signature integrity" xml:space="preserve">
+    <value>Integritatea semnăturii</value>
+  </data>
+  <data name="Signature integrity verification failed" xml:space="preserve">
+    <value>Verificarea integrității semnăturii a eșuat</value>
+  </data>
+  <data name="Signature profile deleted" xml:space="preserve">
+    <value>Profil de semnătură șters</value>
+  </data>
+  <data name="Signature profile saved." xml:space="preserve">
+    <value>Profil de semnătură salvat.</value>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>Semnături</value>
+  </data>
+  <data name="Signed PDF" xml:space="preserve">
+    <value>PDF semnat</value>
+  </data>
+  <data name="Signed PDF saved: " xml:space="preserve">
+    <value>PDF semnat salvat: </value>
+  </data>
+  <data name="Signed and saved" xml:space="preserve">
+    <value>Semnat și salvat</value>
+  </data>
+  <data name="Signed result saved. You can continue with the remaining files." xml:space="preserve">
+    <value>Rezultat semnat salvat. Poți continua cu fișierele rămase.</value>
+  </data>
+  <data name="Signed — choose a destination" xml:space="preserve">
+    <value>Semnat — alege o destinație</value>
+  </data>
+  <data name="Signer" xml:space="preserve">
+    <value>Semnatar</value>
+  </data>
+  <data name="Signer name" xml:space="preserve">
+    <value>Numele semnatarului</value>
+  </data>
+  <data name="Signing _certificate" xml:space="preserve">
+    <value>_Certificat de semnare</value>
+  </data>
+  <data name="Signing certificate" xml:space="preserve">
+    <value>Certificat de semnare</value>
+  </data>
+  <data name="Signing certificate preferences saved" xml:space="preserve">
+    <value>Preferințele certificatelor de semnare au fost salvate</value>
+  </data>
+  <data name="Signing consent" xml:space="preserve">
+    <value>Consimțământ de semnare</value>
+  </data>
+  <data name="Signing paused. Save or discard the signed result; later files were not submitted." xml:space="preserve">
+    <value>Semnare pusă în pauză. Salvează sau renunță la rezultatul semnat; fișierele următoare nu au fost trimise.</value>
+  </data>
+  <data name="Signing permissions and token maintenance" xml:space="preserve">
+    <value>Permisiuni de semnare și întreținere token</value>
+  </data>
+  <data name="Signing providers" xml:space="preserve">
+    <value>Furnizori de semnare</value>
+  </data>
+  <data name="Signing stopped at {0}. Later files were not submitted." xml:space="preserve">
+    <value>Semnare oprită la {0}. Fișierele următoare nu au fost trimise.</value>
+  </data>
+  <data name="Signing {0} of {1}: {2}" xml:space="preserve">
+    <value>Se semnează {0} din {1}: {2}</value>
+  </data>
+  <data name="Signing…" xml:space="preserve">
+    <value>Se semnează…</value>
+  </data>
+  <data name="Size and position" xml:space="preserve">
+    <value>Dimensiune și poziție</value>
+  </data>
+  <data name="Size: " xml:space="preserve">
+    <value>Dimensiune: </value>
+  </data>
+  <data name="Source revision" xml:space="preserve">
+    <value>Revizia sursei</value>
+  </data>
+  <data name="Sources: {0}" xml:space="preserve">
+    <value>Surse: {0}</value>
+  </data>
+  <data name="Stamp border" xml:space="preserve">
+    <value>Chenarul ștampilei</value>
+  </data>
+  <data name="Start server" xml:space="preserve">
+    <value>Pornește serverul</value>
+  </data>
+  <data name="Start server when this app opens" xml:space="preserve">
+    <value>Pornește serverul la deschiderea aplicației</value>
+  </data>
+  <data name="Stop server" xml:space="preserve">
+    <value>Oprește serverul</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="Stopped / unreachable" xml:space="preserve">
+    <value>Oprit / inaccesibil</value>
+  </data>
+  <data name="Subject: " xml:space="preserve">
+    <value>Subiect: </value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Sistem</value>
+  </data>
+  <data name="TLS certificate PFX" xml:space="preserve">
+    <value>Certificat TLS PFX</value>
+  </data>
+  <data name="Text and border" xml:space="preserve">
+    <value>Text și chenar</value>
+  </data>
+  <data name="The PDF preview could not be loaded: {0}" xml:space="preserve">
+    <value>Previzualizarea PDF nu a putut fi încărcată: {0}</value>
+  </data>
+  <data name="The application language must be en, ro, or ru." xml:space="preserve">
+    <value>Limba aplicației trebuie să fie en, ro sau ru.</value>
+  </data>
+  <data name="The certificate was removed from Windows, but its saved preference could not be removed. Check database access and refresh the certificate list." xml:space="preserve">
+    <value>Certificatul a fost eliminat din Windows, dar preferința salvată nu a putut fi eliminată. Verifică accesul la baza de date și reîmprospătează lista de certificate.</value>
+  </data>
+  <data name="The document preview could not be loaded: {0}" xml:space="preserve">
+    <value>Previzualizarea documentului nu a putut fi încărcată: {0}</value>
+  </data>
+  <data name="The installed font list could not be loaded. The current profile font is retained." xml:space="preserve">
+    <value>Lista fonturilor instalate nu a putut fi încărcată. Fontul curent al profilului este păstrat.</value>
+  </data>
+  <data name="The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases." xml:space="preserve">
+    <value>Instalatorul sau actualizatorul nu a putut fi pregătit. Versiunea instalată rămâne disponibilă. Reîncearcă mai târziu sau folosește GitHub Releases.</value>
+  </data>
+  <data name="The language could not be saved: {0}" xml:space="preserve">
+    <value>Limba nu a putut fi salvată: {0}</value>
+  </data>
+  <data name="The local server is unreachable." xml:space="preserve">
+    <value>Serverul local este inaccesibil.</value>
+  </data>
+  <data name="The selected file is not a PDF." xml:space="preserve">
+    <value>Fișierul selectat nu este PDF.</value>
+  </data>
+  <data name="The selected file is not a PDF: " xml:space="preserve">
+    <value>Fișierul selectat nu este PDF: </value>
+  </data>
+  <data name="The separate signing server was not found. Build or publish both apps." xml:space="preserve">
+    <value>Serverul separat de semnare nu a fost găsit. Compilează sau publică ambele aplicații.</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry.&#10;&#10;" xml:space="preserve">
+    <value>Serverul nu a putut fi închis în siguranță. Finalizează sau anulează orice operațiune de semnare sau PIN, apoi reîncearcă.&#xA;&#xA;</value>
+  </data>
+  <data name="The server did not return a signing session." xml:space="preserve">
+    <value>Serverul nu a returnat o sesiune de semnare.</value>
+  </data>
+  <data name="The server returned an unexpected result location." xml:space="preserve">
+    <value>Serverul a returnat o locație de rezultat neașteptată.</value>
+  </data>
+  <data name="The signed result has not been saved. Choose Cancel to save it first." xml:space="preserve">
+    <value>Rezultatul semnat nu a fost salvat. Alege Anulează pentru a-l salva mai întâi.</value>
+  </data>
+  <data name="The signing server exited with code {0}. Check saved ports and TLS settings." xml:space="preserve">
+    <value>Serverul de semnare s-a închis cu codul {0}. Verifică porturile și setările TLS salvate.</value>
+  </data>
+  <data name="The stamp is visual. PDF signature validity is checked cryptographically." xml:space="preserve">
+    <value>Ștampila este vizuală. Valabilitatea semnăturii PDF este verificată criptografic.</value>
+  </data>
+  <data name="The subject SERIALNUMBER identity required by MPass is missing. This certificate remains available for other signing operations." xml:space="preserve">
+    <value>Identitatea SERIALNUMBER a subiectului, obligatorie pentru MPass, lipsește. Acest certificat rămâne disponibil pentru alte operațiuni de semnare.</value>
+  </data>
+  <data name="The theme could not be saved: " xml:space="preserve">
+    <value>Tema nu a putut fi salvată: </value>
+  </data>
+  <data name="The updater component is missing." xml:space="preserve">
+    <value>Componenta de actualizare lipsește.</value>
+  </data>
+  <data name="The updater did not start." xml:space="preserve">
+    <value>Actualizatorul nu a pornit.</value>
+  </data>
+  <data name="The updater path is invalid." xml:space="preserve">
+    <value>Calea actualizatorului este nevalidă.</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Temă</value>
+  </data>
+  <data name="This file has no pending signed result." xml:space="preserve">
+    <value>Acest fișier nu are un rezultat semnat în așteptare.</value>
+  </data>
+  <data name="This operation has no further PIN authorization." xml:space="preserve">
+    <value>Această operațiune nu are altă autorizare PIN.</value>
+  </data>
+  <data name="This page could not be rendered: {0}" xml:space="preserve">
+    <value>Această pagină nu a putut fi randată: {0}</value>
+  </data>
+  <data name="This signature profile could not be used. Check its appearance settings and image in App configuration." xml:space="preserve">
+    <value>Acest profil de semnătură nu a putut fi folosit. Verifică-i setările de aspect și imaginea în Configurarea aplicației.</value>
+  </data>
+  <data name="Timestamp service URL" xml:space="preserve">
+    <value>URL serviciu timestamp</value>
+  </data>
+  <data name="Token PIN changed." xml:space="preserve">
+    <value>PIN token schimbat.</value>
+  </data>
+  <data name="Token PIN maintenance…" xml:space="preserve">
+    <value>Întreținere PIN token…</value>
+  </data>
+  <data name="Token recognized" xml:space="preserve">
+    <value>Token recunoscut</value>
+  </data>
+  <data name="Tokens and connected cards" xml:space="preserve">
+    <value>Tokenuri și carduri conectate</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>Sus</value>
+  </data>
+  <data name="Top (% of page height)" xml:space="preserve">
+    <value>Sus (% din înălțimea paginii)</value>
+  </data>
+  <data name="Tray colors saved" xml:space="preserve">
+    <value>Culori zonă notificare salvate</value>
+  </data>
+  <data name="Tray icon" xml:space="preserve">
+    <value>Pictogramă zonă notificare</value>
+  </data>
+  <data name="Trust this localhost certificate?" xml:space="preserve">
+    <value>Ai încredere în acest certificat localhost?</value>
+  </data>
+  <data name="USB token" xml:space="preserve">
+    <value>Token USB</value>
+  </data>
+  <data name="USB token / card" xml:space="preserve">
+    <value>Token / card USB</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Indisponibil</value>
+  </data>
+  <data name="Unavailable in the Windows Installer record" xml:space="preserve">
+    <value>Indisponibil în registrul Windows Installer</value>
+  </data>
+  <data name="Unavailable in this build" xml:space="preserve">
+    <value>Indisponibil în această compilare</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Necunoscut</value>
+  </data>
+  <data name="Update available" xml:space="preserve">
+    <value>Actualizare disponibilă</value>
+  </data>
+  <data name="Update not installed" xml:space="preserve">
+    <value>Actualizare neinstalată</value>
+  </data>
+  <data name="Update postponed" xml:space="preserve">
+    <value>Actualizare amânată</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Actualizări</value>
+  </data>
+  <data name="Updates unavailable" xml:space="preserve">
+    <value>Actualizări indisponibile</value>
+  </data>
+  <data name="Use as default" xml:space="preserve">
+    <value>Folosește ca implicit</value>
+  </data>
+  <data name="Use for signing" xml:space="preserve">
+    <value>Folosește pentru semnare</value>
+  </data>
+  <data name="Use for signing: {0}" xml:space="preserve">
+    <value>Folosește pentru semnare: {0}</value>
+  </data>
+  <data name="Use the saved profile for new requests. Unsaved edits are not applied." xml:space="preserve">
+    <value>Folosește profilul salvat pentru cererile noi. Modificările nesalvate nu se aplică.</value>
+  </data>
+  <data name="Use this page for the signature" xml:space="preserve">
+    <value>Folosește această pagină pentru semnătură</value>
+  </data>
+  <data name="Valid from: {0}" xml:space="preserve">
+    <value>Valid de la: {0}</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Valoare</value>
+  </data>
+  <data name="Verification complete" xml:space="preserve">
+    <value>Verificare finalizată</value>
+  </data>
+  <data name="Verification details" xml:space="preserve">
+    <value>Detalii verificare</value>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>Verificat</value>
+  </data>
+  <data name="Verify documents" xml:space="preserve">
+    <value>Verifică documente</value>
+  </data>
+  <data name="Verifying " xml:space="preserve">
+    <value>Se verifică </value>
+  </data>
+  <data name="Verifying…" xml:space="preserve">
+    <value>Se verifică…</value>
+  </data>
+  <data name="Visible signature" xml:space="preserve">
+    <value>Semnătură vizibilă</value>
+  </data>
+  <data name="Waiting for local approval" xml:space="preserve">
+    <value>Se așteaptă aprobarea locală</value>
+  </data>
+  <data name="Width (mm)" xml:space="preserve">
+    <value>Lățime (mm)</value>
+  </data>
+  <data name="Width and height are physical millimetres. Left and top are distances from the page edges as percentages. Text shrinks only when needed to fit the stamp. Legacy percentage-sized profiles keep their existing behavior until you edit their size." xml:space="preserve">
+    <value>Lățimea și înălțimea sunt milimetri fizici. Stânga și sus sunt distanțe de la marginile paginii, în procente. Textul se micșorează doar când trebuie să încapă în ștampilă. Profilurile moștenite cu dimensiuni procentuale își păstrează comportamentul actual până le editezi dimensiunea.</value>
+  </data>
+  <data name="Windows CSP/CNG certificates and supported STISC USB tokens are discovered automatically. Add a provider-installed PKCS#11 module only if its certificate is unavailable through Windows or the independent provider." xml:space="preserve">
+    <value>Certificatele Windows CSP/CNG și tokenurile USB STISC suportate sunt descoperite automat. Adaugă un modul PKCS#11 instalat de furnizor doar dacă certificatul lui nu este disponibil prin Windows sau prin furnizorul independent.</value>
+  </data>
+  <data name="Windows certificates" xml:space="preserve">
+    <value>Certificate Windows</value>
+  </data>
+  <data name="Windows chain trusted" xml:space="preserve">
+    <value>Lanț Windows de încredere</value>
+  </data>
+  <data name="Windows trust is required for MSign. Review the localhost certificate below." xml:space="preserve">
+    <value>Windows trebuie să aibă încredere în MSign. Verifică certificatul localhost de mai jos.</value>
+  </data>
+  <data name="You are running BetterMoldSign {0}. No newer stable release is available." xml:space="preserve">
+    <value>Rulezi BetterMoldSign {0}. Nicio versiune stabilă mai nouă nu este disponibilă.</value>
+  </data>
+  <data name="Your USB token is available for signing. Changing its PIN currently requires the optional ePass PIN maintenance component, which is not included in the GitHub installer. Use a build that includes PIN maintenance, or your token provider's PIN tool. No PIN change was attempted." xml:space="preserve">
+    <value>Tokenul USB este disponibil pentru semnare. Schimbarea PIN-ului său necesită în prezent componenta opțională de întreținere PIN ePass, care nu este inclusă în instalatorul GitHub. Folosește o compilare care include întreținerea PIN sau instrumentul PIN al furnizorului tokenului. Nu s-a încercat nicio schimbare de PIN.</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Mărește</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Micșorează</value>
+  </data>
+  <data name="_Current PIN" xml:space="preserve">
+    <value>_PIN curent</value>
+  </data>
+  <data name="_New PIN" xml:space="preserve">
+    <value>_PIN nou</value>
+  </data>
+  <data name="_Token PIN" xml:space="preserve">
+    <value>_PIN token</value>
+  </data>
+  <data name="check provider / connection errors" xml:space="preserve">
+    <value>verifică furnizorul / erori de conectare</value>
+  </data>
+  <data name="invalid" xml:space="preserve">
+    <value>nevalidă</value>
+  </data>
+  <data name="present" xml:space="preserve">
+    <value>prezent</value>
+  </data>
+  <data name="requests" xml:space="preserve">
+    <value>solicită</value>
+  </data>
+  <data name="required" xml:space="preserve">
+    <value>necesar</value>
+  </data>
+  <data name="running; USB token/card recognized" xml:space="preserve">
+    <value>în funcțiune; token/card USB recunoscut</value>
+  </data>
+  <data name="running; no direct token recognized" xml:space="preserve">
+    <value>în funcțiune; niciun token direct recunoscut</value>
+  </data>
+  <data name="unconfirmed" xml:space="preserve">
+    <value>neconfirmat</value>
+  </data>
+  <data name="valid" xml:space="preserve">
+    <value>validă</value>
+  </data>
+  <data name="{0} (Windows Installer record)" xml:space="preserve">
+    <value>{0} (înregistrare Windows Installer)</value>
+  </data>
+  <data name="{0} certificates found" xml:space="preserve">
+    <value>{0} certificate găsite</value>
+  </data>
+  <data name="{0} discovered · {1} eligible and enabled" xml:space="preserve">
+    <value>{0} descoperite · {1} eligibile și activate</value>
+  </data>
+  <data name="{0} document(s) selected" xml:space="preserve">
+    <value>{0} document(e) selectate</value>
+  </data>
+  <data name="{0} document(s) · Drag files to change the signing order." xml:space="preserve">
+    <value>{0} document(e) · Trage fișierele pentru a schimba ordinea semnării.</value>
+  </data>
+  <data name="{0} electronic signature(s) — integrity verified" xml:space="preserve">
+    <value>{0} semnături electronice — integritate verificată</value>
+  </data>
+  <data name="{0} smart-card readers; {1} cards present. Presence does not establish signing support." xml:space="preserve">
+    <value>{0} cititoare de card smart; {1} carduri prezente. Prezența nu confirmă suportul de semnare.</value>
+  </data>
+  <data name="{0} tray icon preview" xml:space="preserve">
+    <value>previzualizare pictogramă zonă notificare {0}</value>
+  </data>
+  <data name="{0} · effective {1}" xml:space="preserve">
+    <value>{0} · efectiv {1}</value>
+  </data>
+  <data name="{0} • {1} middleware modules • {2} public certificates" xml:space="preserve">
+    <value>{0} • {1} module middleware • {2} certificate publice</value>
+  </data>
+  <data name="{0} • {1} • integrity {2}" xml:space="preserve">
+    <value>{0} • {1} • integritate {2}</value>
+  </data>
+  <data name="Generated locally by BetterMoldSign for localhost.cts.md.&#10;Source: {0}&#10;Expires: {1:u}&#10;Destination: CurrentUser / Root&#10;&#10;SHA-256: {2}&#10;&#10;Approve only this exact public certificate." xml:space="preserve">
+    <value>Generat local de BetterMoldSign pentru localhost.cts.md.&#xA;Sursă: {0}&#xA;Expiră: {1:u}&#xA;Destinație: CurrentUser / Root&#xA;&#xA;SHA-256: {2}&#xA;&#xA;Aprobă doar acest certificat public exact.</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="SHA-256: " xml:space="preserve">
+    <value>SHA-256: </value>
+  </data>
+  <data name="SHA-1: " xml:space="preserve">
+    <value>SHA-1: </value>
+  </data>
+  <data name="Embedded" xml:space="preserve">
+    <value>Încorporată</value>
+  </data>
+  <data name="Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Windows CSP / CNG" xml:space="preserve">
+    <value>Windows CSP / CNG</value>
+  </data>
+  <data name="PAdES-T" xml:space="preserve">
+    <value>PAdES-T</value>
+  </data>
+  <data name="Token / card" xml:space="preserve">
+    <value>Token / card</value>
+  </data>
+  <data name="BetterMoldSign — " xml:space="preserve">
+    <value>BetterMoldSign — </value>
+  </data>
+  <data name="BetterMoldSign" xml:space="preserve">
+    <value>BetterMoldSign</value>
+  </data>
+  <data name="Binary" xml:space="preserve">
+    <value>Binar</value>
+  </data>
+  <data name="PDF · {0}" xml:space="preserve">
+    <value>PDF · {0}</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name=" · {0} Windows · {1} token/card" xml:space="preserve">
+    <value> · {0} Windows · {1} token/card</value>
+  </data>
+  <data name="Verifying {0}" xml:space="preserve">
+    <value>Se verifică {0}</value>
+  </data>
+  <data name="Document preview details" xml:space="preserve">
+    <value>Detalii în previzualizarea documentului</value>
+  </data>
+  <data name="Top fading header" xml:space="preserve">
+    <value>Antet superior cu fundal estompat</value>
+  </data>
+  <data name="Compact side panel" xml:space="preserve">
+    <value>Panou lateral compact</value>
+  </data>
+  <data name="Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them." xml:space="preserve">
+    <value>Detaliile se ascund când deplasezi documentul, modifici mărirea sau schimbi pagina. Du cursorul la marginea de sus ori folosește butonul de informații pentru a le afișa.</value>
+  </data>
+  <data name="The preview layout could not be saved: {0}" xml:space="preserve">
+    <value>Aspectul previzualizării nu a putut fi salvat: {0}</value>
+  </data>
+  <data name="Show or hide file details" xml:space="preserve">
+    <value>Afișează sau ascunde detaliile fișierului</value>
+  </data>
+  <data name="Show or hide file details (I)" xml:space="preserve">
+    <value>Afișează sau ascunde detaliile fișierului (I)</value>
+  </data>
+  <data name="Local signing server" xml:space="preserve">
+    <value>Server local de semnare</value>
+  </data>
+  <data name="PDF · up to 10 MiB per document" xml:space="preserve">
+    <value>PDF · maximum 10 MiB pentru fiecare document</value>
+  </data>
+  <data name="The server could not close safely. Finish or cancel any signing or PIN operation, then retry." xml:space="preserve">
+    <value>Serverul nu s-a putut închide în siguranță. Finalizează sau anulează operația de semnare ori cu PIN, apoi încearcă din nou.</value>
+  </data>
+  <data name="Trust reviewed certificate" xml:space="preserve">
+    <value>Acordă încredere certificatului verificat</value>
+  </data>
+</root>

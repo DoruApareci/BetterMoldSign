@@ -20,10 +20,11 @@ public sealed partial class MainWindow : Window
     private readonly MainViewModel viewModel = new();
     private readonly Grid root = (Grid)Microsoft.UI.Xaml.Markup.XamlReader.Load("<Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}' />");
     private readonly ThemeSettings? titleBarThemeSettings;
+    private readonly TitleBar? applicationTitleBar;
     private readonly ContentControl page = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly NavigationView navigation = new() { IsSettingsVisible = false, IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed, PaneDisplayMode = NavigationViewPaneDisplayMode.Left, OpenPaneLength = 240, AlwaysShowHeader = false };
     private readonly InfoBar error = new() { Severity = InfoBarSeverity.Error, IsClosable = true };
-    private readonly InfoBar trust = new() { Severity = InfoBarSeverity.Informational, IsClosable = false, Title = "Browser integration" };
+    private readonly InfoBar trust = new() { Severity = InfoBarSeverity.Informational, IsClosable = false, Title = Core.AppText.Text("Browser integration") };
     private readonly Canvas pageCanvas = new() { Width = 600, Background = Brush("#FFFFFF") };
     private readonly Image documentImage = new() { Width = 600, Stretch = Stretch.Fill };
     private readonly Border stamp = new() { BorderThickness = new Thickness(1), Padding = new Thickness(7), CanDrag = false };
@@ -96,6 +97,7 @@ public sealed partial class MainWindow : Window
                 Title = Title,
                 IconSource = new ImageIconSource { ImageSource = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "BetterMoldSign.png"))) }
             };
+            applicationTitleBar = titleBar;
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.Children.Add(titleBar);
@@ -154,9 +156,9 @@ public sealed partial class MainWindow : Window
             try
             {
                 ShowWindow();
-                var confirm = new ContentDialog { XamlRoot = root.XamlRoot, Title = "Discard the unsaved signed PDF and exit?",
-                    Content = "The signed result has not been saved. Choose Cancel to save it first.", PrimaryButtonText = "Discard and exit",
-                    CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+                var confirm = new ContentDialog { XamlRoot = root.XamlRoot, Title = Core.AppText.Text("Discard the unsaved signed PDF and exit?"),
+                    Content = Core.AppText.Text("The signed result has not been saved. Choose Cancel to save it first."), PrimaryButtonText = Core.AppText.Text("Discard and exit"),
+                    CloseButtonText = Core.AppText.Text("Cancel"), DefaultButton = ContentDialogButton.Close };
                 if (await confirm.ShowAsync() != ContentDialogResult.Primary) return;
             }
             catch (Exception failure) { ShowError(failure.Message); return; }
@@ -167,7 +169,7 @@ public sealed partial class MainWindow : Window
         finally { previewGate.Release(); }
     }
 
-    private static NavigationViewItem Nav(string title, string tag, Symbol icon) => new() { Content = title, Tag = tag, Icon = new SymbolIcon(icon) };
+    private static NavigationViewItem Nav(string title, string tag, Symbol icon) => new() { Content = Core.AppText.Text(title), Tag = tag, Icon = new SymbolIcon(icon) };
     private void Navigate(string module)
     {
         currentModule = module;
@@ -181,7 +183,7 @@ public sealed partial class MainWindow : Window
     private UIElement ServerPage()
     {
         var panel = Stack(); panel.Children.Add(Heading("Local signing server"));
-        var toggle = new ToggleSwitch { Header = "Enable server", OnContent = "Running", OffContent = "Stopped" };
+        var toggle = new ToggleSwitch { Header = Core.AppText.Text("Enable server"), OnContent = Core.AppText.Text("Running"), OffContent = Core.AppText.Text("Stopped") };
         Bind(toggle, ToggleSwitch.IsOnProperty, nameof(viewModel.IsServerEnabled), BindingMode.OneWay);
         Bind(toggle, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
         toggle.Toggled += async (_, _) => { if (toggle.IsOn != viewModel.IsServerEnabled) await viewModel.SetServerEnabledAsync(toggle.IsOn); };
@@ -196,7 +198,7 @@ public sealed partial class MainWindow : Window
         advanced.Children.Add(Edit("Allowed websites (exact HTTPS origins)", nameof(viewModel.AllowedOriginsText), multiline: true));
         advanced.Children.Add(Help("Signing providers", "Windows CSP/CNG certificates and supported STISC USB tokens are discovered automatically. Add a provider-installed PKCS#11 module only if its certificate is unavailable through Windows or the independent provider."));
         advanced.Children.Add(Edit("Optional middleware modules (one absolute path per line)", nameof(viewModel.Pkcs11Modules), multiline: true));
-        panel.Children.Add(new Expander { Header = "Advanced settings", Content = advanced, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
+        panel.Children.Add(new Expander { Header = Core.AppText.Text("Advanced settings"), Content = advanced, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch });
         panel.Children.Add(Button("Save server settings", viewModel.SaveServerAsync));
         panel.Children.Add(Button("Refresh installed certificates", () => viewModel.RefreshAsync()));
         panel.Children.Add(Help("Provider details", viewModel.ProviderStatus));
@@ -207,19 +209,28 @@ public sealed partial class MainWindow : Window
     {
         var panel = Stack(); panel.Children.Add(Breadcrumbs(("App configuration", "app"), ("Appearance", "theme")));
         panel.Children.Add(Text("Choose the appearance for the app. System follows Windows, including contrast settings."));
-        var theme = new ComboBox { Header = "Appearance", ItemsSource = new[] { "System", "Light", "Dark" }, Width = 260 };
-        Bind(theme, ComboBox.SelectedItemProperty, nameof(viewModel.ThemePreference)); panel.Children.Add(theme);
+        var theme = new ComboBox { Header = Core.AppText.Text("Appearance"), ItemsSource = new[]
+            { new ThemeChoice("System", Core.AppText.Text("System")), new ThemeChoice("Light", Core.AppText.Text("Light")), new ThemeChoice("Dark", Core.AppText.Text("Dark")) },
+            DisplayMemberPath = nameof(ThemeChoice.Label), SelectedValuePath = nameof(ThemeChoice.Value), Width = 260 };
+        Bind(theme, ComboBox.SelectedValueProperty, nameof(viewModel.ThemePreference)); panel.Children.Add(theme);
         Bind(theme, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
-        panel.Children.Add(Help("Configuration storage", "Settings and all signature profiles share one database:\n" + viewModel.DatabasePath + "\nClose the app and server before transferring it. Private keys, PINs and Windows trust are not transferred."));
+        panel.Children.Add(LanguagePicker());
+        var details = new ComboBox { Header = Core.AppText.Text("Document preview details"), Width = 320,
+            ItemsSource = new[] { new ThemeChoice("Top", Core.AppText.Text("Top fading header")), new ThemeChoice("Side", Core.AppText.Text("Compact side panel")) },
+            DisplayMemberPath = nameof(ThemeChoice.Label), SelectedValuePath = nameof(ThemeChoice.Value) };
+        Bind(details, ComboBox.SelectedValueProperty, nameof(viewModel.PreviewInformationLayout));
+        panel.Children.Add(details);
+        panel.Children.Add(Text("Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them."));
+        panel.Children.Add(Help("Configuration storage", Core.AppText.Text("Settings and all signature profiles share one database:\n") + viewModel.DatabasePath + Core.AppText.Text("\nClose the app and server before transferring it. Private keys, PINs and Windows trust are not transferred.")));
         return Scroll(panel);
     }
 
     private void Bind(DependencyObject target, DependencyProperty property, string path, BindingMode mode = BindingMode.TwoWay) => (target as FrameworkElement)!.SetBinding(property, new Binding { Source = viewModel, Path = new PropertyPath(path), Mode = mode, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
     private TextBlock BoundText(string path) { var text = Text(""); Bind(text, TextBlock.TextProperty, path, BindingMode.OneWay); return text; }
-    private TextBox Edit(string label, string path, bool multiline = false) { var box = new TextBox { Header = label, AcceptsReturn = multiline, TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap }; Bind(box, TextBox.TextProperty, path); return box; }
+    private TextBox Edit(string label, string path, bool multiline = false) { var box = new TextBox { Header = Core.AppText.Text(label), AcceptsReturn = multiline, TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap }; Bind(box, TextBox.TextProperty, path); return box; }
     private NumberBox Number(string label, string path, double min, double max)
     {
-        var box = new NumberBox { Header = label, Minimum = min, Maximum = max, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
+        var box = new NumberBox { Header = Core.AppText.Text(label), Minimum = min, Maximum = max, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
         Bind(box, NumberBox.ValueProperty, path);
         box.Loaded += (_, _) =>
         {
@@ -240,16 +251,17 @@ public sealed partial class MainWindow : Window
             if (FindNumberInput(VisualTreeHelper.GetChild(parent, index)) is { } child) return child;
         return null;
     }
-    private ToggleSwitch Toggle(string label, string path) { var toggle = new ToggleSwitch { Header = label }; Bind(toggle, ToggleSwitch.IsOnProperty, path); return toggle; }
-    private Button Button(string label, Func<Task> action) { var button = new Button { Content = label }; Bind(button, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay); button.Click += async (_, _) => { try { await action(); } catch (Exception failure) { ShowError(failure.Message); } }; return button; }
+    private ToggleSwitch Toggle(string label, string path) { var toggle = new ToggleSwitch { Header = Core.AppText.Text(label) }; Bind(toggle, ToggleSwitch.IsOnProperty, path); return toggle; }
+    private Button Button(string label, Func<Task> action) { var button = new Button { Content = Core.AppText.Text(label) }; Bind(button, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay); button.Click += async (_, _) => { try { await action(); } catch (Exception failure) { ShowError(failure.Message); } }; return button; }
     private static StackPanel Stack() => new() { Spacing = 12 };
-    private static TextBlock Text(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
-    private static TextBlock Heading(string text) => new() { Text = text, FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private static TextBlock Text(string text) => new() { Text = Core.AppText.Text(text), TextWrapping = TextWrapping.Wrap };
+    private static TextBlock Heading(string text) => new() { Text = Core.AppText.Text(text), FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
     private static ScrollViewer Scroll(UIElement content) => new() { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private static Grid TwoColumns() { var grid = new Grid { ColumnSpacing = 24 }; grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.85, GridUnitType.Star), MinWidth = 300 }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.15, GridUnitType.Star), MinWidth = 400 }); return grid; }
     private static Border Card(UIElement content) => new() { Child = content, Padding = new Thickness(16), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.FromArgb(80, 128, 128, 128)), Background = new SolidColorBrush(Color.FromArgb(8, 128, 128, 128)), HorizontalAlignment = HorizontalAlignment.Stretch };
     private static UIElement Help(string label, string detail)
     {
+        label = Core.AppText.Text(label); detail = Core.AppText.Text(detail);
         var button = new Button { Content = new FontIcon { Glyph = "\uE946", FontFamily = new FontFamily("Segoe Fluent Icons") }, Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Center };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label);
         ToolTipService.SetToolTip(button, detail);
@@ -258,14 +270,14 @@ public sealed partial class MainWindow : Window
     }
     private ComboBox ProfilePicker()
     {
-        var picker = new ComboBox { Header = "Signature appearance profile", ItemsSource = viewModel.AppearanceProfiles, DisplayMemberPath = nameof(Core.SignatureAppearanceProfile.Name), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var picker = new ComboBox { Header = Core.AppText.Text("Signature appearance profile"), ItemsSource = viewModel.AppearanceProfiles, DisplayMemberPath = nameof(Core.SignatureAppearanceProfile.Name), HorizontalAlignment = HorizontalAlignment.Stretch };
         Bind(picker, ComboBox.SelectedItemProperty, nameof(viewModel.SelectedAppearanceProfile)); Bind(picker, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay); return picker;
     }
-    private void ShowError(string message) { error.Message = message; error.IsOpen = true; }
+    private void ShowError(string message) { error.Message = Core.AppText.Text(message); error.IsOpen = true; }
 
     private UIElement ColorEditor(string title, string property)
     {
-        var expander = new Expander { Header = title + " color", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var expander = new Expander { Header = Core.AppText.Text(title + " color"), HorizontalAlignment = HorizontalAlignment.Stretch };
         var picker = new ColorPicker { IsAlphaEnabled = false, IsAlphaSliderVisible = false, IsAlphaTextInputVisible = false };
         picker.SetBinding(ColorPicker.ColorProperty, new Binding { Source = viewModel, Path = new PropertyPath(property), Mode = BindingMode.TwoWay, Converter = new ColorValueConverter(), UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         expander.Content = picker; return expander;
@@ -290,7 +302,7 @@ public sealed partial class MainWindow : Window
     private async Task DeleteSignatureProfileAsync()
     {
         if (viewModel.SelectedAppearanceProfile is not { } selected) return;
-        var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = "Delete signature profile?", Content = selected.Name, PrimaryButtonText = "Delete profile", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+        var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = Core.AppText.Text("Delete signature profile?"), Content = selected.Name, PrimaryButtonText = Core.AppText.Text("Delete profile"), CloseButtonText = Core.AppText.Text("Cancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) await viewModel.DeleteSignatureProfileAsync();
     }
     private async Task DeleteCertificateAsync(CertificateItem item)
@@ -303,7 +315,7 @@ public sealed partial class MainWindow : Window
     {
         var certificate = viewModel.InspectPortalCertificate();
         string fingerprint = certificate.Sha256;
-        var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = "Trust this localhost certificate?", Content = $"Generated locally by BetterMoldSign for localhost.cts.md.\nSource: {certificate.PublicCertificatePath}\nExpires: {certificate.ExpiresUtc:u}\nDestination: CurrentUser / Root\n\nSHA-256: {fingerprint}\n\nApprove only this exact public certificate.", PrimaryButtonText = "Trust reviewed certificate", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+        var dialog = new ContentDialog { XamlRoot = root.XamlRoot, Title = Core.AppText.Text("Trust this localhost certificate?"), Content = Core.AppText.Format("Generated locally by BetterMoldSign for localhost.cts.md.\nSource: {0}\nExpires: {1:u}\nDestination: CurrentUser / Root\n\nSHA-256: {2}\n\nApprove only this exact public certificate.", certificate.PublicCertificatePath, certificate.ExpiresUtc, fingerprint), PrimaryButtonText = Core.AppText.Text("Trust reviewed certificate"), CloseButtonText = Core.AppText.Text("Cancel"), DefaultButton = ContentDialogButton.Close };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) { viewModel.TrustReviewedCertificate(fingerprint); UpdateStatus(); }
     }
 
@@ -320,14 +332,18 @@ public sealed partial class MainWindow : Window
             preview.ChangeView(0, 0, 1, disableAnimation: true);
             await RenderPreviewCoreAsync();
         }
-        catch (Exception failure) { error.Message = "PDF preview: " + failure.Message; error.IsOpen = true; }
+        catch (Exception failure)
+        {
+            string message = Core.AppText.Format("The document preview could not be loaded: {0}", failure.Message);
+            ShowPreviewError(message);
+        }
         finally { previewGate.Release(); }
     }
     private async Task TurnPageAsync(int direction)
     {
         if (pdf is null || !await previewGate.WaitAsync(0)) return;
         try { pageIndex = Math.Clamp(pageIndex + direction, 0, pdf.PageCount - 1); await RenderPreviewCoreAsync(); }
-        catch (Exception failure) { error.Message = failure.Message; error.IsOpen = true; }
+        catch (Exception failure) { ShowPreviewError(failure.Message); }
         finally { previewGate.Release(); }
     }
     private async Task RenderPreviewCoreAsync()
@@ -336,7 +352,7 @@ public sealed partial class MainWindow : Window
         var rendered = await pdf.RenderAsync(pageIndex); pageWidth = rendered.Width; pageHeight = rendered.Height;
         viewModel.SetPreviewPageSize(pageWidth, pageHeight);
         documentImage.Source = rendered.Image; FitPreview();
-        pageLabel.Text = $"Page {pageIndex + 1} of {pdf.PageCount}"; UpdateStamp();
+        pageLabel.Text = Core.AppText.Format("Page {0} of {1}", pageIndex + 1, pdf.PageCount); UpdateStamp();
     }
     private async Task ShowConfiguredPageAsync()
     {
@@ -349,7 +365,7 @@ public sealed partial class MainWindow : Window
             pageIndex = target;
             await RenderPreviewCoreAsync();
         }
-        catch (Exception failure) { error.Message = failure.Message; error.IsOpen = true; }
+        catch (Exception failure) { ShowPreviewError(failure.Message); }
         finally { previewGate.Release(); }
     }
     private void FitPreview()
@@ -405,12 +421,21 @@ public sealed partial class MainWindow : Window
     private void ViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (!DispatcherQueue.HasThreadAccess) { DispatcherQueue.TryEnqueue(() => ViewModelChanged(sender, e)); return; }
+        if (e.PropertyName == nameof(MainViewModel.LanguagePreference))
+        {
+            foreach (NavigationViewItem item in navigation.MenuItems.OfType<NavigationViewItem>())
+                item.Content = Core.AppText.Text(item.Tag?.ToString() switch { "server" => "Server", "app" => "App configuration", _ => "Sign & verify" });
+            trust.Title = Core.AppText.Text("Browser integration");
+            trust.ActionButton = Button("Review certificate", ReviewTrustAsync);
+            UpdateStatus();
+            if (!documentPreviewOpen) Navigate(currentModule);
+        }
         if (e.PropertyName is null or nameof(MainViewModel.ThemePreference)) ApplyTheme();
         if (e.PropertyName is null or nameof(MainViewModel.Error) or nameof(MainViewModel.TrustNotice)) UpdateStatus();
         if (e.PropertyName is null or nameof(MainViewModel.Appearance) or nameof(MainViewModel.StampText)) UpdateStamp();
         if (currentModule == "signature" && e.PropertyName == nameof(MainViewModel.DefaultPage)) _ = ShowConfiguredPageAsync();
     }
-    private void UpdateStatus() { error.Message = viewModel.Error; error.IsOpen = viewModel.Error.Length > 0; trust.Message = viewModel.TrustNotice; trust.IsOpen = viewModel.TrustNotice.Contains("required", StringComparison.OrdinalIgnoreCase); }
+    private void UpdateStatus() { error.Message = viewModel.Error; error.IsOpen = viewModel.Error.Length > 0; trust.Message = viewModel.TrustNotice; trust.IsOpen = viewModel.NeedsPortalTrust; }
     private void ApplyTheme()
     {
         root.RequestedTheme = viewModel.ThemePreference switch { "Light" => ElementTheme.Light, "Dark" => ElementTheme.Dark, _ => ElementTheme.Default };
@@ -423,7 +448,7 @@ public sealed partial class MainWindow : Window
         if (titleBarThemeSettings is null || exiting) return;
 
         var caption = AppWindow.TitleBar;
-        bool dark = root.ActualTheme == ElementTheme.Dark;
+        bool dark = documentPreviewOpen || root.ActualTheme == ElementTheme.Dark;
         bool highContrast = titleBarThemeSettings.HighContrast;
         Color foreground = dark ? Colors.White : Colors.Black;
         byte inactive = dark ? (byte)160 : (byte)96;
@@ -436,6 +461,8 @@ public sealed partial class MainWindow : Window
         caption.ButtonPressedBackgroundColor = highContrast ? null : Color.FromArgb(16, foreground.R, foreground.G, foreground.B);
     }
     private static Color ParseColor(string value) => value.Length == 7 && uint.TryParse(value.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out uint rgb) ? Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb) : Color.FromArgb(255, 255, 255, 255);
+    [Microsoft.UI.Xaml.Data.Bindable]
+    public sealed record ThemeChoice(string Value, string Label);
     private static SolidColorBrush Brush(string value) => new(ParseColor(value));
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed record DocumentChoice(string Path) { public string Name => System.IO.Path.GetFileName(Path); }

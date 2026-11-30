@@ -38,6 +38,7 @@ XadesChecks.Run();
 MPassCompatibilityChecks.Run();
 MpassCertificateChecks.Run();
 SettingsChecks.Run();
+LocalizationChecks.Run();
 ProfileDatabaseChecks.Run();
 AppearancePresetChecks.Run();
 SignatureProfileFieldsChecks.Run();

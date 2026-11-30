@@ -12,14 +12,14 @@ namespace BetterMoldSign.Server;
 public interface ISigningConsent
 {
     SigningApproval ApprovePdfSelection(string requester, IReadOnlyList<PdfSigningCertificateChoice> certificates, byte[] data,
-        PdfSignatureAppearanceOptions defaults) => throw new NotSupportedException("Certificate selection requires the updated local signing window.");
-    bool Confirm(string requester, X509Certificate2 certificate, byte[] data, string operation) => throw new NotSupportedException("Local signing approval is unavailable.");
+        PdfSignatureAppearanceOptions defaults) => throw new NotSupportedException(AppText.Text("Certificate selection requires the updated local signing window."));
+    bool Confirm(string requester, X509Certificate2 certificate, byte[] data, string operation) => throw new NotSupportedException(AppText.Text("Local signing approval is unavailable."));
     PdfSigningConsentResult ConfirmPdf(string requester, X509Certificate2 certificate, byte[] data, PdfSignatureAppearanceOptions defaults) =>
-        new(Confirm(requester, certificate, data, "PDF document signing"), defaults.Copy());
+        new(Confirm(requester, certificate, data, AppText.Text("PDF document signing")), defaults.Copy());
     SigningApproval ApproveSigning(string requester, X509Certificate2 certificate, byte[] data, string operation,
         bool requiresPin, PdfSignatureAppearanceOptions? defaults)
     {
-        if (requiresPin) throw new NotSupportedException("Combined local PIN approval is unavailable.");
+        if (requiresPin) throw new NotSupportedException(AppText.Text("Combined local PIN approval is unavailable."));
         if (defaults is null)
         {
             if (!Confirm(requester, certificate, data, operation)) throw new OperationCanceledException();
@@ -30,7 +30,7 @@ public interface ISigningConsent
         return new SigningApproval(null, result.Appearance);
     }
     (byte[] Current, byte[] Replacement) RequestPinChange(X509Certificate2 certificate, string module) =>
-        throw new NotSupportedException("Local PIN change approval is unavailable.");
+        throw new NotSupportedException(AppText.Text("Local PIN change approval is unavailable."));
 }
 
 public sealed record PdfSigningConsentResult(bool Approved, PdfSignatureAppearanceOptions Appearance);
@@ -60,6 +60,7 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
     private readonly ServerOptions options;
     private readonly ProfileDatabase? profile;
     private string ApplicationTheme => profile?.LoadSettings().ApplicationTheme ?? options.ApplicationTheme;
+    private string ApplicationLanguage => profile?.LoadSettings().ApplicationLanguage ?? options.ApplicationLanguage;
     private readonly Thread thread;
     private readonly Dispatcher dispatcher;
 
@@ -67,6 +68,7 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
     {
         this.options = options;
         this.profile = profile;
+        ApplyApplicationLanguage();
         var ready = new TaskCompletionSource<Dispatcher>(TaskCreationOptions.RunContinuationsAsynchronously);
         thread = new Thread(() =>
         {
@@ -81,9 +83,10 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
     public SigningApproval ApproveSigning(string requester, X509Certificate2 certificate, byte[] data, string operation,
         bool requiresPin, PdfSignatureAppearanceOptions? defaults) => dispatcher.Invoke(() =>
     {
+        ApplyApplicationLanguage();
         if (defaults is not null)
         {
-            var pdf = new PdfSigningApprovalWindow(requester.StartsWith("native:", StringComparison.Ordinal) ? "Local application" : requester,
+            var pdf = new PdfSigningApprovalWindow(requester.StartsWith("native:", StringComparison.Ordinal) ? AppText.Text("Local application") : requester,
                 certificate, data, defaults, ApplicationTheme, requiresPin, profile?.GetSignatureProfiles()) { Topmost = true };
             try
             {
@@ -93,12 +96,12 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
             }
             finally { pdf.TokenPin.Clear(); }
         }
-        var model = new SigningConsentViewModel(requester.StartsWith("native:", StringComparison.Ordinal) ? "Local application" : requester,
-            $"{certificate.GetNameInfo(X509NameType.SimpleName, false)}\nIssuer: {certificate.GetNameInfo(X509NameType.SimpleName, true)}\nExpires: {certificate.NotAfter:yyyy-MM-dd}\nCertificate ID: {certificate.GetCertHashString(HashAlgorithmName.SHA256)}",
+        var model = new SigningConsentViewModel(requester.StartsWith("native:", StringComparison.Ordinal) ? AppText.Text("Local application") : requester,
+            $"{certificate.GetNameInfo(X509NameType.SimpleName, false)}\n{AppText.Text("Issuer: ")}{certificate.GetNameInfo(X509NameType.SimpleName, true)}\n{AppText.Text("Expires: ")}{certificate.NotAfter:yyyy-MM-dd}\n{AppText.Text("Certificate ID: ")}{certificate.GetCertHashString(HashAlgorithmName.SHA256)}",
             operation, data.Length, Convert.ToHexString(SHA256.HashData(data)));
         var window = new Window
         {
-            Title = "BetterMoldSign — approve signature", Width = 600, SizeToContent = SizeToContent.Height,
+            Title = AppText.Text("BetterMoldSign — approve signature"), Width = 600, SizeToContent = SizeToContent.Height,
             MaxHeight = SystemParameters.WorkArea.Height, WindowStartupLocation = WindowStartupLocation.CenterScreen,
             ResizeMode = ResizeMode.NoResize, Topmost = true
         };
@@ -108,12 +111,12 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
         var password = new PasswordBox { MaxLength = 128, Margin = new Thickness(0, 4, 0, 0) };
         if (requiresPin)
         {
-            panel.Children.Add(new Label { Content = "_Token PIN", Target = password, Margin = new Thickness(0, 12, 0, 0) });
+            panel.Children.Add(new Label { Content = AppText.Text("_Token PIN"), Target = password, Margin = new Thickness(0, 12, 0, 0) });
             panel.Children.Add(password);
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, IsDefault = !requiresPin, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
-        var approve = new Button { Content = "Approve and sign", IsDefault = requiresPin, MinWidth = 130 };
+        var cancel = new Button { Content = AppText.Text("Cancel"), IsCancel = true, IsDefault = !requiresPin, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+        var approve = new Button { Content = AppText.Text("Approve and sign"), IsDefault = requiresPin, MinWidth = 130 };
         if (requiresPin)
         {
             approve.IsEnabled = false;
@@ -133,14 +136,15 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
     public SigningApproval ApprovePdfSelection(string requester, IReadOnlyList<PdfSigningCertificateChoice> certificates,
         byte[] data, PdfSignatureAppearanceOptions defaults) => dispatcher.Invoke(() =>
     {
+        ApplyApplicationLanguage();
         var initial = certificates.First();
         using var certificate = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(initial.Certificate.CertificateBase64!));
-        var window = new PdfSigningApprovalWindow("Local application", certificate, data, defaults, ApplicationTheme,
+        var window = new PdfSigningApprovalWindow(AppText.Text("Local application"), certificate, data, defaults, ApplicationTheme,
             initial.RequiresPin, profile?.GetSignatureProfiles(), certificates) { Topmost = true };
         try
         {
             if (window.ShowDialog() != true) throw new OperationCanceledException();
-            var selected = window.SelectedCertificate ?? throw new OperationCanceledException("Select a signing certificate.");
+            var selected = window.SelectedCertificate ?? throw new OperationCanceledException(AppText.Text("Select a signing certificate."));
             return new SigningApproval(selected.RequiresPin ? ReadPin(window.TokenPin) : null, window.Appearance.Copy()) { Certificate = selected.Certificate };
         }
         finally { window.TokenPin.Clear(); }
@@ -156,6 +160,8 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
     }
 
     public void Dispose() { dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal); thread.Join(TimeSpan.FromSeconds(2)); }
+
+    internal void ApplyApplicationLanguage() => AppText.SetLanguage(ApplicationLanguage);
 }
 
 internal static class SigningWindowTheme
@@ -177,5 +183,5 @@ internal static class SigningWindowTheme
 
 public sealed record SigningConsentViewModel(string Requester, string Certificate, string Operation, int Size, string Sha256)
 {
-    public string Message => $"{Requester} requests {Operation}.\n\nCertificate: {Certificate}\nSize: {Size:N0} bytes\nSHA-256: {Sha256}\n\nApprove this specific operation?";
+    public string Message => $"{Requester} {AppText.Text("requests")} {AppText.Text(Operation)}.\n\n{AppText.Text("Certificate: ")}{Certificate}\n{AppText.Text("Size: ")}{Size:N0}{AppText.Text(" bytes")}\n{AppText.Text("SHA-256: ")}{Sha256}\n\n{AppText.Text("Approve this specific operation?")}";
 }

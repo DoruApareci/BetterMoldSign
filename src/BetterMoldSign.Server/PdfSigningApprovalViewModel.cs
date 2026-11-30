@@ -32,7 +32,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
         var choices = (profiles ?? []).Select(value => value with { Appearance = value.Appearance.Copy() }).ToList();
         string initial = JsonSerializer.Serialize(defaults);
         selectedAppearanceProfile = choices.FirstOrDefault(value => JsonSerializer.Serialize(value.Appearance) == initial)
-            ?? new SignatureAppearanceProfile("", "Current request", defaults.Copy(), false);
+            ?? new SignatureAppearanceProfile("", AppText.Text("Current request"), defaults.Copy(), false);
         if (!choices.Contains(selectedAppearanceProfile)) choices.Insert(0, selectedAppearanceProfile);
         AppearanceProfiles = choices.AsReadOnly();
         Requester = requester;
@@ -80,7 +80,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
             try { next.Validate(); size = next.SizeOnPage(pageWidthPoints, pageHeightPoints); }
             catch (Exception failure) when (failure is ArgumentException or System.IO.IOException or UnauthorizedAccessException)
             {
-                profileError = "This signature profile could not be used. Check its appearance settings and image in App configuration.";
+                profileError = AppText.Text("This signature profile could not be used. Check its appearance settings and image in App configuration.");
                 Changed(nameof(Error)); Changed(nameof(CanApprove));
                 return;
             }
@@ -108,7 +108,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public string LogoImagePath => Appearance.LogoImagePath ?? "";
     public int PageCount => preview?.PageCount ?? 0;
     public int PageIndex { get => pageIndex; private set { pageIndex = value; Changed(); Changed(nameof(PageLabel)); RefreshStamp(); RefreshNavigation(); } }
-    public string PageLabel => PageCount == 0 ? "Page —" : $"Page {PageIndex + 1} of {PageCount}";
+    public string PageLabel => PageCount == 0 ? AppText.Text("Page —") : AppText.Format("Page {0} of {1}", PageIndex + 1, PageCount);
     public BitmapSource? PageImage { get => pageImage; private set { pageImage = value; Changed(); Changed(nameof(PreviewWidth)); Changed(nameof(PreviewHeight)); RefreshStamp(); } }
     public double PreviewWidth => PageImage?.PixelWidth ?? 0;
     public double PreviewHeight => PageImage?.PixelHeight ?? 0;
@@ -136,6 +136,34 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public AsyncUiCommand PreviousPageCommand { get; }
     public AsyncUiCommand NextPageCommand { get; }
 
+    // Localized labels for the approval window; bound from XAML so switching the saved language localizes this dialog too.
+    public string WindowTitle => AppText.Text("Review PDF signature");
+    public string HeadingText => AppText.Text("Review signature request");
+    public string DescriptionText => AppText.Text("A PDF signature was requested by the local signing client. Choose the page and drag the visible stamp.");
+    public string RequestedByLabel => AppText.Text("Requested by: ");
+    public string BytesLabel => AppText.Text(" bytes");
+    public string ApprovalBadgeText => AppText.Text("LOCAL APPROVAL REQUIRED");
+    public string CertificateLabel => AppText.Text("Signing _certificate");
+    public string CertificateToolTip => AppText.Text("Choose the certificate that signs this document. Changing it clears any entered PIN.");
+    public string ProfileLabel => AppText.Text("Signature _profile");
+    public string ProfileToolTip => AppText.Text("Change the appearance for this signature only. Your saved default stays unchanged.");
+    public string PreviewZoomName => AppText.Text("Preview zoom");
+    public string FitPageText => AppText.Text("Fit page");
+    public string PreviousText => AppText.Text("Previous");
+    public string NextText => AppText.Text("Next");
+    public string PreviewToolTip => AppText.Text("Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan.");
+    public string StampToolTip => AppText.Text("Drag to set signature position");
+    public string AppearanceText => AppText.Text("Show visible signature appearance");
+    public string AppearanceNoteText => AppText.Text("The stamp is visual. PDF signature validity is checked cryptographically.");
+    public string IssuerLabel => AppText.Text("Issuer: ");
+    public string ExpiresDetailLabel => AppText.Text("   Expires: ");
+    public string ExpiresLabel => AppText.Text("Expires: ");
+    public string CertificateShaLabel => AppText.Text("Certificate SHA-256: ");
+    public string DocumentShaLabel => AppText.Text("Document SHA-256: ");
+    public string TokenPinLabel => AppText.Text("_Token PIN");
+    public string CancelText => AppText.Text("Cancel");
+    public string ApproveText => AppText.Text("Approve and sign");
+
     public async Task LoadAsync()
     {
         if (disposed || rendering) return;
@@ -150,7 +178,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
             Appearance.PageNumber = PageIndex + 1;
             await RenderCurrentPageAsync();
         }
-        catch (Exception ex) { Error = $"The PDF preview could not be loaded: {ex.Message}"; }
+        catch (Exception ex) { Error = AppText.Format("The PDF preview could not be loaded: {0}", ex.Message); }
         finally { SetRendering(false); }
     }
 
@@ -182,7 +210,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     {
         try
         {
-            Error = "Rendering PDF page…";
+            Error = AppText.Text("Rendering PDF page…");
             PageImage = null;
             (pageWidthPoints, pageHeightPoints) = preview!.PageSizeInPoints(PageIndex);
             var geometry = Appearance.ForPage(pageWidthPoints, pageHeightPoints);
@@ -193,7 +221,7 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
             Changed(nameof(CanApprove));
             Error = "";
         }
-        catch (Exception ex) { PageImage = null; Error = $"This page could not be rendered: {ex.Message}"; }
+        catch (Exception ex) { PageImage = null; Error = AppText.Format("This page could not be rendered: {0}", ex.Message); }
     }
 
     private void RefreshStamp()

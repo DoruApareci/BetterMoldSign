@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
+using BetterMoldSign.Core;
 using BetterMoldSign.Updates;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -30,7 +31,7 @@ public sealed partial class MainWindow
             if (exiting) return;
             if (release is null)
             {
-                if (manual) await UpdateMessageAsync("No update available", $"You are running BetterMoldSign {CurrentVersion.ToString(3)}. No newer stable release is available.");
+                if (manual) await UpdateMessageAsync("No update available", AppText.Format("You are running BetterMoldSign {0}. No newer stable release is available.", CurrentVersion.ToString(3)));
                 return;
             }
             var installed = UpdateInstallation.Installed();
@@ -38,8 +39,8 @@ public sealed partial class MainWindow
                 UpdateInstallation.NormalizeDirectory(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase)
                 && installed.Value.Version == new Version(CurrentVersion.Major, CurrentVersion.Minor, CurrentVersion.Build);
             string primary = managed ? "Download and install" : "Open GitHub Releases";
-            var choice = await UpdateMessageAsync("Update available", $"BetterMoldSign {release.Version.ToString(3)} is available."
-                + (managed ? "\n\nAfter download, the app and server will close for installation, then reopen. Your settings stay in place." : "\n\nDownload the installer from GitHub to update this copy."), primary);
+            var choice = await UpdateMessageAsync("Update available", AppText.Format("BetterMoldSign {0} is available.", release.Version.ToString(3))
+                + (managed ? "\n\n" + AppText.Text("After download, the app and server will close for installation, then reopen. Your settings stay in place.") : "\n\n" + AppText.Text("Download the installer from GitHub to update this copy.")), primary);
             if (choice != ContentDialogResult.Primary) return;
             if (!managed) { OpenReleases(); return; }
             await InstallReleaseAsync(releases, release);
@@ -51,7 +52,7 @@ public sealed partial class MainWindow
             {
                 try
                 {
-                    if (await UpdateMessageAsync("Updates unavailable", "GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser.", "Open GitHub Releases") == ContentDialogResult.Primary)
+                    if (await UpdateMessageAsync("Updates unavailable", AppText.Text("GitHub releases could not be checked. The repository may be private or the connection unavailable. You can open Releases in your browser."), "Open GitHub Releases") == ContentDialogResult.Primary)
                         OpenReleases();
                 }
                 catch (Exception) { }
@@ -64,7 +65,7 @@ public sealed partial class MainWindow
     {
         if (viewModel.HasUnsavedSignedDocument)
         {
-            await UpdateMessageAsync("Save your document first", "Save the signed PDF before installing the update.");
+            await UpdateMessageAsync("Save your document first", AppText.Text("Save the signed PDF before installing the update."));
             return;
         }
         bool resumeAfterFailure = false;
@@ -73,7 +74,7 @@ public sealed partial class MainWindow
         cancel.CancelAfter(TimeSpan.FromMinutes(10));
         var progress = new ContentDialog
         {
-            XamlRoot = root.XamlRoot, Title = "Downloading update", CloseButtonText = "Cancel",
+            XamlRoot = root.XamlRoot, Title = AppText.Text("Downloading update"), CloseButtonText = AppText.Text("Cancel"),
             Content = new ProgressRing { IsActive = true, Width = 40, Height = 40 }
         };
         bool downloadFinished = false;
@@ -93,20 +94,20 @@ public sealed partial class MainWindow
             using var package = await Task.Run(() => UpdateInstallation.VerifyInstaller(installer, release.Sha256, release.Version));
             string source = Path.Combine(AppContext.BaseDirectory, "update-host");
             string worker = Path.Combine(directory, "worker");
-            if (!File.Exists(Path.Combine(source, UpdateInstallation.HelperName))) throw new FileNotFoundException("The updater component is missing.");
+            if (!File.Exists(Path.Combine(source, UpdateInstallation.HelperName))) throw new FileNotFoundException(AppText.Text("The updater component is missing."));
             await Task.Run(() =>
             {
                 foreach (string file in Directory.EnumerateFiles(source, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
                 {
                     string target = Path.Combine(worker, Path.GetRelativePath(source, file));
-                    if (!UpdateInstallation.ContainsPath(worker, target)) throw new InvalidDataException("The updater path is invalid.");
+                    if (!UpdateInstallation.ContainsPath(worker, target)) throw new InvalidDataException(AppText.Text("The updater path is invalid."));
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Copy(file, target);
                 }
             });
             var state = await viewModel.PrepareForUpdateAsync();
             if (!state.Ready)
             {
-                await UpdateMessageAsync("Update postponed", "The server could not close safely. Finish or cancel any signing or PIN operation, then retry.\n\n" + viewModel.Error);
+                await UpdateMessageAsync("Update postponed", AppText.Text("The server could not close safely. Finish or cancel any signing or PIN operation, then retry.") + "\n\n" + viewModel.Error);
                 return;
             }
             resumeAfterFailure = state.ResumeServer;
@@ -120,7 +121,7 @@ public sealed partial class MainWindow
             await previewGate.WaitAsync();
             try
             {
-                using var updater = Process.Start(start) ?? throw new InvalidOperationException("The updater did not start.");
+                using var updater = Process.Start(start) ?? throw new InvalidOperationException(AppText.Text("The updater did not start."));
                 timer.Stop(); exiting = true; Close(); Application.Current.Exit();
             }
             finally { previewGate.Release(); }
@@ -128,7 +129,7 @@ public sealed partial class MainWindow
         catch (Exception)
         {
             if (resumeAfterFailure && !exiting) await viewModel.SetServerEnabledAsync(true);
-            await UpdateMessageAsync("Update not installed", "The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases.");
+            await UpdateMessageAsync("Update not installed", AppText.Text("The installer or updater could not be prepared. Your installed version is still available. Retry later or use GitHub Releases."));
         }
     }
 
@@ -145,10 +146,10 @@ public sealed partial class MainWindow
         else ShowWindow();
         var dialog = new ContentDialog
         {
-            XamlRoot = root.XamlRoot, Title = title, Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 440 },
-            CloseButtonText = primary is null ? "Close" : "Later", DefaultButton = ContentDialogButton.Close
+            XamlRoot = root.XamlRoot, Title = AppText.Text(title), Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 440 },
+            CloseButtonText = primary is null ? AppText.Text("Close") : AppText.Text("Later"), DefaultButton = ContentDialogButton.Close
         };
-        if (primary is not null) dialog.PrimaryButtonText = primary;
+        if (primary is not null) dialog.PrimaryButtonText = AppText.Text(primary);
         return await dialog.ShowAsync();
     }
 

@@ -9,7 +9,7 @@ A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3
 - Ordered PDF queues with sequential signing, per-document verification results and modal previews, stamp placement, and reusable appearance profiles with ordered text rows, installed PDF-compatible fonts, and millimetre sizing.
 - Legacy local endpoints for MSign and MPass, with exact website permissions and separate local approval.
 - Grouped Windows and token certificates with immediately saved signing permissions, certificate information, and removal from Windows and saved preferences. Independent signing on the supported ePass token profile, plus optional PKCS#11 providers.
-- Light, dark, and Windows themes; tray status with configurable colors; per-user startup at sign-in.
+- Light, dark, and Windows themes; English, Romanian and Russian UI; tray status with configurable colors; per-user startup at sign-in.
 - Installer updates announced on launch and installed only after approval.
 - A diagnostics page with version, build, installation and local service information.
 
@@ -21,7 +21,9 @@ This is an actively developed implementation, not full MoldSign Desktop Suite pa
 
 PDF queues accept up to 100 documents, each at most 10 MiB. The file list stays inside the drop area. Add files at any time while idle; drag them to change the signing order. Each signature opens its own local review, where you choose the signing certificate and appearance profile, followed by a save dialog. Changing the certificate clears the entered PIN. Website requests retain the certificate selected by that website. Canceling stops the queue; canceling the save dialog keeps the signed result available to save without signing again. Original files are preserved. Verification reports cryptographic integrity and later document changes, not certificate trust or revocation; displayed signing times are the document's reported values.
 
-App theme changes save immediately and apply to the separate signing windows without restarting the server.
+Preview opens over the main app with a dimmed background, one top-right close button and floating bottom controls. The app title bar returns when the preview closes. Choose a fading top header or compact side details under **App configuration → Appearance**. Details hide after a few seconds or when interacting with the document; move to the top edge, use the information button or press **I** to show them again. Escape closes the preview. Opening a preview does not verify signatures; use **Verify documents** to run verification. Previewing a changed file clears any stale verification result.
+
+Theme and language changes under **App configuration → Appearance** save immediately in the shared SQLite database and apply to subsequent signing and PIN windows without restarting the server. Translations live in `src/BetterMoldSign.Core/Localization/Strings*.resx`; keep resource keys and format placeholders consistent across English, Romanian and Russian. Certificate identities, file paths and user-defined signature text remain unchanged.
 
 ## Build from source
 
@@ -62,8 +64,8 @@ Both the downloaded artifact ZIP and the installer include the app version: `Bet
 For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.7
-git push origin v0.1.7
+git tag v0.1.8
+git push origin v0.1.8
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.

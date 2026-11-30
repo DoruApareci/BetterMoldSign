@@ -9,7 +9,16 @@ public sealed partial class MainViewModel
     public ObservableCollection<DocumentQueueItem> Documents { get; } = [];
     private DocumentQueueItem? pendingDocument;
     private string documentProgress = "";
-    public string DocumentProgress { get => documentProgress; private set { documentProgress = value; Changed(); } }
+    private object?[] documentProgressArguments = [];
+    public string DocumentProgress
+    {
+        get => documentProgressArguments.Length == 0 ? AppText.Text(documentProgress) : AppText.Format(documentProgress, documentProgressArguments);
+        private set { documentProgress = value; documentProgressArguments = []; Changed(); }
+    }
+    private void SetDocumentProgress(string format, params object?[] arguments)
+    {
+        documentProgress = format; documentProgressArguments = arguments; Changed(nameof(DocumentProgress));
+    }
     public bool IsPendingSave(DocumentQueueItem item) => pendingDocument == item && HasUnsavedSignedDocument;
 
     public Task AddDocumentsAsync(IEnumerable<string> paths) => RunAsync(async () =>
@@ -33,7 +42,7 @@ public sealed partial class MainViewModel
             added.Add(new DocumentQueueItem(path, file.Length));
         }
         foreach (var item in added) Documents.Add(item);
-        DocumentProgress = $"{Documents.Count} document(s) selected";
+        SetDocumentProgress("{0} document(s) selected", Documents.Count);
     });
 
     public void RemoveDocument(DocumentQueueItem item, bool discardUnsaved = false)
@@ -46,7 +55,7 @@ public sealed partial class MainViewModel
             Changed(nameof(HasSignedDocument));
         }
         Documents.Remove(item);
-        DocumentProgress = $"{Documents.Count} document(s) selected";
+        SetDocumentProgress("{0} document(s) selected", Documents.Count);
     }
 
     public void MoveDocument(DocumentQueueItem item, int delta)
@@ -62,7 +71,7 @@ public sealed partial class MainViewModel
         {
             item.ClearReport();
             item.Update(DocumentWorkState.Verifying, "Verifying…");
-            DocumentProgress = "Verifying " + item.Name;
+            SetDocumentProgress("Verifying {0}", item.Name);
             try
             {
                 byte[] data = IsPendingSave(item) ? signedDocument!.ToArray() : await ReadPdfAsync(item.Path);
@@ -84,7 +93,7 @@ public sealed partial class MainViewModel
             var item = queue[index];
             item.ClearReport();
             item.Update(DocumentWorkState.Signing, "Waiting for local approval");
-            DocumentProgress = $"Signing {index + 1} of {queue.Length}: {item.Name}";
+            SetDocumentProgress("Signing {0} of {1}: {2}", index + 1, queue.Length, item.Name);
             try
             {
                 await LoadDocumentCoreAsync(item.OriginalPath);
@@ -104,7 +113,7 @@ public sealed partial class MainViewModel
             catch (Exception failure)
             {
                 item.Update(HasUnsavedSignedDocument ? DocumentWorkState.AwaitingSave : DocumentWorkState.Stopped, failure.Message);
-                DocumentProgress = $"Signing stopped at {item.Name}. Later files were not submitted.";
+                SetDocumentProgress("Signing stopped at {0}. Later files were not submitted.", item.Name);
                 Error = failure.Message;
                 return;
             }
@@ -120,22 +129,26 @@ public sealed partial class MainViewModel
         DocumentProgress = "Signed result saved. You can continue with the remaining files.";
     });
 
-    public async Task<(byte[] Data, DocumentVerificationReport Report)> ReadDocumentPreviewAsync(DocumentQueueItem item)
+    public async Task<byte[]> ReadDocumentPreviewAsync(DocumentQueueItem item)
     {
         byte[] data;
         try { data = IsPendingSave(item) ? signedDocument!.ToArray() : await ReadPdfAsync(item.Path); }
-        catch (Exception failure)
+        catch
         {
-            item.ClearReport();
-            item.Update(IsPendingSave(item) ? DocumentWorkState.AwaitingSave : DocumentWorkState.Stopped, failure.Message);
+            InvalidatePreviewReport(item);
             throw;
         }
-        string hash = Convert.ToHexString(SHA256.HashData(data));
-        var report = item.VerifiedHash == hash && item.Report is { } previous ? previous
-            : await Task.Run(() => DocumentVerification.VerifyPdf(data));
-        item.SetReport(report, hash, data.Length);
-        item.Update(IsPendingSave(item) ? DocumentWorkState.AwaitingSave : item.OutputPath is null ? DocumentWorkState.Ready : DocumentWorkState.Signed, item.VerificationSummary);
-        return (data, report);
+        // Discard stale results without running verification or changing an untouched queue item.
+        if (item.Report is not null && item.VerifiedHash != Convert.ToHexString(SHA256.HashData(data))) InvalidatePreviewReport(item);
+        return data;
+    }
+
+    private void InvalidatePreviewReport(DocumentQueueItem item)
+    {
+        if (item.Report is null) return;
+        item.ClearReport();
+        item.Update(IsPendingSave(item) ? DocumentWorkState.AwaitingSave : item.OutputPath is null ? DocumentWorkState.Ready : DocumentWorkState.Signed,
+            IsPendingSave(item) ? "Signed — choose a destination" : item.OutputPath is null ? "Ready" : "Signed and saved");
     }
 
     private static async Task<byte[]> ReadPdfAsync(string path)

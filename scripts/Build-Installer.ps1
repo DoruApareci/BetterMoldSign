@@ -227,14 +227,15 @@ try {
     Assert-Runtime $updater 'BetterMoldSign.Updater' 0x8664 'Microsoft.NETCore.App' -ExactFrameworks
     foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Assets/BetterMoldSign.ico', 'Assets/BetterMoldSign.png', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
         'System.Windows.Forms.dll', 'e_sqlite3.dll', 'server/PresentationFramework.dll', 'server/Microsoft.AspNetCore.dll',
-        'server/THIRD_PARTY_NOTICES.md') {
+        'server/THIRD_PARTY_NOTICES.md', 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll',
+        'server/ro/BetterMoldSign.Core.resources.dll', 'server/ru/BetterMoldSign.Core.resources.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $required) -PathType Leaf)) {
             throw "Missing installer payload: $required"
         }
     }
     $stagedPinModule = Join-Path $helper "middleware/$pinModuleName"
     if ($PinMiddlewarePath) {
-        foreach ($required in 'PresentationFramework.dll', 'Microsoft.AspNetCore.dll') {
+        foreach ($required in 'PresentationFramework.dll', 'Microsoft.AspNetCore.dll', 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll') {
             if (!(Test-Path -LiteralPath (Join-Path $helper $required) -PathType Leaf)) {
                 throw "Missing PIN helper payload: $required"
             }

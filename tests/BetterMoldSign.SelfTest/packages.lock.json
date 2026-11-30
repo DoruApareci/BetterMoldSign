@@ -84,13 +84,13 @@
       "bettermoldsign.desktop": {
         "type": "Project",
         "dependencies": {
-          "BetterMoldSign.Core": "[0.1.7, )"
+          "BetterMoldSign.Core": "[0.1.8, )"
         }
       },
       "bettermoldsign.server": {
         "type": "Project",
         "dependencies": {
-          "BetterMoldSign.Core": "[0.1.7, )"
+          "BetterMoldSign.Core": "[0.1.8, )"
         }
       }
     },
