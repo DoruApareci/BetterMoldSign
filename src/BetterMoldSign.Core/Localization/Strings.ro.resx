@@ -1347,4 +1347,70 @@
   <data name="Trust reviewed certificate" xml:space="preserve">
     <value>Acordă încredere certificatului verificat</value>
   </data>
+  <data name="Usage history" xml:space="preserve">
+    <value>Istoricul utilizării</value>
+  </data>
+  <data name="Authentication and document signing activity" xml:space="preserve">
+    <value>Autentificări și semnări de documente</value>
+  </data>
+  <data name="From date" xml:space="preserve">
+    <value>De la data</value>
+  </data>
+  <data name="Through date" xml:space="preserve">
+    <value>Până la data inclusiv</value>
+  </data>
+  <data name="Load more" xml:space="preserve">
+    <value>Încarcă mai multe</value>
+  </data>
+  <data name="{0} activities shown · newest first" xml:space="preserve">
+    <value>Activități afișate: {0} · cele mai recente primele</value>
+  </data>
+  <data name="No activity in this date range." xml:space="preserve">
+    <value>Nu există activități în acest interval.</value>
+  </data>
+  <data name="Choose an end date on or after the start date." xml:space="preserve">
+    <value>Data finală trebuie să fie egală cu sau ulterioară datei inițiale.</value>
+  </data>
+  <data name="Usage history could not be loaded. Try refreshing it." xml:space="preserve">
+    <value>Istoricul nu a putut fi încărcat. Încearcă să-l reîmprospătezi.</value>
+  </data>
+  <data name="Apply date filter" xml:space="preserve">
+    <value>Aplică filtrul de date</value>
+  </data>
+  <data name="Clear date filter" xml:space="preserve">
+    <value>Elimină filtrul de date</value>
+  </data>
+  <data name="Refresh history" xml:space="preserve">
+    <value>Reîmprospătează istoricul</value>
+  </data>
+  <data name="About usage history" xml:space="preserve">
+    <value>Despre istoricul utilizării</value>
+  </data>
+  <data name="Authentication entries confirm local signature creation, not successful portal login. History stores metadata only, never documents or PINs. An unconfirmed outcome can mean the server stopped before recording the result." xml:space="preserve">
+    <value>Înregistrările de autentificare confirmă crearea semnăturii locale, nu acceptarea autentificării de către portal. Istoricul păstrează doar metadate, fără documente sau PIN-uri. Un rezultat neconfirmat poate însemna că serverul s-a oprit înainte de a-l înregistra.</value>
+  </data>
+  <data name="Authentication signature" xml:space="preserve">
+    <value>Semnătură pentru autentificare</value>
+  </data>
+  <data name="Digest signing" xml:space="preserve">
+    <value>Semnarea unui hash</value>
+  </data>
+  <data name="Document signing" xml:space="preserve">
+    <value>Semnarea documentului</value>
+  </data>
+  <data name="Appearance profile: {0}" xml:space="preserve">
+    <value>Profil vizual: {0}</value>
+  </data>
+  <data name="Signature created" xml:space="preserve">
+    <value>Semnătură creată</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Anulat</value>
+  </data>
+  <data name="Outcome unconfirmed" xml:space="preserve">
+    <value>Rezultat neconfirmat</value>
+  </data>
+  <data name="STISC USB token" xml:space="preserve">
+    <value>Token USB STISC</value>
+  </data>
 </root>

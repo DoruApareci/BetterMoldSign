@@ -114,6 +114,8 @@ public sealed partial class MainViewModel : ObservableModel, IDisposable
         providerStatusLines.Select(line => line.Arguments.Length == 0 ? AppText.Text(line.Template) : AppText.Format(line.Template, line.Arguments))
             .Concat(providerStatusExtra));
     public string DatabasePath => databasePath;
+    public Task<IReadOnlyList<UsageHistoryEntry>> ReadHistoryAsync(DateTimeOffset? start, DateTimeOffset? end, UsageHistoryEntry? before = null) =>
+        Task.Run(() => profile.GetUsageHistory(start, end, before, 101));
     public string Endpoint => applied.HttpPort != 0 ? $"http://127.0.0.1:{applied.HttpPort}" : $"https://localhost.cts.md:{applied.HttpsPort}";
     public string ThemePreference
     {

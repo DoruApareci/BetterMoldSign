@@ -12,7 +12,7 @@ public sealed record CertificatePreference(string Sha256, bool Visible, bool Ena
 
 public sealed record SignatureAppearanceProfile(string Id, string Name, PdfSignatureAppearanceOptions Appearance, bool IsActive);
 
-public sealed class ProfileDatabase
+public sealed partial class ProfileDatabase
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     private readonly string path;
@@ -31,35 +31,51 @@ public sealed class ProfileDatabase
         command.Transaction = transaction;
         command.CommandText = "PRAGMA user_version";
         int version = Convert.ToInt32(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
-        if (version > 2)
+        if (version > 3)
             throw new InvalidDataException("This profile was created by a newer BetterMoldSign version.");
-        if (version == 2) return;
-        command.CommandText = """
-            CREATE TABLE IF NOT EXISTS settings (section TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS machine_state (identity TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS certificates (sha256 TEXT PRIMARY KEY, visible INTEGER NOT NULL, enabled INTEGER NOT NULL);
-            CREATE TABLE IF NOT EXISTS assets (name TEXT PRIMARY KEY, extension TEXT NOT NULL, data BLOB NOT NULL);
-            CREATE TABLE signature_profiles (
-                id TEXT PRIMARY KEY, name TEXT NOT NULL, appearance TEXT NOT NULL, extension TEXT, logo BLOB, is_active INTEGER NOT NULL
-            );
-            CREATE UNIQUE INDEX signature_profiles_active ON signature_profiles(is_active) WHERE is_active=1;
-            """;
-        command.ExecuteNonQuery();
-        var legacy = Read<ServerOptions>(connection, "settings", "section", "profile", transaction);
-        if (legacy is not null)
+        if (version == 3) return;
+        if (version < 2)
         {
-            AddNewPortalOrigins(legacy);
-            Upsert(connection, transaction, "settings", "section", "profile", SerializeSharedSettings(legacy));
+            command.CommandText = """
+                CREATE TABLE IF NOT EXISTS settings (section TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS machine_state (identity TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS certificates (sha256 TEXT PRIMARY KEY, visible INTEGER NOT NULL, enabled INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS assets (name TEXT PRIMARY KEY, extension TEXT NOT NULL, data BLOB NOT NULL);
+                CREATE TABLE signature_profiles (
+                    id TEXT PRIMARY KEY, name TEXT NOT NULL, appearance TEXT NOT NULL, extension TEXT, logo BLOB, is_active INTEGER NOT NULL
+                );
+                CREATE UNIQUE INDEX signature_profiles_active ON signature_profiles(is_active) WHERE is_active=1;
+                """;
+            command.ExecuteNonQuery();
+            var legacy = Read<ServerOptions>(connection, "settings", "section", "profile", transaction);
+            if (legacy is not null)
+            {
+                AddNewPortalOrigins(legacy);
+                Upsert(connection, transaction, "settings", "section", "profile", SerializeSharedSettings(legacy));
+            }
+            command.CommandText = """
+                INSERT INTO signature_profiles (id,name,appearance,extension,logo,is_active)
+                SELECT 'default','Default',$appearance,
+                    (SELECT extension FROM assets WHERE name='signature-logo'),
+                    (SELECT data FROM assets WHERE name='signature-logo'),1;
+                DELETE FROM assets WHERE name='signature-logo';
+                PRAGMA user_version=2;
+                """;
+            command.Parameters.AddWithValue("$appearance", SerializeAppearance(legacy?.PdfSignatureAppearance ?? new()));
+            command.ExecuteNonQuery();
         }
+        command.Parameters.Clear();
         command.CommandText = """
-            INSERT INTO signature_profiles (id,name,appearance,extension,logo,is_active)
-            SELECT 'default','Default',$appearance,
-                (SELECT extension FROM assets WHERE name='signature-logo'),
-                (SELECT data FROM assets WHERE name='signature-logo'),1;
-            DELETE FROM assets WHERE name='signature-logo';
-            PRAGMA user_version=2;
+            CREATE TABLE usage_history (
+                id INTEGER PRIMARY KEY, occurred_utc INTEGER NOT NULL,
+                kind INTEGER NOT NULL CHECK(kind BETWEEN 0 AND 2),
+                scope TEXT NOT NULL, certificate_sha256 TEXT NOT NULL, certificate_name TEXT NOT NULL,
+                issuer_name TEXT NOT NULL, provider_name TEXT NOT NULL, profile_name TEXT,
+                result INTEGER NOT NULL CHECK(result BETWEEN 0 AND 3)
+            );
+            CREATE INDEX usage_history_time ON usage_history(occurred_utc DESC,id DESC);
+            PRAGMA user_version=3;
             """;
-        command.Parameters.AddWithValue("$appearance", SerializeAppearance(legacy?.PdfSignatureAppearance ?? new()));
         command.ExecuteNonQuery();
         transaction.Commit();
     }

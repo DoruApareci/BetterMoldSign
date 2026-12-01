@@ -145,6 +145,14 @@ internal static class PdfPreviewChecks
             pin.Clear();
             Check(!model.CanApprove && !approve.IsEnabled, "Clearing the PIN disables Enter approval while leaving preview navigation available.");
             double fit = scale.ScaleX;
+            var nextButton = (Button)window.FindName("PreviewNext");
+            var previousButton = (Button)window.FindName("PreviewPrevious");
+            Check(ReferenceEquals(nextButton.Command, model.NextPageCommand) && ReferenceEquals(previousButton.Command, model.PreviousPageCommand)
+                && (string)nextButton.ToolTip == model.NextText, "The preview toolbar lost page navigation or its localized tooltip.");
+            ((Button)window.FindName("PreviewZoomIn")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(scale.ScaleX > fit && !model.CanApprove, "The toolbar zoom did not work or bypassed PIN approval.");
+            ((Button)window.FindName("PreviewZoomOut")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(Math.Abs(scale.ScaleX - fit) < 0.001, "The toolbar zoom-out control did not restore scale.");
             Check(fit > 0 && model.PreviewWidth * fit <= scroll.ActualWidth + 1 && model.PreviewHeight * fit <= scroll.ActualHeight + 1,
                 "The whole portrait page does not fit the finite preview viewport.");
             Point center = new(scroll.ActualWidth / 2, scroll.ActualHeight / 2);
@@ -156,7 +164,7 @@ internal static class PdfPreviewChecks
             model.PlaceStamp(roundTrip.X, roundTrip.Y);
             Check(Math.Abs(model.Appearance.X - 0.25) < 0.00001 && Math.Abs(model.Appearance.Y - 0.25) < 0.00001,
                 "Zoom changed the document-relative stamp position.");
-            typeof(PdfSigningApprovalWindow).GetMethod("FitPage_Click", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [null, new RoutedEventArgs()]);
+            ((Button)window.FindName("PreviewFit")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             content.UpdateLayout();
             Check(Math.Abs(scale.ScaleX - fit) < 0.001 && scroll.ScrollableHeight <= 1 && scroll.ScrollableWidth <= 1,
                 "Fit page did not restore a complete page view.");

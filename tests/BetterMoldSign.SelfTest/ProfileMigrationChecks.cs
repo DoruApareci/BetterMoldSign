@@ -41,7 +41,7 @@ internal static class ProfileMigrationChecks
         string future = Path.Combine(directory, "future.db");
         using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = future, Pooling = false }.ToString()))
         {
-            connection.Open(); using var command = connection.CreateCommand(); command.CommandText = "PRAGMA user_version=3"; command.ExecuteNonQuery();
+            connection.Open(); using var command = connection.CreateCommand(); command.CommandText = "PRAGMA user_version=4"; command.ExecuteNonQuery();
         }
         try { _ = new ProfileDatabase(future, "synthetic-future"); throw new InvalidOperationException("Future schema was overwritten."); }
         catch (InvalidDataException) { }

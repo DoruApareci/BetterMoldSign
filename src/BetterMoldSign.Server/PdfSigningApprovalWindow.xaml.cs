@@ -47,6 +47,7 @@ public partial class PdfSigningApprovalWindow : Window
 
     public PdfSignatureAppearanceOptions Appearance => viewModel.Appearance;
     public PdfSigningCertificateChoice? SelectedCertificate => viewModel.SelectedCertificate;
+    public string? AppearanceProfileName => viewModel.SelectedAppearanceProfile is { Id.Length: > 0 } selected ? selected.Name : null;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -62,6 +63,8 @@ public partial class PdfSigningApprovalWindow : Window
         PreviewScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         RefreshPreviewZoom();
     }
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) => ZoomAt(1.25, new Point(PreviewScroll.ViewportWidth / 2, PreviewScroll.ViewportHeight / 2));
+    private void ZoomOut_Click(object sender, RoutedEventArgs e) => ZoomAt(0.8, new Point(PreviewScroll.ViewportWidth / 2, PreviewScroll.ViewportHeight / 2));
 
     private void PreviewScroll_SizeChanged(object sender, SizeChangedEventArgs e) => RefreshPreviewZoom();
 

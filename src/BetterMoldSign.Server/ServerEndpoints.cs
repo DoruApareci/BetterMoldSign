@@ -86,7 +86,7 @@ internal static class ServerEndpoints
     }
 
     private static async Task<IResult> SignData(HttpRequest request, LocalRequestPolicy policy, ICertificateCatalog catalog,
-        ISigningConsent consent, SigningSessions sessions, ServerOptions options, IHttpClientFactory clients, CancellationToken token)
+        ISigningConsent consent, SigningSessions sessions, ServerOptions options, IHttpClientFactory clients, SigningUsageHistory history, CancellationToken token)
     {
         var input = await LegacyWire.Read<SignDataInput>(request, token);
         if ((!input.SelectCertificateInReview && input.Certificate is null) || input.Data is null || input.Algorithm is null || input.SignFormat is null) throw new ArgumentException("Missing signing fields.");
@@ -115,6 +115,7 @@ internal static class ServerEndpoints
         // Legacy batch hints are accepted; every operation still gets consent and provider authentication.
         string owner = policy.Owner(request)!;
         string type = pdf ? "pdf" : "XAdES";
+        UsageKind usageKind = !pdf && IsMpass(request) ? UsageKind.Authentication : UsageKind.DocumentSigning;
         if (input.PdfAppearance is not null && (!pdf || !IsNativeController(request, options)))
             throw new ArgumentException("Per-document appearance requires the native PDF client.");
         var appearanceDefaults = pdf ? CurrentAppearance(request, options) : null;
@@ -130,16 +131,16 @@ internal static class ServerEndpoints
                     input.SignatureReference, input.ContentType, identity.RsaKey, timestamp);
             }
             return input.SelectCertificateInReview
-                ? SignWithPdfSelection(catalog, consent, owner, data, appearanceDefaults!, Sign)
+                ? SignWithPdfSelection(catalog, consent, owner, data, appearanceDefaults!, Sign, history)
                 : SignWithApproval(catalog, consent, input.Certificate!, owner, data,
-                    pdf ? "PDF document signing" : "XAdES document signing", appearanceDefaults, Sign);
+                    pdf ? "PDF document signing" : "XAdES document signing", appearanceDefaults, Sign, history, usageKind);
         });
         request.HttpContext.Response.Headers["sessionId"] = id;
         return Results.Created($"{request.Scheme}://{request.Host}/sign/data/PKCS11/{id}/{type}", (object?)null);
     }
 
     private static async Task<IResult> SignHash(HttpRequest request, LocalRequestPolicy policy, ICertificateCatalog catalog,
-        ISigningConsent consent, SigningSessions sessions, ServerOptions options, CancellationToken token)
+        ISigningConsent consent, SigningSessions sessions, ServerOptions options, SigningUsageHistory history, CancellationToken token)
     {
         var input = await LegacyWire.Read<SignHashInput>(request, token);
         if (input.Certificate is null || input.Digest is null || input.Algorithm is null) throw new ArgumentException("Missing signing fields.");
@@ -147,15 +148,16 @@ internal static class ServerEndpoints
         var algorithm = SignatureAlgorithms.ParseHash(input.Algorithm);
         if (hash.Length != (algorithm == HashAlgorithmName.SHA256 ? 32 : algorithm == HashAlgorithmName.SHA384 ? 48 : algorithm == HashAlgorithmName.SHA512 ? 64 : 20)) throw new ArgumentException("Digest length mismatch.");
         string owner = policy.Owner(request)!;
+        UsageKind kind = IsMpass(request) ? UsageKind.Authentication : UsageKind.HashSigning;
         string id = sessions.Submit(owner, "hash", () => SignWithApproval(catalog, consent, input.Certificate, owner, hash,
             "raw digest signing (document contents unavailable)", null, (identity, _) =>
-                SignatureAlgorithms.SignHash(identity, hash, input.Algorithm, input.Padding)));
+                SignatureAlgorithms.SignHash(identity, hash, input.Algorithm, input.Padding), history, kind));
         request.HttpContext.Response.Headers["sessionId"] = id;
         return Results.Created($"{request.Scheme}://{request.Host}/v1/sign/hash/{id}", (object?)null);
     }
 
     private static async Task<IResult> SignBasicPdf(HttpRequest request, LocalRequestPolicy policy, ICertificateCatalog catalog,
-        ISigningConsent consent, SigningSessions sessions, ServerOptions options, CancellationToken token)
+        ISigningConsent consent, SigningSessions sessions, ServerOptions options, SigningUsageHistory history, CancellationToken token)
     {
         var input = await LegacyWire.Read<SignDataInput>(request, token);
         if (input.Certificate is null || input.Data is null) throw new ArgumentException("Missing signing fields.");
@@ -166,13 +168,14 @@ internal static class ServerEndpoints
         var appearanceDefaults = CurrentAppearance(request, options);
         string id = sessions.Submit(owner, "pdf-cms", () => SignWithApproval(catalog, consent, input.Certificate, owner, data,
             "PDF document signing", appearanceDefaults, (identity, appearance) =>
-                PdfSigning.Sign(data, identity.Certificate, identity.RsaKey, appearance: appearance)));
+                PdfSigning.Sign(data, identity.Certificate, identity.RsaKey, appearance: appearance), history));
         request.HttpContext.Response.Headers["sessionId"] = id;
         return Results.Created($"{request.Scheme}://{request.Host}/v1/sign/pdf/{id}", (object?)null);
     }
 
     internal static byte[] SignWithApproval(ICertificateCatalog catalog, ISigningConsent consent, CertificateModel selection, string owner,
-        byte[] data, string operation, PdfSignatureAppearanceOptions? defaults, Func<SigningIdentity, PdfSignatureAppearanceOptions?, byte[]> sign)
+        byte[] data, string operation, PdfSignatureAppearanceOptions? defaults, Func<SigningIdentity, PdfSignatureAppearanceOptions?, byte[]> sign,
+        SigningUsageHistory? history = null, UsageKind usageKind = UsageKind.DocumentSigning)
     {
         using var certificate = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(selection.CertificateBase64 ?? throw new ArgumentException("Certificate required.")));
         WindowsCertificates.EnsureSigningUsage(certificate);
@@ -180,13 +183,17 @@ internal static class ServerEndpoints
         using var approval = consent.ApproveSigning(owner, certificate, data, operation, requiresPin, defaults);
         if (defaults is not null && approval.Appearance is null) throw new OperationCanceledException("PDF approval is missing.");
         if (approval.Appearance?.Enabled == true) approval.Appearance.Validate();
-        using var identity = catalog.Open(selection, approval.TakePin);
-        EnsureSameCertificate(certificate, identity);
-        return sign(identity, approval.Appearance);
+        byte[] Perform()
+        {
+            using var identity = catalog.Open(selection, approval.TakePin);
+            EnsureSameCertificate(certificate, identity);
+            return sign(identity, approval.Appearance);
+        }
+        return history is null ? Perform() : history.Run(certificate, selection.ProviderId, owner, usageKind, approval.AppearanceProfileName, Perform);
     }
 
     internal static byte[] SignWithPdfSelection(ICertificateCatalog catalog, ISigningConsent consent, string owner, byte[] data,
-        PdfSignatureAppearanceOptions defaults, Func<SigningIdentity, PdfSignatureAppearanceOptions?, byte[]> sign)
+        PdfSignatureAppearanceOptions defaults, Func<SigningIdentity, PdfSignatureAppearanceOptions?, byte[]> sign, SigningUsageHistory? history = null)
     {
         var choices = new List<PdfSigningCertificateChoice>();
         foreach (var candidate in catalog.Enumerate(true, false))
@@ -212,9 +219,14 @@ internal static class ServerEndpoints
         if (catalog.RequiresSigningPin(selected.Certificate) != selected.RequiresPin)
             throw new CryptographicException("The certificate's authentication requirements changed. Review a new request.");
         using var approved = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(selected.Certificate.CertificateBase64!));
-        using var identity = catalog.Open(selected.Certificate, approval.TakePin);
-        EnsureSameCertificate(approved, identity);
-        return sign(identity, approval.Appearance);
+        byte[] Perform()
+        {
+            using var identity = catalog.Open(selected.Certificate, approval.TakePin);
+            EnsureSameCertificate(approved, identity);
+            return sign(identity, approval.Appearance);
+        }
+        return history is null ? Perform() : history.Run(approved, selected.Certificate.ProviderId, owner,
+            UsageKind.DocumentSigning, approval.AppearanceProfileName, Perform);
     }
 
     private static void EnsureSameCertificate(X509Certificate2 approved, SigningIdentity identity)

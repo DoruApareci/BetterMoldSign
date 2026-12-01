@@ -8,6 +8,12 @@
     <Window.Resources>
         <local:HexColorBrushConverter x:Key="HexBrush" />
         <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+        <Style x:Key="PreviewToolButton" TargetType="Button">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Width" Value="34" /><Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="6" /><Setter Property="Margin" Value="2,0" />
+        </Style>
     </Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -28,7 +34,7 @@
         </Grid>
         <Border Grid.Row="1" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel Margin="4,0,4,10">
                   <StackPanel Margin="0,0,0,8" Visibility="{Binding HasCertificateChoices, Converter={StaticResource BoolVisibility}}">
                     <Label Content="{Binding CertificateLabel, Mode=OneWay}" Target="{Binding ElementName=CertificatePicker}" Padding="0,0,0,4" />
@@ -45,24 +51,12 @@
                               ToolTip="{Binding ProfileToolTip, Mode=OneWay}" />
                   </StackPanel>
                 </StackPanel>
-                <Grid Grid.Row="2" Margin="4,10,4,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,16,0">
-                        <TextBlock x:Name="ZoomLabel" Text="—" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="{Binding PreviewZoomName, Mode=OneWay}" />
-                        <Button Content="{Binding FitPageText, Mode=OneWay}" Click="FitPage_Click" Padding="12,6" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                        <Button Content="{Binding PreviousText, Mode=OneWay}" Command="{Binding PreviousPageCommand}" Padding="12,6" Margin="0,0,8,0" />
-                        <Button Content="{Binding NextText, Mode=OneWay}" Command="{Binding NextPageCommand}" Padding="12,6" />
-                    </StackPanel>
-                </Grid>
                 <Border Grid.Row="1" Background="{DynamicResource ApplicationBackgroundBrush}" CornerRadius="6" ClipToBounds="True" Padding="8">
+                  <Grid>
                     <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
-                                  BorderThickness="0" Padding="0" CanContentScroll="False" SizeChanged="PreviewScroll_SizeChanged"
+                                  BorderThickness="0" Padding="0" Margin="0,0,0,48" CanContentScroll="False" SizeChanged="PreviewScroll_SizeChanged"
                                   PreviewMouseDown="PreviewScroll_MouseDown" PreviewMouseMove="PreviewScroll_MouseMove"
                                   PreviewMouseUp="PreviewScroll_MouseUp" LostMouseCapture="PreviewScroll_LostMouseCapture"
-                                  ToolTip="{Binding PreviewToolTip, Mode=OneWay}"
                                   IsManipulationEnabled="True" ManipulationStarting="PreviewScroll_ManipulationStarting" ManipulationDelta="PreviewScroll_ManipulationDelta">
                             <Grid x:Name="PreviewPage" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -104,8 +98,20 @@
                                 </Canvas>
                             </Grid>
                     </ScrollViewer>
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" CornerRadius="10" Padding="5" Background="{DynamicResource ControlFillColorDefaultBrush}" Opacity="0.95">
+                      <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PreviewPrevious" Style="{StaticResource PreviewToolButton}" Content="&#xE112;" Command="{Binding PreviousPageCommand}" ToolTip="{Binding PreviousText}" AutomationProperties.Name="{Binding PreviousText}" />
+                        <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="6,0" />
+                        <Button x:Name="PreviewNext" Style="{StaticResource PreviewToolButton}" Content="&#xE111;" Command="{Binding NextPageCommand}" ToolTip="{Binding NextText}" AutomationProperties.Name="{Binding NextText}" />
+                        <Button x:Name="PreviewZoomOut" Style="{StaticResource PreviewToolButton}" Content="&#xE1A4;" Click="ZoomOut_Click" ToolTip="{Binding ZoomOutText}" AutomationProperties.Name="{Binding ZoomOutText}" />
+                        <TextBlock x:Name="ZoomLabel" Text="—" VerticalAlignment="Center" Margin="6,0" AutomationProperties.Name="{Binding PreviewZoomName}" />
+                        <Button x:Name="PreviewZoomIn" Style="{StaticResource PreviewToolButton}" Content="&#xE12E;" Click="ZoomIn_Click" ToolTip="{Binding ZoomInText}" AutomationProperties.Name="{Binding ZoomInText}" />
+                        <Button x:Name="PreviewFit" Style="{StaticResource PreviewToolButton}" Content="&#xE1D9;" Click="FitPage_Click" ToolTip="{Binding FitPageText}" AutomationProperties.Name="{Binding FitPageText}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
                 </Border>
-                <Grid Grid.Row="3" Margin="4,10,4,0">
+                <Grid Grid.Row="2" Margin="4,10,4,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <CheckBox Content="{Binding AppearanceText, Mode=OneWay}" IsChecked="{Binding AppearanceEnabled}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />

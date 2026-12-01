@@ -176,7 +176,7 @@ public sealed partial class MainWindow : Window
         parentRoute = null;
         if (preview.Parent is Panel parent) parent.Children.Remove(preview);
         if (pageLabel.Parent is Panel labelParent) labelParent.Children.Remove(pageLabel);
-        page.Content = currentModule switch { "server" => ServerPage(), "app" => AppConfigurationPage(), "theme" => ThemePage(), "tray" => TrayPage(), "signature-home" => SignatureHomePage(), "profiles" => ProfileListPage(), "signature" => SignaturePage(), "certificates" => CertificatePage(), "diagnostics" => DiagnosticsPage(), _ => DocumentPage() };
+        page.Content = currentModule switch { "server" => ServerPage(), "history" => HistoryPage(), "app" => AppConfigurationPage(), "theme" => ThemePage(), "tray" => TrayPage(), "signature-home" => SignatureHomePage(), "profiles" => ProfileListPage(), "signature" => SignaturePage(), "certificates" => CertificatePage(), "diagnostics" => DiagnosticsPage(), _ => DocumentPage() };
         if (currentModule == "signature") _ = LoadPreviewAsync();
     }
 
@@ -187,7 +187,8 @@ public sealed partial class MainWindow : Window
         Bind(toggle, ToggleSwitch.IsOnProperty, nameof(viewModel.IsServerEnabled), BindingMode.OneWay);
         Bind(toggle, Control.IsEnabledProperty, nameof(viewModel.CanAct), BindingMode.OneWay);
         toggle.Toggled += async (_, _) => { if (toggle.IsOn != viewModel.IsServerEnabled) await viewModel.SetServerEnabledAsync(toggle.IsOn); };
-        panel.Children.Add(toggle); panel.Children.Add(BoundText(nameof(viewModel.Status))); panel.Children.Add(BoundText(nameof(viewModel.Endpoint)));
+        panel.Children.Add(toggle); panel.Children.Add(BoundText(nameof(viewModel.Endpoint)));
+        panel.Children.Add(SettingsLink("Usage history", "Authentication and document signing activity", Symbol.Clock, () => { Navigate("history"); return Task.CompletedTask; }));
         panel.Children.Add(Toggle("Start server when this app opens", nameof(viewModel.StartServerOnAppLaunch)));
         var advanced = Stack();
         var ports = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
@@ -221,6 +222,7 @@ public sealed partial class MainWindow : Window
         Bind(details, ComboBox.SelectedValueProperty, nameof(viewModel.PreviewInformationLayout));
         panel.Children.Add(details);
         panel.Children.Add(Text("Details hide while you move, zoom or change pages. Move to the top edge or use the information button to show them."));
+        panel.Children.Add(SettingsLink("Tray icon", "Colors for stopped, running and recognized token states", Symbol.View, () => { Navigate("tray"); return Task.CompletedTask; }));
         panel.Children.Add(Help("Configuration storage", Core.AppText.Text("Settings and all signature profiles share one database:\n") + viewModel.DatabasePath + Core.AppText.Text("\nClose the app and server before transferring it. Private keys, PINs and Windows trust are not transferred.")));
         return Scroll(panel);
     }

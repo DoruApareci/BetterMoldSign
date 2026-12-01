@@ -1347,4 +1347,70 @@
   <data name="Trust reviewed certificate" xml:space="preserve">
     <value>Trust reviewed certificate</value>
   </data>
+  <data name="Usage history" xml:space="preserve">
+    <value>Usage history</value>
+  </data>
+  <data name="Authentication and document signing activity" xml:space="preserve">
+    <value>Authentication and document signing activity</value>
+  </data>
+  <data name="From date" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="Through date" xml:space="preserve">
+    <value>Through date</value>
+  </data>
+  <data name="Load more" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="{0} activities shown · newest first" xml:space="preserve">
+    <value>{0} activities shown · newest first</value>
+  </data>
+  <data name="No activity in this date range." xml:space="preserve">
+    <value>No activity in this date range.</value>
+  </data>
+  <data name="Choose an end date on or after the start date." xml:space="preserve">
+    <value>Choose an end date on or after the start date.</value>
+  </data>
+  <data name="Usage history could not be loaded. Try refreshing it." xml:space="preserve">
+    <value>Usage history could not be loaded. Try refreshing it.</value>
+  </data>
+  <data name="Apply date filter" xml:space="preserve">
+    <value>Apply date filter</value>
+  </data>
+  <data name="Clear date filter" xml:space="preserve">
+    <value>Clear date filter</value>
+  </data>
+  <data name="Refresh history" xml:space="preserve">
+    <value>Refresh history</value>
+  </data>
+  <data name="About usage history" xml:space="preserve">
+    <value>About usage history</value>
+  </data>
+  <data name="Authentication entries confirm local signature creation, not successful portal login. History stores metadata only, never documents or PINs. An unconfirmed outcome can mean the server stopped before recording the result." xml:space="preserve">
+    <value>Authentication entries confirm local signature creation, not successful portal login. History stores metadata only, never documents or PINs. An unconfirmed outcome can mean the server stopped before recording the result.</value>
+  </data>
+  <data name="Authentication signature" xml:space="preserve">
+    <value>Authentication signature</value>
+  </data>
+  <data name="Digest signing" xml:space="preserve">
+    <value>Digest signing</value>
+  </data>
+  <data name="Document signing" xml:space="preserve">
+    <value>Document signing</value>
+  </data>
+  <data name="Appearance profile: {0}" xml:space="preserve">
+    <value>Appearance profile: {0}</value>
+  </data>
+  <data name="Signature created" xml:space="preserve">
+    <value>Signature created</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="Outcome unconfirmed" xml:space="preserve">
+    <value>Outcome unconfirmed</value>
+  </data>
+  <data name="STISC USB token" xml:space="preserve">
+    <value>STISC USB token</value>
+  </data>
 </root>

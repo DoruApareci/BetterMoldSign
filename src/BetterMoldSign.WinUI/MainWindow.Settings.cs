@@ -45,8 +45,6 @@ public sealed partial class MainWindow
         var panel = Stack(); panel.Children.Add(Heading(AppText.Text("App configuration")));
         panel.Children.Add(SettingsLink("Appearance", "Light, dark, or follow Windows", Symbol.Font, () => { Navigate("theme"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Signatures", "Appearance profiles, images and placement", Symbol.Edit, () => { Navigate("signature-home"); return Task.CompletedTask; }));
-        panel.Children.Add(SettingsLink("Certificates", "Signing permissions and token maintenance", Symbol.Contact, () => { Navigate("certificates"); return Task.CompletedTask; }));
-        panel.Children.Add(SettingsLink("Tray icon", "Colors for stopped, running and recognized token states", Symbol.View, () => { Navigate("tray"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Diagnostics", "Build, installation and local service information", Symbol.Setting, () => { Navigate("diagnostics"); return Task.CompletedTask; }));
         panel.Children.Add(SettingsLink("Updates", "Check for a newer version", Symbol.Download, () => CheckForUpdatesAsync(manual: true)));
         return Scroll(panel);
@@ -57,6 +55,7 @@ public sealed partial class MainWindow
         var panel = Stack();
         panel.Children.Add(Breadcrumbs(("App configuration", "app"), ("Signatures", "signature-home")));
         panel.Children.Add(SettingsLink("Profiles", "Create and edit reusable signature appearances", Symbol.Document, () => { Navigate("profiles"); return Task.CompletedTask; }));
+        panel.Children.Add(SettingsLink("Certificates", "Signing permissions and token maintenance", Symbol.Contact, () => { Navigate("certificates"); return Task.CompletedTask; }));
         return Scroll(panel);
     }
 
@@ -74,7 +73,7 @@ public sealed partial class MainWindow
     private UIElement TrayPage()
     {
         var panel = Stack();
-        panel.Children.Add(Breadcrumbs(("App configuration", "app"), ("Tray icon", "tray")));
+        panel.Children.Add(Breadcrumbs(("App configuration", "app"), ("Appearance", "theme"), ("Tray icon", "tray")));
         panel.Children.Add(Text(AppText.Text("Change the status colors. The icon shape and the amber attention state stay the same.")));
         panel.Children.Add(TrayColorEditor("Stopped", nameof(viewModel.TrayStoppedColor), () => viewModel.TrayStoppedColor));
         panel.Children.Add(TrayColorEditor("Running", nameof(viewModel.TrayRunningColor), () => viewModel.TrayRunningColor));

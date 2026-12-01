@@ -49,6 +49,7 @@ public static class ServerApplication
         builder.Services.AddSingleton<ISigningConsent, ConsentBroker>();
         builder.Services.AddSingleton<ICertificateCatalog, CertificateCatalog>();
         builder.Services.AddSingleton<SigningSessions>();
+        builder.Services.AddSingleton<SigningUsageHistory>();
         builder.Services.AddHostedService(s => s.GetRequiredService<SigningSessions>());
         builder.WebHost.ConfigureKestrel(server =>
         {

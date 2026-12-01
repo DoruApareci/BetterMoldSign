@@ -330,6 +330,9 @@ public sealed partial class MainWindow
                 or Windows.System.VirtualKey.Up or Windows.System.VirtualKey.Down or Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right) HideInformation();
         }), handledEventsToo: true);
         overlay.Loaded += (_, _) => { preview.ChangeView(0, 0, 1, true); close.Focus(FocusState.Programmatic); };
+        var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape, ScopeOwner = root };
+        escape.Invoked += (_, args) => { args.Handled = true; closed.TrySetResult(); };
+        root.KeyboardAccelerators.Add(escape);
         Grid.SetRowSpan(overlay, Math.Max(1, root.RowDefinitions.Count));
         Canvas.SetZIndex(overlay, 100);
         bool navigationEnabled = navigation.IsEnabled;
@@ -363,6 +366,7 @@ public sealed partial class MainWindow
         }
         finally
         {
+            root.KeyboardAccelerators.Remove(escape);
             informationTimer.Stop(); previewInteraction = null; togglePreviewInformation = null;
             root.SizeChanged -= resized;
             ++previewGeneration;

@@ -12,6 +12,7 @@ A Windows signing app and local signing server built with C#/.NET 11 and WinUI 3
 - Light, dark, and Windows themes; English, Romanian and Russian UI; tray status with configurable colors; per-user startup at sign-in.
 - Installer updates announced on launch and installed only after approval.
 - A diagnostics page with version, build, installation and local service information.
+- Local usage history under **Server → Usage history**, with inclusive local-date filters and stable paging.
 
 The WinUI app and signing server run as separate processes in the signed-in user's session. Configuration, certificate permissions, appearance profiles, and artwork share one SQLite database. The WPF controller remains available as a fallback.
 
@@ -24,6 +25,10 @@ PDF queues accept up to 100 documents, each at most 10 MiB. The file list stays 
 Preview opens over the main app with a dimmed background, one top-right close button and floating bottom controls. The app title bar returns when the preview closes. Choose a fading top header or compact side details under **App configuration → Appearance**. Details hide after a few seconds or when interacting with the document; move to the top edge, use the information button or press **I** to show them again. Escape closes the preview. Opening a preview does not verify signatures; use **Verify documents** to run verification. Previewing a changed file clears any stale verification result.
 
 Theme and language changes under **App configuration → Appearance** save immediately in the shared SQLite database and apply to subsequent signing and PIN windows without restarting the server. Translations live in `src/BetterMoldSign.Core/Localization/Strings*.resx`; keep resource keys and format placeholders consistent across English, Romanian and Russian. Certificate identities, file paths and user-defined signature text remain unchanged.
+
+Certificates and appearance profiles are under **App configuration → Signatures**; tray colors are under **App configuration → Appearance → Tray icon**. The signing review includes a bottom toolbar for page navigation, zoom and fit-to-page.
+
+Usage history begins with locally approved operations made by this version of the server when it runs with a profile database. It records UTC time, website origin or local-app scope, certificate fingerprint and display identity, provider, optional appearance profile name and signing outcome. It contains no documents, filenames, challenges, signatures or PINs, and is never exposed through browser endpoints. MPass entries describe a locally created authentication signature; the app cannot determine whether the portal accepted the login. If final history persistence is interrupted, the entry remains **Outcome unconfirmed** and an already-created signature is still returned. Copying the database also transfers this history. Schema 3 adds history without changing existing settings; earlier app versions cannot open an upgraded database.
 
 ## Build from source
 
@@ -64,8 +69,8 @@ Both the downloaded artifact ZIP and the installer include the app version: `Bet
 For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.8
-git push origin v0.1.8
+git tag v0.1.9
+git push origin v0.1.9
 ```
 
 The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.

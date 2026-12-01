@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        layout.Children.Add(Breadcrumbs(("App configuration", "app"), ("Certificates", "certificates")));
+        layout.Children.Add(Breadcrumbs(("App configuration", "app"), ("Signatures", "signature-home"), ("Certificates", "certificates")));
         var toolbar = new Grid { ColumnSpacing = 16 };
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

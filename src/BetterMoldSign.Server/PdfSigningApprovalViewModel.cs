@@ -149,8 +149,10 @@ internal sealed class PdfSigningApprovalViewModel : INotifyPropertyChanged, IDis
     public string ProfileToolTip => AppText.Text("Change the appearance for this signature only. Your saved default stays unchanged.");
     public string PreviewZoomName => AppText.Text("Preview zoom");
     public string FitPageText => AppText.Text("Fit page");
-    public string PreviousText => AppText.Text("Previous");
-    public string NextText => AppText.Text("Next");
+    public string ZoomInText => AppText.Text("Zoom in");
+    public string ZoomOutText => AppText.Text("Zoom out");
+    public string PreviousText => AppText.Text("Previous page");
+    public string NextText => AppText.Text("Next page");
     public string PreviewToolTip => AppText.Text("Ctrl + wheel to zoom. Drag with Ctrl + left button or the middle button to pan.");
     public string StampToolTip => AppText.Text("Drag to set signature position");
     public string AppearanceText => AppText.Text("Show visible signature appearance");

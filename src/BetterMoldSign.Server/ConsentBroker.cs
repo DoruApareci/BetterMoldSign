@@ -41,6 +41,7 @@ public sealed class SigningApproval(byte[]? pin, PdfSignatureAppearanceOptions? 
     private int consumed;
     public PdfSignatureAppearanceOptions? Appearance { get; } = appearance;
     public CertificateModel? Certificate { get; init; }
+    public string? AppearanceProfileName { get; init; }
 
     internal byte[] TakePin(string tokenLabel)
     {
@@ -92,7 +93,7 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
             {
                 if (pdf.ShowDialog() != true) throw new OperationCanceledException();
                 var appearance = pdf.Appearance.Copy();
-                return new SigningApproval(requiresPin ? ReadPin(pdf.TokenPin) : null, appearance);
+                return new SigningApproval(requiresPin ? ReadPin(pdf.TokenPin) : null, appearance) { AppearanceProfileName = pdf.AppearanceProfileName };
             }
             finally { pdf.TokenPin.Clear(); }
         }
@@ -145,7 +146,7 @@ public sealed partial class ConsentBroker : ISigningConsent, IDisposable
         {
             if (window.ShowDialog() != true) throw new OperationCanceledException();
             var selected = window.SelectedCertificate ?? throw new OperationCanceledException(AppText.Text("Select a signing certificate."));
-            return new SigningApproval(selected.RequiresPin ? ReadPin(window.TokenPin) : null, window.Appearance.Copy()) { Certificate = selected.Certificate };
+            return new SigningApproval(selected.RequiresPin ? ReadPin(window.TokenPin) : null, window.Appearance.Copy()) { Certificate = selected.Certificate, AppearanceProfileName = window.AppearanceProfileName };
         }
         finally { window.TokenPin.Clear(); }
     });

@@ -279,11 +279,27 @@ internal static class ServerChecks
             await Expect(HttpMethod.Get, nativeAppearance, 400, origin: null, bearer: ApiKey);
             Check(consent.LastPdfDefaults?.CustomText == "This document only" && catalog.OpenCount == beforeNativeAppearance,
                 "native per-document appearance is shown for approval before key access");
+            consent.Allow = true;
+            using (var authentication = await Send(HttpMethod.Post, "/sign/data", Json(Document()), origin: "https://mpass.gov.md"))
+            {
+                Check(authentication.StatusCode == HttpStatusCode.Created, "Synthetic MPass signature was not accepted.");
+                using var result = await Send(HttpMethod.Get, authentication.Headers.Location!.AbsoluteUri, origin: "https://mpass.gov.md");
+                Check(result.StatusCode == HttpStatusCode.OK && profile.GetUsageHistory().Any(entry => entry.Kind == UsageKind.Authentication
+                    && entry.Scope == "https://mpass.gov.md" && entry.Result == UsageResult.Signed), "Authentication signing was missing or mislabeled in history.");
+            }
             await Expect(HttpMethod.Post, "/v1/host/stop", 202, origin: null, bearer: ApiKey);
             Check(app.Lifetime.ApplicationStopping.IsCancellationRequested, "native controller stop requests graceful host shutdown");
             await Expect(HttpMethod.Post, "/v1/sign/hash", 503, Json(hashInput));
         }
-        finally { await app.StopAsync(); Directory.Delete(profileDirectory, recursive: true); }
+        finally
+        {
+            await app.StopAsync();
+            var history = profile.GetUsageHistory();
+            Check(history.Any(entry => entry.Result == UsageResult.Signed && entry.Kind == UsageKind.HashSigning && entry.Scope == Origin),
+                "HTTP digest signing did not record its origin and outcome.");
+            Check(history.All(entry => !entry.Scope.StartsWith("native:", StringComparison.Ordinal)), "History exposes a native control identity.");
+            Directory.Delete(profileDirectory, recursive: true);
+        }
         Console.WriteLine("HTTP boundary checks passed.");
         await CheckSessions();
         Console.WriteLine("HTTP boundary and session checks passed.");

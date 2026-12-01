@@ -1347,4 +1347,70 @@
   <data name="Trust reviewed certificate" xml:space="preserve">
     <value>Доверять проверенному сертификату</value>
   </data>
+  <data name="Usage history" xml:space="preserve">
+    <value>История использования</value>
+  </data>
+  <data name="Authentication and document signing activity" xml:space="preserve">
+    <value>Аутентификация и подписание документов</value>
+  </data>
+  <data name="From date" xml:space="preserve">
+    <value>С даты</value>
+  </data>
+  <data name="Through date" xml:space="preserve">
+    <value>По дату включительно</value>
+  </data>
+  <data name="Load more" xml:space="preserve">
+    <value>Загрузить ещё</value>
+  </data>
+  <data name="{0} activities shown · newest first" xml:space="preserve">
+    <value>Показано действий: {0} · сначала новые</value>
+  </data>
+  <data name="No activity in this date range." xml:space="preserve">
+    <value>За этот период нет действий.</value>
+  </data>
+  <data name="Choose an end date on or after the start date." xml:space="preserve">
+    <value>Конечная дата должна совпадать с начальной или быть позже неё.</value>
+  </data>
+  <data name="Usage history could not be loaded. Try refreshing it." xml:space="preserve">
+    <value>Не удалось загрузить историю. Попробуйте обновить её.</value>
+  </data>
+  <data name="Apply date filter" xml:space="preserve">
+    <value>Применить фильтр по датам</value>
+  </data>
+  <data name="Clear date filter" xml:space="preserve">
+    <value>Сбросить фильтр по датам</value>
+  </data>
+  <data name="Refresh history" xml:space="preserve">
+    <value>Обновить историю</value>
+  </data>
+  <data name="About usage history" xml:space="preserve">
+    <value>Об истории использования</value>
+  </data>
+  <data name="Authentication entries confirm local signature creation, not successful portal login. History stores metadata only, never documents or PINs. An unconfirmed outcome can mean the server stopped before recording the result." xml:space="preserve">
+    <value>Записи аутентификации подтверждают создание локальной подписи, но не успешный вход на портал. История хранит только метаданные, без документов и PIN-кодов. Неподтверждённый результат может означать, что сервер остановился до его записи.</value>
+  </data>
+  <data name="Authentication signature" xml:space="preserve">
+    <value>Подпись для аутентификации</value>
+  </data>
+  <data name="Digest signing" xml:space="preserve">
+    <value>Подписание хеша</value>
+  </data>
+  <data name="Document signing" xml:space="preserve">
+    <value>Подписание документа</value>
+  </data>
+  <data name="Appearance profile: {0}" xml:space="preserve">
+    <value>Профиль оформления: {0}</value>
+  </data>
+  <data name="Signature created" xml:space="preserve">
+    <value>Подпись создана</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Отменено</value>
+  </data>
+  <data name="Outcome unconfirmed" xml:space="preserve">
+    <value>Результат не подтверждён</value>
+  </data>
+  <data name="STISC USB token" xml:space="preserve">
+    <value>USB-токен STISC</value>
+  </data>
 </root>
