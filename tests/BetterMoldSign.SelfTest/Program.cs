@@ -84,5 +84,8 @@ catch (Exception error)
     Console.Error.WriteLine(error);
     Environment.ExitCode = 1;
 }
-// WPF infrastructure can retain a foreground thread after all awaited checks finish.
-Environment.Exit(Environment.ExitCode);
+finally
+{
+    // WPF infrastructure can retain a foreground thread even after an early-return check finishes.
+    Environment.Exit(Environment.ExitCode);
+}

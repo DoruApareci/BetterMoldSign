@@ -27,10 +27,17 @@ internal static class UpdateChecks
             string packagePath = Path.Combine(Path.GetTempPath(), setup ? "test setup.exe" : "test installer.msi");
             string installDirectory = @"C:\Users\Example User\Programs\BetterMoldSign";
             var command = UpdateInstallation.InstallerCommand(packagePath, Path.GetTempPath(), installDirectory);
-            Check(!command.UseShellExecute && command.ArgumentList.Contains("/norestart") && command.ArgumentList.Contains("/passive")
-                && command.ArgumentList[^1] == (setup ? "InstallFolder=" : "INSTALLFOLDER=") + installDirectory
-                && (setup ? command.FileName == packagePath : command.ArgumentList[1] == packagePath), "safe MSI/setup handoff preserves paths and restart policy");
+            Check(!command.UseShellExecute && (setup
+                ? command.ArgumentList.Contains("/norestart") && command.ArgumentList.Contains("/passive") && command.FileName == packagePath && command.ArgumentList[^1] == "InstallFolder=" + installDirectory
+                : command.ArgumentList.Count == 0 && command.Arguments.StartsWith($"/i \"{packagePath}\" /passive /norestart /log ", StringComparison.Ordinal)
+                    && command.Arguments.EndsWith($" INSTALLFOLDER=\"{installDirectory}\"", StringComparison.Ordinal)), "safe MSI/setup handoff preserves paths and restart policy");
         }
+        try
+        {
+            UpdateInstallation.InstallerCommand(@"C:\test.msi", Path.GetTempPath(), "C:\\bad\" REBOOT=Force");
+            throw new InvalidOperationException("Invalid MSI property quoting accepted.");
+        }
+        catch (InvalidDataException) { }
 
         using (var cancelled = new CancellationTokenSource())
         using (var client = Client(false, [], api: true))

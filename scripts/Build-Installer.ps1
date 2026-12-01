@@ -240,7 +240,8 @@ try {
     Assert-Runtime $updater 'BetterMoldSign.Updater' 0x8664 'Microsoft.NETCore.App' -ExactFrameworks
     foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Assets/BetterMoldSign.ico', 'Assets/BetterMoldSign.png', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
         'DWriteCore.dll', 'e_sqlite3.dll',
-        'server/THIRD_PARTY_NOTICES.md', 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll',
+        'server/THIRD_PARTY_NOTICES.md', 'licenses/Microsoft.WindowsAppSDK/LICENSE.txt', 'licenses/Microsoft.WindowsAppSDK/NOTICE.txt',
+        'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll',
         'server/ro/BetterMoldSign.Core.resources.dll', 'server/ru/BetterMoldSign.Core.resources.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $required) -PathType Leaf)) {
             throw "Missing installer payload: $required"

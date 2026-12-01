@@ -23,14 +23,37 @@ $data=[Text.Encoding]::UTF8.GetBytes('Disposable existing configuration: preserv
 $setup=(Resolve-Path -LiteralPath $SetupPath).Path
 $msi=(Resolve-Path -LiteralPath $OfflineMsiPath).Path
 $msiexec=Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'
-function Invoke-Installer([string]$Executable,[string[]]$Arguments) {
+$script:installerTimedOut=$false
+function Invoke-Installer([string]$Executable,[string[]]$Arguments,[int]$TimeoutSeconds=180) {
     $start=[Diagnostics.ProcessStartInfo]::new($Executable)
     $start.UseShellExecute=$false
     $start.CreateNoWindow=$true
-    foreach($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    if([IO.Path]::GetFileName($Executable) -ieq 'msiexec.exe') {
+        $encoded=foreach($argument in $Arguments) {
+            if($argument -match '["\r\n]') { throw 'Invalid installer test argument.' }
+            if($argument -match '^([A-Z][A-Z0-9_]*)=(.*)$') { $Matches[1]+'="'+$Matches[2]+'"' }
+            elseif($argument.StartsWith('/')) { $argument }
+            else { '"'+$argument+'"' }
+        }
+        $start.Arguments=$encoded -join ' '
+    } else {
+        foreach($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    }
+    Write-Host "Starting installer: $([IO.Path]::GetFileName($Executable))"
     $process=[Diagnostics.Process]::Start($start)
+    $elapsed=[Diagnostics.Stopwatch]::StartNew()
     try {
-        if(!$process.WaitForExit(180000)) { throw 'Installer smoke test timed out.' }
+        while(!$process.WaitForExit(20000)) {
+            Write-Host "Installer running for $([int]$elapsed.Elapsed.TotalSeconds) seconds."
+            $latest=Get-ChildItem -LiteralPath $work -Filter '*.log' -File|Sort-Object LastWriteTime -Descending|Select-Object -First 1
+            if($latest) { Get-Content -LiteralPath $latest.FullName -Tail 2|Write-Host }
+            if($elapsed.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+                $script:installerTimedOut=$true
+                $process.Kill($true)
+                $null=$process.WaitForExit(10000)
+                throw 'Installer smoke test timed out; its client process was stopped. Skipping competing cleanup installs.'
+            }
+        }
         if($process.ExitCode -notin 0,3010) { throw "Installer failed with code $($process.ExitCode). Logs: $work" }
     } finally { $process.Dispose() }
 }
@@ -44,7 +67,7 @@ function Assert-Registration {
 $runtimeRoot=Join-Path $env:ProgramFiles 'dotnet/shared'
 $runtimes=@(Get-ChildItem -LiteralPath $runtimeRoot -Directory|ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory }|Where-Object Name -like '11.0.*'|ForEach-Object FullName)
 try {
-    Invoke-Installer $msiexec @('/i',$msi,'/qn','/norestart','/log',(Join-Path $work 'offline.log'),"INSTALLFOLDER=$installDirectory")
+    Invoke-Installer $msiexec @('/i',$msi,'/qn','/norestart','/l*vx',(Join-Path $work 'offline.log'),"INSTALLFOLDER=$installDirectory") -TimeoutSeconds 600
     Assert-Registration
     if(!(Test-Path -LiteralPath (Join-Path $installDirectory 'coreclr.dll'))) { throw 'The offline MSI did not install its private runtime.' }
     Invoke-Installer $setup @('/install','/quiet','/norestart','/log',(Join-Path $work 'setup.log'),"InstallFolder=$installDirectory")
@@ -65,8 +88,14 @@ try {
     if([Convert]::ToHexString([IO.File]::ReadAllBytes($sentinel)) -cne [Convert]::ToHexString($data)) { throw 'Uninstall modified profile data.' }
     foreach($runtime in $runtimes) { if(!(Test-Path -LiteralPath $runtime)) { throw 'Uninstall removed a pre-existing shared runtime.' } }
     Write-Host 'Installation smoke test passed: MSI-only to setup migration, custom directory, runtime removal, startup, single app entry, uninstall and preserved configuration/shared runtimes.'
+} catch {
+    foreach($log in Get-ChildItem -LiteralPath $work -Filter '*.log' -File) {
+        Write-Host "Installer diagnostic log: $($log.Name)"
+        Get-Content -LiteralPath $log.FullName -Tail 60 | Write-Host
+    }
+    throw
 } finally {
-    if(Test-Path -LiteralPath $registration) {
+    if(!$script:installerTimedOut -and (Test-Path -LiteralPath $registration)) {
         try { Invoke-Installer $setup @('/uninstall','/quiet','/norestart') } catch { Write-Warning $_ }
         if(Test-Path -LiteralPath $registration) {
             try { Invoke-Installer $msiexec @('/x',$msi,'/qn','/norestart') } catch { Write-Warning $_ }

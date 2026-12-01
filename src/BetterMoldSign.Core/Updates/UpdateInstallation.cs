@@ -38,11 +38,24 @@ public static class UpdateInstallation
     {
         bool setup = Path.GetExtension(installerPath).Equals(".exe", StringComparison.OrdinalIgnoreCase);
         var start = new ProcessStartInfo(setup ? installerPath : Path.Combine(Environment.SystemDirectory, "msiexec.exe")) { UseShellExecute = false };
-        string[] arguments = setup
-            ? ["/install", "/passive", "/norestart", "/log", Path.Combine(logDirectory, "installation.log"), "InstallFolder=" + installDirectory]
-            : ["/i", installerPath, "/passive", "/norestart", "/log", Path.Combine(logDirectory, "installation.log"), "INSTALLFOLDER=" + installDirectory];
-        foreach (string argument in arguments) start.ArgumentList.Add(argument);
+        if (setup)
+        {
+            foreach (string argument in new[] { "/install", "/passive", "/norestart", "/log", Path.Combine(logDirectory, "installation.log"), "InstallFolder=" + installDirectory })
+                start.ArgumentList.Add(argument);
+        }
+        else
+        {
+            // MSI requires PROPERTY="value with spaces" rather than quoting the entire assignment.
+            start.Arguments = $"/i {QuoteMsiPath(installerPath)} /passive /norestart /log {QuoteMsiPath(Path.Combine(logDirectory, "installation.log"))} INSTALLFOLDER={QuoteMsiPath(installDirectory)}";
+        }
         return start;
+    }
+
+    private static string QuoteMsiPath(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || path.IndexOfAny(['"', '\r', '\n', '\0']) >= 0)
+            throw new InvalidDataException("The installer path is invalid.");
+        return '"' + path + '"';
     }
 
     public static FileStream VerifyInstaller(string path, string expectedDigest, Version version)
