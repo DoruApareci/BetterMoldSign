@@ -13,8 +13,9 @@ $sentinel=Join-Path $profileDirectory 'profile.db'
 if((Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath $profileDirectory)) {
     throw 'An existing app or profile was found; refusing to replace it.'
 }
-$work=Join-Path $env:RUNNER_TEMP ('BetterMoldSign-install-check-'+[guid]::NewGuid().ToString('N'))
-$installDirectory=Join-Path $work 'App with spaces'
+$work=Join-Path $env:RUNNER_TEMP ('BetterMoldSign install check '+[guid]::NewGuid().ToString('N'))
+$installDirectory=Join-Path $local 'Programs/BetterMoldSign'
+$customDirectory=Join-Path $work 'App with spaces'
 [void][IO.Directory]::CreateDirectory($profileDirectory)
 [void][IO.Directory]::CreateDirectory($work)
 # The installer must preserve opaque profile data without opening or rewriting it.
@@ -85,9 +86,17 @@ try {
     if(!(Test-Path -LiteralPath $startup)) { throw 'The upgrade lost its startup shortcut.' }
     Invoke-Installer $setup @('/uninstall','/quiet','/norestart','/log',(Join-Path $work 'uninstall.log'))
     if((Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath (Join-Path $installDirectory 'BetterMoldSign.WinUI.exe'))) { throw 'Uninstall left the app registered or executable installed.' }
+    # Older MSI-only builds did not remember manually overridden directories. Test the legacy default,
+    # then verify custom-path installation/uninstall with the new directory-persistence authoring.
+    $installDirectory=$customDirectory
+    Invoke-Installer $setup @('/install','/quiet','/norestart','/log',(Join-Path $work 'custom.log'),"InstallFolder=$installDirectory")
+    Assert-Registration
+    if(!(Test-Path -LiteralPath (Join-Path $installDirectory 'BetterMoldSign.WinUI.exe'))) { throw 'The custom setup directory was not used.' }
+    Invoke-Installer $setup @('/uninstall','/quiet','/norestart','/log',(Join-Path $work 'custom-uninstall.log'))
+    if((Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath (Join-Path $installDirectory 'BetterMoldSign.WinUI.exe'))) { throw 'Custom-path uninstall left the app installed.' }
     if([Convert]::ToHexString([IO.File]::ReadAllBytes($sentinel)) -cne [Convert]::ToHexString($data)) { throw 'Uninstall modified profile data.' }
     foreach($runtime in $runtimes) { if(!(Test-Path -LiteralPath $runtime)) { throw 'Uninstall removed a pre-existing shared runtime.' } }
-    Write-Host 'Installation smoke test passed: MSI-only to setup migration, custom directory, runtime removal, startup, single app entry, uninstall and preserved configuration/shared runtimes.'
+    Write-Host 'Installation smoke test passed: default MSI-only to setup migration, custom-directory setup/uninstall, runtime removal, startup, single app entry and preserved configuration/shared runtimes.'
 } catch {
     foreach($log in Get-ChildItem -LiteralPath $work -Filter '*.log' -File) {
         Write-Host "Installer diagnostic log: $($log.Name)"

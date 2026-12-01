@@ -9,6 +9,10 @@
     <Icon Id="BetterMoldSign.ico" SourceFile="assets/branding/BetterMoldSign.ico" />
     <Property Id="ARPPRODUCTICON" Value="BetterMoldSign.ico" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <Property Id="INSTALLFOLDER">
+      <RegistrySearch Id="RememberedInstallDirectory" Root="HKCU" Bitness="always64"
+                      Key="Software\BetterMoldSign\Installer" Name="InstallDirectory" Type="raw" />
+    </Property>
     <?if $(var.FrameworkDependent) = 1 ?>
     <netfx:DotNetCompatibilityCheck Id="DesktopRuntime" Property="BMSDESKTOPRUNTIME" Platform="x64" RuntimeType="desktop" Version="11.0.0" RollForward="latestPatch" />
     <netfx:DotNetCompatibilityCheck Id="AspNetRuntime" Property="BMSASPNETRUNTIME" Platform="x64" RuntimeType="aspnet" Version="11.0.0" RollForward="latestPatch" />

@@ -82,6 +82,8 @@ if ($shortcuts.Count -ne 2 -or $start.Count -ne 1 -or $startup.Count -ne 1 -or
 
 $installParent = Read-MsiRows 'SELECT `Directory_Parent` FROM `Directory` WHERE `Directory` = ''INSTALLFOLDER'''
 if ($installParent -ne 'PerUserProgramFilesFolder') { throw 'Unexpected installation root.' }
+$rememberedDirectory = @(Read-MsiRows 'SELECT `Property` FROM `AppSearch`' | ForEach-Object { $_[0] })
+if ('INSTALLFOLDER' -notin $rememberedDirectory) { throw 'Repair and uninstall must restore the recorded installation directory.' }
 $registry = @(Read-MsiRows 'SELECT `Root`, `Key`, `Name`, `Value`, `Component_` FROM `Registry`' 5)
 if ($registry.Count -lt 3 -or ($registry | Where-Object { $_[0] -ne '1' -or $_[1] -notlike 'Software\BetterMoldSign\Installer*' })) {
     throw 'Installer registry writes must be confined to HKCU BetterMoldSign installer markers.'

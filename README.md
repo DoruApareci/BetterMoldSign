@@ -60,6 +60,8 @@ For offline deployment and compatibility with older app updaters, run `./scripts
 
 Run a newer setup or offline MSI over the existing installation; it replaces the older app automatically, with no manual uninstall. Settings and signing certificates are preserved during upgrades and uninstall. Shared Microsoft runtimes are retained on uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installers are unsigned. The smaller setup needs internet access when a prerequisite is missing; first-install transfer size includes those separate runtime downloads.
 
+The default installation directory is recommended. Versions before 0.1.11 did not restore manually overridden MSI directories during removal; upgrading such a custom installation may leave unused files in that directory. New packages remember their installation directory for maintenance and uninstall. No wildcard cleanup is performed against existing installations.
+
 No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds omit both that DLL and its otherwise unused x86 PIN helper. Configured PKCS#11 providers can offer their own supported PIN maintenance.
 
 ## GitHub builds and releases
