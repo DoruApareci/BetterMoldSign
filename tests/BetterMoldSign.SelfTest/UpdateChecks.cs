@@ -22,6 +22,15 @@ internal static class UpdateChecks
             "latest release metadata");
 
         CheckMetadata(installer, digest);
+        foreach (bool setup in new[] { false, true })
+        {
+            string packagePath = Path.Combine(Path.GetTempPath(), setup ? "test setup.exe" : "test installer.msi");
+            string installDirectory = @"C:\Users\Example User\Programs\BetterMoldSign";
+            var command = UpdateInstallation.InstallerCommand(packagePath, Path.GetTempPath(), installDirectory);
+            Check(!command.UseShellExecute && command.ArgumentList.Contains("/norestart") && command.ArgumentList.Contains("/passive")
+                && command.ArgumentList[^1] == (setup ? "InstallFolder=" : "INSTALLFOLDER=") + installDirectory
+                && (setup ? command.FileName == packagePath : command.ArgumentList[1] == packagePath), "safe MSI/setup handoff preserves paths and restart policy");
+        }
 
         using (var cancelled = new CancellationTokenSource())
         using (var client = Client(false, [], api: true))
@@ -131,6 +140,31 @@ internal static class UpdateChecks
         }
         using var current = Client(false, Encoding.UTF8.GetBytes(template.ToJsonString()), api: true);
         Check(new ReleaseClient(current).FindUpdateAsync(new Version(0, 3, 0), CancellationToken.None).GetAwaiter().GetResult() is null, "an older release was offered as an update");
+
+        var setup = template.DeepClone();
+        var setupAsset = setup["assets"]![0]!.DeepClone();
+        setupAsset["name"] = "BetterMoldSign-0.2.0-win-x64-setup.exe";
+        setupAsset["browser_download_url"] = $"https://github.com/{ReleaseClient.Repository}/releases/download/v0.2.0/BetterMoldSign-0.2.0-win-x64-setup.exe";
+        setup["assets"]!.AsArray().Add(setupAsset);
+        using var setupClient = Client(false, Encoding.UTF8.GetBytes(setup.ToJsonString()), api: true);
+        var chosen = new ReleaseClient(setupClient).FindUpdateAsync(new Version(0, 1, 10), CancellationToken.None).GetAwaiter().GetResult();
+        Check(chosen is { IsSetup: true } && chosen.FileName == "BetterMoldSign-0.2.0-win-x64-setup.exe", "prefer prerequisite-aware setup over legacy MSI");
+        string directory = Path.Combine(Path.GetTempPath(), "BetterMoldSign-setup-download-" + Guid.NewGuid().ToString("N"));
+        try { Check(File.ReadAllBytes(new ReleaseClient(Client(true, installer)).DownloadAsync(chosen!, directory, CancellationToken.None).GetAwaiter().GetResult()).SequenceEqual(installer), "setup download with release integrity verification"); }
+        finally { TryDelete(directory); }
+        foreach (bool duplicate in new[] { false, true })
+        {
+            var invalid = setup.DeepClone();
+            if (duplicate) invalid["assets"]!.AsArray().Add(setupAsset.DeepClone());
+            else invalid["assets"]![1]!["digest"] = "md5:invalid";
+            using var invalidClient = Client(false, Encoding.UTF8.GetBytes(invalid.ToJsonString()), api: true);
+            try
+            {
+                new ReleaseClient(invalidClient).FindUpdateAsync(new Version(0, 1, 10), CancellationToken.None).GetAwaiter().GetResult();
+                throw new InvalidOperationException("Invalid or ambiguous setup silently fell back to MSI.");
+            }
+            catch (InvalidDataException) { }
+        }
     }
 
     private static AppRelease FindRelease(byte[] installer, string digest)

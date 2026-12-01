@@ -8,7 +8,7 @@ The replacement uses .NET 11 shared frameworks and the direct NuGet packages bel
 | [Pkcs11Interop.X509Store](https://github.com/Pkcs11Interop/Pkcs11Interop.X509Store) | 1.1.0 | Apache-2.0 | X.509/RSA adapter for direct PKCS#11 modules |
 | [Pkcs11Interop](https://github.com/Pkcs11Interop/Pkcs11Interop) | 5.3.0, transitive | Apache-2.0 | PKCS#11 native ABI interoperability |
 | [Microsoft.Data.Sqlite](https://learn.microsoft.com/dotnet/standard/data/sqlite/) | 11.0.0 | MIT; transitive SQLite notices apply | Portable configuration and artwork database |
-| [Microsoft.WindowsAppSDK](https://github.com/microsoft/WindowsAppSDK) | 2.7.0 | Microsoft package license files | Native WinUI 3 controls and bundled runtime support |
+| [Microsoft.WindowsAppSDK.WinUI, Runtime and DWrite](https://github.com/microsoft/WindowsAppSDK) | 2.7.0 | Microsoft package license files | Native WinUI 3 controls, runtime support and text rendering |
 
 Preserve the included Microsoft license files and transitive notices when distributing. The normal sample PDF contains a short traditional Lorem ipsum passage sourced from [Lipsum](https://www.lipsum.com/); no runtime download is performed.
 

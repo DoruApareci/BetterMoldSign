@@ -54,32 +54,34 @@ For an isolated visual check, build the WinUI project with `-p:PreviewApp=true`.
 ./scripts/Build-Installer.ps1
 ```
 
-The script builds a self-contained x64 installer with app-local .NET and Windows App SDK runtimes, the separate server, and the updater. Output: `artifacts/installer/BetterMoldSign-<version>-win-x64.msi` and `SHA256SUMS.txt`. Version comes from `Version.props`.
+The script builds `artifacts/installer/BetterMoldSign-<version>-win-x64-setup.exe` and `SHA256SUMS.txt`. This smaller setup embeds the app MSI and downloads only missing x64 .NET 11 Desktop and ASP.NET Core runtimes from Microsoft. Prerequisites are SHA-512 pinned in `installer/prerequisites.json`; system-wide runtime installation can require administrator approval. The app, server and updater share these runtimes. WinUI and its required native components remain app-local, so no separate Windows App SDK installation is needed. The SDK's unused AI, machine-learning, search and widget packages are excluded at the package-reference level. WPF and signing code are not trimmed.
 
-Installation is per-user and adds Start-menu and sign-in startup shortcuts. Run a newer MSI directly over the existing installation; it replaces the older version automatically, with no manual uninstall. Settings and signing certificates are preserved during upgrades and uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installer is unsigned.
+For offline deployment and compatibility with older app updaters, run `./scripts/Build-Installer.ps1 -Offline`. It builds `artifacts/installer/offline/BetterMoldSign-<version>-win-x64.msi` with private .NET runtimes. This optional package is larger and has no runtime-download requirement. Both packages use the same application version, per-user MSI upgrade family, configuration database and startup shortcuts. Version comes from `Version.props`.
+
+Run a newer setup or offline MSI over the existing installation; it replaces the older app automatically, with no manual uninstall. Settings and signing certificates are preserved during upgrades and uninstall. Shared Microsoft runtimes are retained on uninstall. Finish signing, stop the BetterMoldSign server, and exit its tray app before a manual upgrade. The current installers are unsigned. The smaller setup needs internet access when a prerequisite is missing; first-install transfer size includes those separate runtime downloads.
 
 No proprietary vendor DLL is required to build or sign using the independent provider. PIN maintenance for that provider needs the optional ePass vendor component. Authorized local builds can supply its reviewed, hash-pinned DLL with `-PinMiddlewarePath C:\path\eps2003csp11.dll`. GitHub builds omit both that DLL and its otherwise unused x86 PIN helper. Configured PKCS#11 providers can offer their own supported PIN maintenance.
 
 ## GitHub builds and releases
 
-Pull requests and pushes to `main` run the Windows build and upload an installer under **Actions → Build and release → Artifacts**. Private-repository downloads require GitHub sign-in.
+Pull requests and pushes to `main` run the Windows build and upload the small setup under **Actions → Build and release → Artifacts**. The separate artifact ending in `-offline` contains the larger compatibility MSI. Private-repository downloads require GitHub sign-in. The build verifies package contents, runtime declarations, prerequisite hashes and update-package identity, and enforces a maximum 59.48 MB small-setup size.
 
 Dependabot checks NuGet packages and GitHub Actions every Monday at 09:00 Europe/Chisinau. NuGet minor/patch updates are grouped; major upgrades stay separate. Action updates are grouped and keep their commit pins. Pull requests run the existing build and checks and remain open for manual review and merging. Dependabot alerts and security updates are enabled independently of the weekly version-update schedule.
 
-Both the downloaded artifact ZIP and the installer include the app version: `BetterMoldSign-<version>-win-x64.zip` and `BetterMoldSign-<version>-win-x64.msi`.
+Downloaded artifact ZIPs and installers include the app version. Use `BetterMoldSign-<version>-win-x64-setup.exe` for normal installation; `BetterMoldSign-<version>-win-x64.msi` is the offline/older-updater compatibility package.
 
 For a release, update `Version.props`, run `dotnet restore BetterMoldSign.slnx --force-evaluate` to refresh project-version lock metadata, commit the updated files, then push the matching tag:
 
 ```powershell
-git tag v0.1.10
-git push origin v0.1.10
+git tag v0.1.11
+git push origin v0.1.11
 ```
 
-The tag must match the source version. After successful checks, the workflow publishes the MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.
+The tag must match the source version. After successful checks, the workflow publishes the setup EXE, compatibility MSI and checksum file to GitHub Releases. Each release must have a higher three-part version. GitHub Action dependencies are pinned to reviewed commits; release publishing has a separate, restricted job.
 
 ## App updates
 
-The app checks this repository's latest stable GitHub Release once per launch. It prompts before downloading, verifies GitHub's SHA-256 digest and the installer's product/version/architecture, and applies the update through Windows Installer. The updater runs from a staging directory so installed files can be replaced. Pending signing or PIN operations block shutdown. The app reopens afterward and restores a previously running server without changing the saved startup preference. Windows is never restarted automatically.
+The app checks this repository's latest stable GitHub Release once per launch. It prompts before downloading, verifies GitHub's SHA-256 digest and the installer's product/version identity, and prefers the prerequisite-aware setup EXE. If a release offers only the older MSI format, its MSI identity, architecture and scope are validated. Older installed apps still receive the self-contained compatibility MSI, so their update path does not suddenly require a missing shared runtime. The updater runs from a staging directory so installed files can be replaced. Pending signing or PIN operations block shutdown. The app reopens afterward and restores a previously running server without changing the saved startup preference. Windows is never restarted automatically.
 
 Automatic checks require **public Releases**: no GitHub token is embedded in the application. While the repository is private, startup checks remain quiet; **App configuration → Updates** can open Releases for an authenticated browser download. Development copies also use browser downloads rather than replacing themselves through MSI.
 

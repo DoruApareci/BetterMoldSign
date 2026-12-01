@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace BetterMoldSign.Updates;
 
-public sealed record AppRelease(Version Version, Uri DownloadUri, string Sha256, long Size)
+public sealed record AppRelease(Version Version, Uri DownloadUri, string Sha256, long Size, bool IsSetup = false)
 {
-    public string FileName => $"BetterMoldSign-{Version.ToString(3)}-win-x64.msi";
+    public string FileName => $"BetterMoldSign-{Version.ToString(3)}-win-x64" + (IsSetup ? "-setup.exe" : ".msi");
 }
 
 public sealed class ReleaseClient(HttpClient client)
@@ -41,7 +41,9 @@ public sealed class ReleaseClient(HttpClient client)
         if (!tag.StartsWith('v')) throw new InvalidDataException("The release tag is invalid.");
         var version = ParseVersion(tag[1..]);
         if (version <= new Version(current.Major, current.Minor, Math.Max(0, current.Build))) return null;
-        string fileName = $"BetterMoldSign-{version.ToString(3)}-win-x64.msi";
+        string setupName = $"BetterMoldSign-{version.ToString(3)}-win-x64-setup.exe";
+        bool isSetup = root.GetProperty("assets").EnumerateArray().Any(value => value.GetProperty("name").GetString() == setupName);
+        string fileName = isSetup ? setupName : $"BetterMoldSign-{version.ToString(3)}-win-x64.msi";
         var assets = root.GetProperty("assets").EnumerateArray().Where(value => value.GetProperty("name").GetString() == fileName).ToArray();
         if (assets.Length != 1) throw new InvalidDataException("The release installer is missing or ambiguous.");
         var asset = assets[0];
@@ -53,7 +55,7 @@ public sealed class ReleaseClient(HttpClient client)
         var expected = new Uri($"https://github.com/{Repository}/releases/download/{tag}/{fileName}");
         if (!Uri.TryCreate(asset.GetProperty("browser_download_url").GetString(), UriKind.Absolute, out var uri)
             || uri.AbsoluteUri != expected.AbsoluteUri) throw new InvalidDataException("The installer address does not match this release.");
-        return new AppRelease(version, uri, digest[7..], size);
+        return new AppRelease(version, uri, digest[7..], size, isSetup);
     }
 
     public async Task<string> DownloadAsync(AppRelease release, string directory, CancellationToken token)

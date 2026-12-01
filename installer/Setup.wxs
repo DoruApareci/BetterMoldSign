@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="BetterMoldSign" Manufacturer="BetterMoldSign" Version="$(var.ProductVersion)"
+          Id="BetterMoldSign.Setup" IconSourceFile="assets/branding/BetterMoldSign.ico"
+          DisableModify="yes" AboutUrl="https://github.com/DoruApareci/BetterMoldSign"
+          Condition="VersionNT64 AND WindowsBuildNumber &gt;= 19041">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes" SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+    <Variable Name="InstallFolder" Type="string" Value="" bal:Overridable="yes" />
+    <Chain>
+      <PackageGroupRef Id="DotNetPrerequisites" />
+      <MsiPackage Id="Application" SourceFile="$(var.ApplicationMsi)" Vital="yes">
+        <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" Condition="InstallFolder" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

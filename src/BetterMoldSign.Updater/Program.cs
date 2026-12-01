@@ -34,7 +34,8 @@ internal static class Program
                 ?? throw new InvalidDataException("The update job is missing.");
             var installed = UpdateInstallation.Installed() ?? throw new InvalidDataException("The application is not registered with Windows Installer.");
             var version = ReleaseClient.ParseVersion(job.TargetVersion);
-            string expected = Path.Combine(directory, $"BetterMoldSign-{version.ToString(3)}-win-x64.msi");
+            bool setup = Path.GetFileName(job.InstallerPath) == $"BetterMoldSign-{version.ToString(3)}-win-x64-setup.exe";
+            string expected = Path.Combine(directory, $"BetterMoldSign-{version.ToString(3)}-win-x64" + (setup ? "-setup.exe" : ".msi"));
             if (job.ParentProcessId <= 0 || job.ParentStartedUtcTicks <= 0 || version <= installed.Version
                 || !string.Equals(Path.GetFullPath(job.InstallerPath), expected, StringComparison.OrdinalIgnoreCase)
                 || !Path.IsPathFullyQualified(job.DatabasePath)) throw new InvalidDataException("The update does not match this installation.");
@@ -42,9 +43,7 @@ internal static class Program
             if (!WaitForApplication(job, application)) throw new InvalidOperationException("BetterMoldSign did not close. No update was installed.");
             restart = true;
             using var package = UpdateInstallation.VerifyInstaller(job.InstallerPath, job.Sha256, version);
-            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe")) { UseShellExecute = false };
-            foreach (string argument in new[] { "/i", job.InstallerPath, "/passive", "/norestart", "/log", Path.Combine(directory, "installation.log"), "INSTALLFOLDER=" + installed.Directory })
-                start.ArgumentList.Add(argument);
+            var start = UpdateInstallation.InstallerCommand(job.InstallerPath, directory, installed.Directory);
             using var installer = Process.Start(start) ?? throw new InvalidOperationException("Windows Installer did not start.");
             installer.WaitForExit();
             if (installer.ExitCode is 3010 or 1641)
@@ -53,7 +52,7 @@ internal static class Program
                 Message("Update installed. Restart Windows when convenient to finish it. Windows will not restart automatically.");
                 return 0;
             }
-            if (installer.ExitCode == 1602) { Message("Update cancelled. BetterMoldSign will reopen."); return 2; }
+            if (installer.ExitCode is 1602 or 1223) { Message("Update cancelled. BetterMoldSign will reopen."); return 2; }
             if (installer.ExitCode != 0) throw new InvalidOperationException($"Windows Installer did not finish the update (code {installer.ExitCode}).");
             var updated = UpdateInstallation.Installed();
             if (updated is null || updated.Value.Version != version) throw new InvalidOperationException("Windows did not confirm the installed version.");

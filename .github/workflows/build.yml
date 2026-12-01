@@ -62,16 +62,41 @@ jobs:
       - name: Verify app updater accepts the installer
         run: |
           $version = ([xml](Get-Content Version.props -Raw)).Project.PropertyGroup.Version
-          $installer = (Resolve-Path "artifacts/installer/BetterMoldSign-$version-win-x64.msi").Path
+          $installer = (Resolve-Path "artifacts/installer/BetterMoldSign-$version-win-x64-setup.exe").Path
           $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
           dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --verify-update-package $installer $version $digest
+
+      - name: Build offline MSI for existing updaters
+        run: |
+          ./scripts/Build-Installer.ps1 -Offline
+          $version = ([xml](Get-Content Version.props -Raw)).Project.PropertyGroup.Version
+          $installer = (Resolve-Path "artifacts/installer/offline/BetterMoldSign-$version-win-x64.msi").Path
+          $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+          dotnet run --project tests/BetterMoldSign.SelfTest -c Release --no-build -- --verify-update-package $installer $version $digest
+
+      - name: Test install, migration and uninstall on disposable runner
+        run: |
+          $version = ([xml](Get-Content Version.props -Raw)).Project.PropertyGroup.Version
+          ./scripts/Test-Installation.ps1 -Version $version `
+            -SetupPath "artifacts/installer/BetterMoldSign-$version-win-x64-setup.exe" `
+            -OfflineMsiPath "artifacts/installer/offline/BetterMoldSign-$version-win-x64.msi"
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ${{ steps.package.outputs.artifact-name }}
           path: |
-            artifacts/installer/BetterMoldSign-*-win-x64.msi
+            artifacts/installer/BetterMoldSign-*-win-x64-setup.exe
             artifacts/installer/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ steps.package.outputs.artifact-name }}-offline
+          path: |
+            artifacts/installer/offline/BetterMoldSign-*-win-x64.msi
+            artifacts/installer/offline/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -86,7 +111,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.build.outputs.artifact-name }}
-          path: release
+          path: release/online
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}-offline
+          path: release/offline
 
       - name: Publish GitHub Release
         working-directory: release
@@ -95,7 +125,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           msi="BetterMoldSign-${GITHUB_REF_NAME#v}-win-x64.msi"
-          actual_sum=$(sha256sum -- "$msi")
-          test "$actual_sum" = "$(cat SHA256SUMS.txt)"
-          gh release create "$GITHUB_REF_NAME" "$msi" SHA256SUMS.txt \
+          setup="BetterMoldSign-${GITHUB_REF_NAME#v}-win-x64-setup.exe"
+          (cd online && sha256sum --check SHA256SUMS.txt)
+          (cd offline && sha256sum --check SHA256SUMS.txt)
+          cat online/SHA256SUMS.txt offline/SHA256SUMS.txt > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" "online/$setup" "offline/$msi" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

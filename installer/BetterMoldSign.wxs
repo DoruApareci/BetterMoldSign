@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
   <Package Name="BetterMoldSign" Manufacturer="BetterMoldSign" Version="$(var.ProductVersion)"
            UpgradeCode="8B7D3759-05B4-4E9B-BAD6-B9E41BA7EF0B" Scope="perUser" InstallerVersion="500" Language="1033">
     <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
@@ -9,6 +9,18 @@
     <Icon Id="BetterMoldSign.ico" SourceFile="assets/branding/BetterMoldSign.ico" />
     <Property Id="ARPPRODUCTICON" Value="BetterMoldSign.ico" />
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <?if $(var.FrameworkDependent) = 1 ?>
+    <netfx:DotNetCompatibilityCheck Id="DesktopRuntime" Property="BMSDESKTOPRUNTIME" Platform="x64" RuntimeType="desktop" Version="11.0.0" RollForward="latestPatch" />
+    <netfx:DotNetCompatibilityCheck Id="AspNetRuntime" Property="BMSASPNETRUNTIME" Platform="x64" RuntimeType="aspnet" Version="11.0.0" RollForward="latestPatch" />
+    <Launch Condition="Installed OR (BMSDESKTOPRUNTIME = &quot;0&quot; AND BMSASPNETRUNTIME = &quot;0&quot;)"
+            Message="Run BetterMoldSign Setup to install the required .NET 11 Desktop and ASP.NET Core runtimes before installing this package." />
+    <?if $(var.IncludeX86) = 1 ?>
+    <netfx:DotNetCompatibilityCheck Id="DesktopRuntimeX86" Property="BMSDESKTOPRUNTIMEX86" Platform="x86" RuntimeType="desktop" Version="11.0.0" RollForward="latestPatch" />
+    <netfx:DotNetCompatibilityCheck Id="AspNetRuntimeX86" Property="BMSASPNETRUNTIMEX86" Platform="x86" RuntimeType="aspnet" Version="11.0.0" RollForward="latestPatch" />
+    <Launch Condition="Installed OR (BMSDESKTOPRUNTIMEX86 = &quot;0&quot; AND BMSASPNETRUNTIMEX86 = &quot;0&quot;)"
+            Message="Run BetterMoldSign Setup to install the x86 .NET runtimes required by token PIN maintenance." />
+    <?endif?>
+    <?endif?>
     <Property Id="BMSWINDOWSBUILD" Secure="yes">
       <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Bitness="always64"
                       Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />

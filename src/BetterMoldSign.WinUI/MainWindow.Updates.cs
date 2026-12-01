@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         finally { progress.Hide(); await shown; }
         try
         {
-            // Keep the reviewed MSI immutable until the external worker has started.
+            // Keep the verified installer immutable until the external worker has started.
             using var package = await Task.Run(() => UpdateInstallation.VerifyInstaller(installer, release.Sha256, release.Version));
             string source = Path.Combine(AppContext.BaseDirectory, "update-host");
             string worker = Path.Combine(directory, "worker");

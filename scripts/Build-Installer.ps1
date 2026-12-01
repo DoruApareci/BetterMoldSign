@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string] $Version,
-    [string] $PinMiddlewarePath
+    [string] $PinMiddlewarePath,
+    [switch] $Offline
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +23,7 @@ if ($versionParts.Major -gt 255 -or $versionParts.Minor -gt 255 -or $versionPart
 }
 
 $output = Join-Path $repo 'artifacts/installer'
+if ($Offline) { $output = Join-Path $output 'offline' }
 $work = Join-Path $output ('.build-' + [guid]::NewGuid().ToString('N'))
 $payload = Join-Path $work 'payload'
 $build = Join-Path $work 'dotnet'
@@ -59,18 +61,21 @@ function Copy-Publish([string] $Source, [string] $Destination, [string] $Role) {
 
 function Assert-Runtime([string] $Directory, [string] $Executable, [int] $Machine, [string[]] $Frameworks, [switch] $ExactFrameworks) {
     $config = Get-Content -LiteralPath (Join-Path $Directory "$Executable.runtimeconfig.json") -Raw | ConvertFrom-Json
-    if ($config.runtimeOptions.framework -or $config.runtimeOptions.frameworks) {
-        throw "$Executable in $Directory requires a system-wide .NET runtime."
+    $actualFrameworks = if ($Offline) { @($config.runtimeOptions.includedFrameworks) } else { @($config.runtimeOptions.framework) + @($config.runtimeOptions.frameworks) | Where-Object { $_ } }
+    if (($Offline -and ($config.runtimeOptions.framework -or $config.runtimeOptions.frameworks)) -or
+        (!$Offline -and ($config.runtimeOptions.includedFrameworks -or (Test-Path -LiteralPath (Join-Path $Directory 'coreclr.dll'))))) {
+        throw "$Executable in $Directory has the wrong .NET deployment mode."
     }
-    if ($ExactFrameworks -and $config.runtimeOptions.includedFrameworks.Count -ne $Frameworks.Count) {
+    if ($ExactFrameworks -and $actualFrameworks.Count -ne $Frameworks.Count) {
         throw "$Executable in $Directory bundles unexpected .NET frameworks."
     }
     foreach ($framework in $Frameworks) {
-        if ($framework -notin $config.runtimeOptions.includedFrameworks.name) {
-            throw "$Executable in $Directory is missing the bundled $framework runtime."
+        if ($framework -notin $actualFrameworks.name) {
+            throw "$Executable in $Directory is missing the $framework runtime declaration."
         }
     }
-    foreach ($image in @("$Executable.exe", 'coreclr.dll', 'hostfxr.dll')) {
+    $images = if ($Offline) { @("$Executable.exe", 'coreclr.dll', 'hostfxr.dll') } else { @("$Executable.exe") }
+    foreach ($image in $images) {
         $reader = [IO.BinaryReader]::new([IO.File]::OpenRead((Join-Path $Directory $image)))
         try {
             $reader.BaseStream.Position = 0x3c
@@ -194,12 +199,20 @@ try {
     if ((& $wix --version) -notmatch "^$([regex]::Escape($wixVersion))\+") {
         throw "Expected WiX $wixVersion at $wix."
     }
+    if (!$Offline) {
+        foreach ($extension in 'WixToolset.BootstrapperApplications.wixext', 'WixToolset.Netfx.wixext') {
+            if (!(Test-Path -LiteralPath (Join-Path $repo ".wix/extensions/$extension/$wixVersion"))) {
+                & $wix extension add "$extension/$wixVersion"
+            }
+        }
+    }
 
     $pinProperty = $PinMiddlewarePath.Replace('%', '%25').Replace(';', '%3B').Replace(',', '%2C')
     $buildProperties = @("-p:Version=$Version", "-p:PinMiddlewarePath=$pinProperty")
-    dotnet restore src/BetterMoldSign.WinUI --locked-mode -p:SelfContained=true --artifacts-path $build @buildProperties
-    dotnet restore src/BetterMoldSign.Updater --locked-mode -p:SelfContained=true --artifacts-path $build @buildProperties
-    $publishOptions = @('-c', 'Release', '--self-contained', 'true', '--no-restore', '--artifacts-path', $build,
+    $contained = $Offline.IsPresent.ToString().ToLowerInvariant()
+    dotnet restore src/BetterMoldSign.WinUI --locked-mode "-p:SelfContained=$contained" --artifacts-path $build @buildProperties
+    dotnet restore src/BetterMoldSign.Updater --locked-mode "-p:SelfContained=$contained" --artifacts-path $build @buildProperties
+    $publishOptions = @('-c', 'Release', '--self-contained', $contained, '--no-restore', '--artifacts-path', $build,
         '-p:DebugSymbols=false', '-p:DebugType=None') + $buildProperties
     $desktopPublish = Join-Path $work 'winui'
     $serverPublish = Join-Path $work 'server'
@@ -226,7 +239,7 @@ try {
     if ($PinMiddlewarePath) { Assert-Runtime $helper 'BetterMoldSign.Server' 0x014c $serverFrameworks }
     Assert-Runtime $updater 'BetterMoldSign.Updater' 0x8664 'Microsoft.NETCore.App' -ExactFrameworks
     foreach ($required in 'App.xbf', 'BetterMoldSign.WinUI.pri', 'Assets/BetterMoldSign.ico', 'Assets/BetterMoldSign.png', 'Microsoft.ui.xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
-        'System.Windows.Forms.dll', 'e_sqlite3.dll', 'server/PresentationFramework.dll', 'server/Microsoft.AspNetCore.dll',
+        'DWriteCore.dll', 'e_sqlite3.dll',
         'server/THIRD_PARTY_NOTICES.md', 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll',
         'server/ro/BetterMoldSign.Core.resources.dll', 'server/ru/BetterMoldSign.Core.resources.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $required) -PathType Leaf)) {
@@ -234,8 +247,13 @@ try {
         }
     }
     $stagedPinModule = Join-Path $helper "middleware/$pinModuleName"
+    if ($Offline) {
+        foreach ($required in 'System.Windows.Forms.dll', 'server/PresentationFramework.dll', 'server/Microsoft.AspNetCore.dll') {
+            if (!(Test-Path -LiteralPath (Join-Path $payload $required))) { throw "Missing offline runtime: $required" }
+        }
+    }
     if ($PinMiddlewarePath) {
-        foreach ($required in 'PresentationFramework.dll', 'Microsoft.AspNetCore.dll', 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll') {
+        foreach ($required in 'ro/BetterMoldSign.Core.resources.dll', 'ru/BetterMoldSign.Core.resources.dll') {
             if (!(Test-Path -LiteralPath (Join-Path $helper $required) -PathType Leaf)) {
                 throw "Missing PIN helper payload: $required"
             }
@@ -248,22 +266,34 @@ try {
     }
 
     $files = @(Get-ChildItem -LiteralPath $payload -Recurse -File -Force | Sort-Object FullName)
+    if ($files.Name -match '^(onnxruntime|DirectML|Microsoft\.Windows\.AI\..*|Microsoft\.Windows\.Search)\.dll$') {
+        throw 'Unused Windows App SDK AI/search components entered the installer payload.'
+    }
     $fragment = Join-Path $work 'PublishedFiles.wxs'
     New-PayloadAuthoring $files $fragment
     $msiName = "BetterMoldSign-$Version-win-x64.msi"
     $builtMsi = Join-Path $work $msiName
-    & $wix build -arch x64 -d "ProductVersion=$Version" -intermediatefolder (Join-Path $work 'wix') `
+    $frameworkDependent = [int] !$Offline
+    $extensions = if ($Offline) { @() } else { @('-ext', 'WixToolset.Netfx.wixext') }
+    & $wix build -arch x64 @extensions -d "ProductVersion=$Version" -d "FrameworkDependent=$frameworkDependent" -d "IncludeX86=$([int][bool]$PinMiddlewarePath)" -intermediatefolder (Join-Path $work 'wix') `
         -pdbtype none 'installer/BetterMoldSign.wxs' $fragment -out $builtMsi
     Set-NeutralWinUiFileLanguages $builtMsi
     & "$PSScriptRoot/Test-Installer.ps1" -Path $builtMsi -ExpectedFileCount $files.Count -ExpectedVersion $Version `
-        -ExpectPinMiddleware:([bool] $PinMiddlewarePath)
-    $sha256 = (Get-FileHash -LiteralPath $builtMsi -Algorithm SHA256).Hash.ToLowerInvariant()
+        -ExpectPinMiddleware:([bool] $PinMiddlewarePath) -FrameworkDependent:(!$Offline)
+    $package = $builtMsi
+    if (!$Offline) {
+        $package = Join-Path $work "BetterMoldSign-$Version-win-x64-setup.exe"
+        & "$PSScriptRoot/Build-Setup.ps1" -MsiPath $builtMsi -Version $Version -OutputPath $package -WorkDirectory $work -IncludeX86:([bool]$PinMiddlewarePath)
+        if ((Get-Item -LiteralPath $package).Length -gt 59484842) { throw 'The setup exceeded the threefold size-reduction budget.' }
+    }
+    $packageName = Split-Path -Leaf $package
+    $sha256 = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
     $checksums = Join-Path $work 'SHA256SUMS.txt'
-    [IO.File]::WriteAllText($checksums, "$sha256  $msiName`n")
-    $finalMsi = Join-Path $output $msiName
-    Move-Item -LiteralPath $builtMsi -Destination $finalMsi -Force
+    [IO.File]::WriteAllText($checksums, "$sha256  $packageName`n")
+    $finalPackage = Join-Path $output $packageName
+    Move-Item -LiteralPath $package -Destination $finalPackage -Force
     Move-Item -LiteralPath $checksums -Destination (Join-Path $output 'SHA256SUMS.txt') -Force
-    $file = Get-Item -LiteralPath $finalMsi
+    $file = Get-Item -LiteralPath $finalPackage
     [pscustomobject] @{ Path = $file.FullName; Bytes = $file.Length; SHA256 = $sha256 }
 
     $resolvedWork = (Resolve-Path -LiteralPath $work).ProviderPath

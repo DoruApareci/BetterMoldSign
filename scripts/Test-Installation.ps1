@@ -1,0 +1,76 @@
+#requires -Version 7.4
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$SetupPath, [Parameter(Mandatory)][string]$OfflineMsiPath,
+      [Parameter(Mandatory)][string]$Version)
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+    throw 'This install/uninstall smoke test is restricted to disposable GitHub-hosted runners.'
+}
+$registration='HKCU:\Software\BetterMoldSign\Installer'
+$local=[Environment]::GetFolderPath('LocalApplicationData')
+$profileDirectory=Join-Path $local 'BetterMoldSign'
+$sentinel=Join-Path $profileDirectory 'profile.db'
+if((Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath $profileDirectory)) {
+    throw 'An existing app or profile was found; refusing to replace it.'
+}
+$work=Join-Path $env:RUNNER_TEMP ('BetterMoldSign-install-check-'+[guid]::NewGuid().ToString('N'))
+$installDirectory=Join-Path $work 'App with spaces'
+[void][IO.Directory]::CreateDirectory($profileDirectory)
+[void][IO.Directory]::CreateDirectory($work)
+# The installer must preserve opaque profile data without opening or rewriting it.
+$data=[Text.Encoding]::UTF8.GetBytes('Disposable existing configuration: preserve every byte.')
+[IO.File]::WriteAllBytes($sentinel,$data)
+$setup=(Resolve-Path -LiteralPath $SetupPath).Path
+$msi=(Resolve-Path -LiteralPath $OfflineMsiPath).Path
+$msiexec=Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'
+function Invoke-Installer([string]$Executable,[string[]]$Arguments) {
+    $start=[Diagnostics.ProcessStartInfo]::new($Executable)
+    $start.UseShellExecute=$false
+    $start.CreateNoWindow=$true
+    foreach($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    $process=[Diagnostics.Process]::Start($start)
+    try {
+        if(!$process.WaitForExit(180000)) { throw 'Installer smoke test timed out.' }
+        if($process.ExitCode -notin 0,3010) { throw "Installer failed with code $($process.ExitCode). Logs: $work" }
+    } finally { $process.Dispose() }
+}
+function Assert-Registration {
+    $installed=Get-ItemProperty -LiteralPath $registration
+    if($installed.InstalledVersion -ne $Version -or $installed.InstallDirectory.TrimEnd('\') -ine $installDirectory) {
+        throw 'The install version or custom directory was not preserved.'
+    }
+    if(!([Convert]::ToHexString([IO.File]::ReadAllBytes($sentinel)) -ceq [Convert]::ToHexString($data))) { throw 'Installation modified profile data.' }
+}
+$runtimeRoot=Join-Path $env:ProgramFiles 'dotnet/shared'
+$runtimes=@(Get-ChildItem -LiteralPath $runtimeRoot -Directory|ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory }|Where-Object Name -like '11.0.*'|ForEach-Object FullName)
+try {
+    Invoke-Installer $msiexec @('/i',$msi,'/qn','/norestart','/log',(Join-Path $work 'offline.log'),"INSTALLFOLDER=$installDirectory")
+    Assert-Registration
+    if(!(Test-Path -LiteralPath (Join-Path $installDirectory 'coreclr.dll'))) { throw 'The offline MSI did not install its private runtime.' }
+    Invoke-Installer $setup @('/install','/quiet','/norestart','/log',(Join-Path $work 'setup.log'),"InstallFolder=$installDirectory")
+    Assert-Registration
+    foreach($required in 'BetterMoldSign.WinUI.exe','Microsoft.ui.xaml.dll','DWriteCore.dll','e_sqlite3.dll','server/BetterMoldSign.Server.exe','update-host/BetterMoldSign.Updater.exe') {
+        if(!(Test-Path -LiteralPath (Join-Path $installDirectory $required))) { throw "Missing installed component: $required" }
+    }
+    foreach($role in '', 'server', 'update-host') {
+        $relative=if($role){"$role/coreclr.dll"}else{'coreclr.dll'}
+        if(Test-Path -LiteralPath (Join-Path $installDirectory $relative)) { throw 'The small setup retained the old private runtime.' }
+    }
+    $entries=@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'|Get-ItemProperty|Where-Object {$_.DisplayName -eq 'BetterMoldSign' -and $_.SystemComponent -ne 1})
+    if($entries.Count -ne 1) { throw 'Expected exactly one visible Installed Apps entry.' }
+    $startup=Join-Path ([Environment]::GetFolderPath('Startup')) 'BetterMoldSign.lnk'
+    if(!(Test-Path -LiteralPath $startup)) { throw 'The upgrade lost its startup shortcut.' }
+    Invoke-Installer $setup @('/uninstall','/quiet','/norestart','/log',(Join-Path $work 'uninstall.log'))
+    if((Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath (Join-Path $installDirectory 'BetterMoldSign.WinUI.exe'))) { throw 'Uninstall left the app registered or executable installed.' }
+    if([Convert]::ToHexString([IO.File]::ReadAllBytes($sentinel)) -cne [Convert]::ToHexString($data)) { throw 'Uninstall modified profile data.' }
+    foreach($runtime in $runtimes) { if(!(Test-Path -LiteralPath $runtime)) { throw 'Uninstall removed a pre-existing shared runtime.' } }
+    Write-Host 'Installation smoke test passed: MSI-only to setup migration, custom directory, runtime removal, startup, single app entry, uninstall and preserved configuration/shared runtimes.'
+} finally {
+    if(Test-Path -LiteralPath $registration) {
+        try { Invoke-Installer $setup @('/uninstall','/quiet','/norestart') } catch { Write-Warning $_ }
+        if(Test-Path -LiteralPath $registration) {
+            try { Invoke-Installer $msiexec @('/x',$msi,'/qn','/norestart') } catch { Write-Warning $_ }
+        }
+    }
+    if(Test-Path -LiteralPath $sentinel) { Remove-Item -LiteralPath $sentinel }
+}

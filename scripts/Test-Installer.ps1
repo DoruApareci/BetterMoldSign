@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)] [string] $Path,
     [int] $ExpectedFileCount = 0,
     [string] $ExpectedVersion,
-    [switch] $ExpectPinMiddleware
+    [switch] $ExpectPinMiddleware,
+    [switch] $FrameworkDependent
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,8 +34,18 @@ function Read-MsiRows([string] $Query, [int] $Columns = 1) {
 }
 
 $tables = @(Read-MsiRows 'SELECT `Name` FROM `_Tables`' | ForEach-Object { $_[0] })
-if ('ServiceInstall' -in $tables -or 'ServiceControl' -in $tables -or 'CustomAction' -in $tables) {
+if ('ServiceInstall' -in $tables -or 'ServiceControl' -in $tables -or (!$FrameworkDependent -and 'CustomAction' -in $tables)) {
     throw 'The package contains a Windows service operation or a custom action.'
+}
+if ($FrameworkDependent) {
+    $customActions = @(Read-MsiRows 'SELECT `Action` FROM `CustomAction`' | ForEach-Object { $_[0] })
+    if (!$customActions.Count -or ($customActions | Where-Object { $_ -notmatch '^Wix4.*DotNetCompatibilityCheck.*_X(64|86)$' })) {
+        throw 'Only the native WiX .NET compatibility check is allowed as an MSI custom action.'
+    }
+    $launchConditions = @(Read-MsiRows 'SELECT `Condition` FROM `LaunchCondition`' | ForEach-Object { $_[0] })
+    if ('Installed OR (BMSDESKTOPRUNTIME = "0" AND BMSASPNETRUNTIME = "0")' -notin $launchConditions) { throw 'Missing required runtime launch condition.' }
+    $x86Condition = 'Installed OR (BMSDESKTOPRUNTIMEX86 = "0" AND BMSASPNETRUNTIMEX86 = "0")'
+    if ($ExpectPinMiddleware.IsPresent -ne ($x86Condition -in $launchConditions)) { throw 'The PIN helper must be guarded by matching x86 runtime checks.' }
 }
 if (Read-MsiRows 'SELECT `Value` FROM `Property` WHERE `Property` = ''ALLUSERS''') {
     throw 'The package is carrying a machine-wide installation context.'

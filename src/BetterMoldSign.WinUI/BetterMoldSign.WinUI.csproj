@@ -23,7 +23,9 @@
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.7.0" />
     <ProjectReference Include="../BetterMoldSign.Core/BetterMoldSign.Core.csproj" />
     <ProjectReference Include="../BetterMoldSign.Server/BetterMoldSign.Server.csproj" ReferenceOutputAssembly="false" AdditionalProperties="RuntimeIdentifier=$(RuntimeIdentifier)" />
     <ProjectReference Include="../BetterMoldSign.Updater/BetterMoldSign.Updater.csproj" ReferenceOutputAssembly="false" />

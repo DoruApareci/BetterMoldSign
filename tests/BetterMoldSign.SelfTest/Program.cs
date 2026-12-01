@@ -11,7 +11,7 @@ if (args is ["--verify-update-package", var package, var version, var digest])
     try { BetterMoldSign.Updates.UpdateInstallation.ValidatePackage(package, new Version(255, 255, 65535)); }
     catch (InvalidDataException) { rejected = true; }
     if (!rejected) throw new InvalidOperationException("An unexpected update version was accepted.");
-    Console.WriteLine("Update MSI identity, architecture, scope, digest and version checks passed without installing it.");
+    Console.WriteLine("Update package identity, digest and version checks passed without installing it.");
     return;
 }
 if (args is ["--pdf-preview-only"])

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
@@ -33,6 +34,17 @@ public static class UpdateInstallation
     public static bool ContainsPath(string directory, string path) => Path.GetFullPath(path).StartsWith(
         NormalizeDirectory(directory) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
+    public static ProcessStartInfo InstallerCommand(string installerPath, string logDirectory, string installDirectory)
+    {
+        bool setup = Path.GetExtension(installerPath).Equals(".exe", StringComparison.OrdinalIgnoreCase);
+        var start = new ProcessStartInfo(setup ? installerPath : Path.Combine(Environment.SystemDirectory, "msiexec.exe")) { UseShellExecute = false };
+        string[] arguments = setup
+            ? ["/install", "/passive", "/norestart", "/log", Path.Combine(logDirectory, "installation.log"), "InstallFolder=" + installDirectory]
+            : ["/i", installerPath, "/passive", "/norestart", "/log", Path.Combine(logDirectory, "installation.log"), "INSTALLFOLDER=" + installDirectory];
+        foreach (string argument in arguments) start.ArgumentList.Add(argument);
+        return start;
+    }
+
     public static FileStream VerifyInstaller(string path, string expectedDigest, Version version)
     {
         var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -50,6 +62,19 @@ public static class UpdateInstallation
 
     public static void ValidatePackage(string path, Version version)
     {
+        if (Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            // Identity is defense in depth; VerifyInstaller checks the GitHub release digest before execution.
+            var identity = FileVersionInfo.GetVersionInfo(path);
+            if (identity.ProductName != "BetterMoldSign" || identity.CompanyName != "BetterMoldSign"
+                || identity.ProductMajorPart != version.Major || identity.ProductMinorPart != version.Minor
+                || identity.ProductBuildPart != version.Build || identity.ProductPrivatePart != 0
+                || identity.OriginalFilename != $"BetterMoldSign-{version.ToString(3)}-win-x64-setup.exe")
+                throw new InvalidDataException("The setup is not a compatible BetterMoldSign update.");
+            return;
+        }
+        if (!Path.GetExtension(path).Equals(".msi", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The update package type is invalid.");
         Check(MsiOpenDatabaseW(path, 0, out var database));
         using (database)
         {

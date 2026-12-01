@@ -1,0 +1,26 @@
+{
+  "version": "11.0.0",
+  "source": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json",
+  "packages": [
+    {
+      "id": "DesktopX64", "platform": "x64", "runtime": "desktop",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/11.0.0/windowsdesktop-runtime-11.0.0-win-x64.exe",
+      "sha512": "ca20dba0c69dd6ae3932d2a42beeeecc4f4ece0be084f9921b001c8acd4ece7999df73ede76b87b6ae0d34974112ddd1c828fafad487df27c25e59e7f794c059"
+    },
+    {
+      "id": "AspNetX64", "platform": "x64", "runtime": "aspnet",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/11.0.0/aspnetcore-runtime-11.0.0-win-x64.exe",
+      "sha512": "b8747ec00fa0332f55a7e2681b3d5e2e29107b852d2e2084229ce12d7b3d6fecf9d1161913fac85407d82e4e01de8da03d142666c9916da8ba1a86a5533bb916"
+    },
+    {
+      "id": "DesktopX86", "platform": "x86", "runtime": "desktop",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/11.0.0/windowsdesktop-runtime-11.0.0-win-x86.exe",
+      "sha512": "f00eba69062f8b1c8a3eb496d4a874558282f6680af3064e495997c0ddfa7c494e6876d9fd91f5fe9245219e87268962c81182323ddd09acf4554c018d282342"
+    },
+    {
+      "id": "AspNetX86", "platform": "x86", "runtime": "aspnet",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/11.0.0/aspnetcore-runtime-11.0.0-win-x86.exe",
+      "sha512": "749e063f3a70c1bc9b938cbfe8af0641e5502d19b10d3ae2b7f0adf5adc7305b260381661e654cf8d5161399d652c2791df50d5b17f05a60e4f2241e549c6456"
+    }
+  ]
+}
