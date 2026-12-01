@@ -49,7 +49,8 @@ internal static class PdfPreviewChecks
         using var bytes = new MemoryStream();
         document.Save(bytes, closeStream: false);
         CheckWindowThemes(certificate, bytes.ToArray());
-        await CheckFitAndZoom(certificate, bytes.ToArray());
+        await CheckFitAndZoom(certificate, bytes.ToArray(), "Light");
+        await CheckFitAndZoom(certificate, bytes.ToArray(), "Dark");
         await CheckProfileSelection(certificate, bytes.ToArray());
         await CheckCertificateSelection(certificate, bytes.ToArray());
         using var viewModel = new PdfSigningApprovalViewModel("Synthetic test", certificate, bytes.ToArray(),
@@ -115,11 +116,11 @@ internal static class PdfPreviewChecks
             "Closing during rendering restored a preview, navigation or approval state.");
     }
 
-    private static async Task CheckFitAndZoom(X509Certificate2 certificate, byte[] pdfBytes)
+    private static async Task CheckFitAndZoom(X509Certificate2 certificate, byte[] pdfBytes, string theme)
     {
         var defaults = new PdfSignatureAppearanceOptions { PageNumber = 1 };
         var alternate = defaults.Copy(); alternate.CustomText = "Alternative appearance";
-        var window = new PdfSigningApprovalWindow("Synthetic layout check", certificate, pdfBytes, defaults, requiresPin: true,
+        var window = new PdfSigningApprovalWindow("Synthetic layout check", certificate, pdfBytes, defaults, applicationTheme: theme, requiresPin: true,
             profiles: [new("first", "First profile", defaults, true), new("second", "Second profile", alternate, false)]);
         var model = (PdfSigningApprovalViewModel)window.DataContext;
         try
@@ -147,6 +148,8 @@ internal static class PdfPreviewChecks
             double fit = scale.ScaleX;
             var nextButton = (Button)window.FindName("PreviewNext");
             var previousButton = (Button)window.FindName("PreviewPrevious");
+            Check(nextButton.Template is not null && ReferenceEquals(nextButton.Template, approve.Template),
+                "The " + theme + " preview toolbar fell back to a different button template than the signing window.");
             Check(ReferenceEquals(nextButton.Command, model.NextPageCommand) && ReferenceEquals(previousButton.Command, model.PreviousPageCommand)
                 && (string)nextButton.ToolTip == model.NextText, "The preview toolbar lost page navigation or its localized tooltip.");
             ((Button)window.FindName("PreviewZoomIn")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -168,6 +171,11 @@ internal static class PdfPreviewChecks
             content.UpdateLayout();
             Check(Math.Abs(scale.ScaleX - fit) < 0.001 && scroll.ScrollableHeight <= 1 && scroll.ScrollableWidth <= 1,
                 "Fit page did not restore a complete page view.");
+            string directory = Path.Combine(Directory.GetCurrentDirectory(), "artifacts", "signing-toolbar-check");
+            Directory.CreateDirectory(directory);
+            var render = new RenderTargetBitmap(950, 700, 96, 96, PixelFormats.Pbgra32); render.Render(content);
+            var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(render));
+            using var output = File.Create(Path.Combine(directory, theme + ".png")); encoder.Save(output);
         }
         finally { window.Close(); model.Dispose(); }
     }
